@@ -1352,9 +1352,32 @@ What that rests on:
       makes decode after encode the identity on error-free blocks; it says nothing about blocks
       with errors. Its mutant (the decoded byte off in bit 0) fails with the
       counterexample m = 255.
-    - Not proved: that the decoder corrects errors (returns the sent byte for at most
-      32 * n2/128 - 1 bit errors in a block), its behaviour on ties between peaks beyond what the
-      model states, and `code_decode` or Reed-Solomon decoding.
+    - Error correction (Isabelle, session `HQC_RM` in `spec/isabelle/hqc-rm`,
+      `make hqc-rm-isabelle`, recorded 2026-11-29). On the lifted model (`RMDec.thy` and `RM.thy`,
+      the cryptol-to-isabelle output for `RMDec.cry` and `RM.cry`, both in the lift-check-all
+      manifest): `rm_decode_correct` states that for 1 <= n2/128 <= 16, if block i of the input
+      (2 * n2/128 words; copy j is words 2j and 2j+1, little-endian) differs from `rmCodeword` of
+      byte i of msg in fewer than 32 * n2/128 bit positions counted over all copies, `rmDecode`
+      returns msg. `rm_decode_block_correct` is the one-block form. The steps: seven butterfly passes
+      compute the Walsh-Hadamard transform of the counts with no bit reversal (`RM_FHT`); entries
+      stay below 2^15 in magnitude for n2/128 <= 16, so the 16-bit arithmetic is exact; the true
+      position carries 64 * n2/128 - X and every other position at most the error weight, with
+      |X| at most the weight (`RM_Core.T_unique_peak`); `find_peaks` returns the position and sign
+      of a strictly dominant entry. `RM_Gate` fails the build on a proof hole, an oracle, or an
+      axiom that is not a definition; a planted `sorry` made it fail (2026-11-29).
+    - The radius is exact: `proof/hqc/rm_radius.icry` (run by the same target) builds a block at
+      distance 32 * n2/128 from the codewords of bytes 1 and 0, at n2/128 = 3 and 5, and the model
+      decodes it to 0.
+    - With the SAW result above, `reed_muller_decode` on the bitcode returns msg under the same
+      hypothesis. The link between the two tools is the lift-check gate: the Isabelle theory is the
+      lift of the Cryptol file the SAW scripts import.
+    - Model change for the lift (2026-11-29): `hadPasses` was `take`{8} (iterate hadStep x)` and is
+      now a `scanl` of seven `hadStep`s, the same eight values, because cryptol-to-isabelle does not
+      translate infinite sequences. `make hqc-rmdec` on the new model, 2026-11-29: saw exit 0 at
+      all three sets, every mutant failed with a counterexample (12 in all, as on 2026-11-19).
+    - Not proved: which byte the decoder returns for a block at distance 32 * n2/128 or more from
+      every codeword (the model fixes it: the first largest peak), n2/128 above 16 (HQC uses 3 and
+      5), and `code_decode` or Reed-Solomon decoding.
     - Solver: z3 proves the same `find_peaks` spec in about 16.8 hours (2026-11-18, M2 Max) and
       bitwuzla in 3 s; on the full script yices took 70 s and abc 694 s for `find_peaks` alone.
       `make hqc-rmdec` therefore uses bitwuzla throughout.

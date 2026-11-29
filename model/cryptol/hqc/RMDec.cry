@@ -21,9 +21,10 @@ hadStep p = [ p @ (2 * i) + p @ (2 * i + 1) | i <- [0 .. 63] : [64][8] ]
           # [ p @ (2 * i) - p @ (2 * i + 1) | i <- [0 .. 63] : [64][8] ]
 
 // hadamard runs seven passes alternating between its two buffers, so dst ends with pass 7 and src
-// with pass 6.
+// with pass 6. Written with scanl over a finite sequence (not take of iterate) so cryptol-to-isabelle
+// can lift it: spec/isabelle/hqc-rm proves the decoder corrects errors on the lifted model.
 hadPasses : Exp -> [8]Exp
-hadPasses x = take`{8} (iterate hadStep x)
+hadPasses x = scanl (\p (_ : Bit) -> hadStep p) x (zero : [7])
 
 // find_peaks: first position of the largest absolute value (strict > keeps the earliest), plus 128
 // if the value there is positive.

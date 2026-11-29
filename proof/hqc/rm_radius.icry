@@ -1,0 +1,15 @@
+// The decoding radius in rm_decode_correct (spec/isabelle/hqc-rm) is exact. Message byte 1 and
+// byte 0 have RM(1,7) codewords that differ exactly at the odd positions; flipping the 32 odd
+// positions below 64 in every copy puts the received block at distance 32 * mult from both, the
+// two peaks tie, find_peaks keeps the lower index, and the block decodes to 0, not 1. Run by
+// `make hqc-rm-isabelle` with CRYPTOLPATH=model/cryptol/hqc; each line must print True.
+:l RMDec.cry
+let tie = reverse (split`{2} (reverse [ (j ! 0) && (j < 64) | j <- [0 .. 127] : [128][7] ])) : [2][64]
+let clean3 = join [ rmWords 1 | _ <- (zero : [3]) ]
+let clean5 = join [ rmWords 1 | _ <- (zero : [5]) ]
+let err3 = join [ tie | _ <- (zero : [3]) ]
+let err5 = join [ tie | _ <- (zero : [5]) ]
+sum [ zext [b] : [16] | b <- join err3 ] == 96
+sum [ zext [b] : [16] | b <- join err5 ] == 160
+rmDecodeBlock`{3} (zipWith (^) clean3 err3) == 0
+rmDecodeBlock`{5} (zipWith (^) clean5 err5) == 0

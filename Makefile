@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -27,7 +27,7 @@ all: verify
 ## Tier2) → inverse-NTT model ≡ FIPS-204 inverse transform (Isabelle, Tier2_InvWork) → ML-KEM
 ## forward-NTT model ≡ FIPS-203 residue transform (Isabelle, Kem_Work). The ML-KEM C ≡ Cryptol legs
 ## (mlkem-reduce, mlkem-ntt) gate separately on every push in saw.yml.
-verify: target-identity lift-check saw mutation-test poly-nsw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett mlkem-isabelle convolution hqc hqc-isabelle
+verify: target-identity lift-check saw mutation-test poly-nsw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett mlkem-isabelle convolution hqc hqc-isabelle hqc-rm-isabelle
 	@echo "✔ pipeline complete: all checked steps passed"
 
 ## Integrity gate: the vendored C under proof is byte-for-byte the pinned snapshot.
@@ -83,6 +83,17 @@ hqc-rmdec:
 	@printf '#include "gf.c"\n#include "reed_solomon.c"\n#include "reed_muller.c"\n#include "crypto_memset.c"\n#include "code.c"\n' > build/hqc/_code.c
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/code_$$p.bc build/hqc/_code.c || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC hqc-$$p reed_muller_decode and its helpers == RMDec.cry"; CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 proof/hqc/rmdec_$$p.saw || exit 1; echo "VERIFIED: hqc-$$p reed_muller_decode, expand_and_sum, hadamard, find_peaks == RMDec.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+
+## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
+## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's
+## byte (rm_decode_block_correct), 1 <= mult <= 16. About 15 s on the Cryptol heap; RM_Gate fails
+## the build on any proof hole, oracle or stray axiom.
+hqc-rm-isabelle:
+	@echo ">> Isabelle (HQC_RM): RM(1,7) decoder model corrects every error pattern of weight < 32 * mult"
+	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -v HQC_RM
+	@echo ">> Cryptol: the radius is exact (a block at distance 32 * mult decodes to the wrong byte, mult 3 and 5)"
+	@out=$$(CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(CRYPTOL) -b proof/hqc/rm_radius.icry 2>&1); echo "$$out" | grep -v '^Loading'; \
+	  n=$$(echo "$$out" | grep -c '^True$$'); [ "$$n" = 4 ] || { echo "FAILED: $$n of 4 radius checks printed True"; exit 1; }
 
 ## hqc runs SAW at -v 3 as well (since 2026-10-25): at the default level the code_<p>.saw mutants print
 ## their solver models (the local log was 378 MB, 10 M lines) and the macos-15 CI runner died in the
@@ -354,8 +365,8 @@ hqc-fft-isabelle:
 ## Every proof behind the HQC paper's three-multiplier claim, in one command: the reference and AVX2
 ## chains, the additive-FFT chain at the three lengths with its integration and model lemmas, and the
 ## three Isabelle sessions. About 7.5 hours on one machine; hqc-fft-5 needs about 19 GB.
-hqc-all: hqc hqc-rmdec hqc-avx hqc-isabelle hqc-fft hqc-fft-3 hqc-fft-5 hqc-fft-wire hqc-fft-lemmas hqc-fft-isabelle
-	@echo "VERIFIED: every HQC proof target (reference, AVX2 and additive-FFT multipliers at hqc-1/3/5)"
+hqc-all: hqc hqc-rmdec hqc-rm-isabelle hqc-avx hqc-isabelle hqc-fft hqc-fft-3 hqc-fft-5 hqc-fft-wire hqc-fft-lemmas hqc-fft-isabelle
+	@echo "VERIFIED: every HQC proof target (reference, AVX2 and additive-FFT multipliers at hqc-1/3/5, Reed-Muller decoder)"
 
 ## Out of band, a measurement: how rme scales with the leaf size (scripts/hqc_rme_scaling.sh).
 hqc-rme-scaling: hqc
