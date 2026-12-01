@@ -1138,8 +1138,13 @@ What that rests on:
 10. **Mutants.** Every SAW spec has a `_mut_spec` that must fail: the result for a different `b`
     at every size, and `fold` at n - 1 for `vect_mul`.
 11. **GF(2^8) and Reed-Solomon (`proof/hqc/gf.saw`, `proof/hqc/code_<p>.saw`).**
-    - The field is defined by Cryptol's `pmult` and `pmod` modulo 0x11D (`GF256.cry`), the
-      polynomial of v5.0.0 and of the 2025-08-22 specification. The 2026-10-12 specification
+    - The field is multiplication modulo 0x11D (`GF256.cry`), the
+      polynomial of v5.0.0 and of the 2025-08-22 specification. Since 2026-12-01 `gfMul` and `gfRed`
+      are written with shifts and XORs (and `gfPow` with a `scanl` in place of `iterate`) so that
+      cryptol-to-isabelle can lift them; `GF256Check.cry` proves them equal to Cryptol's
+      `pmod (pmult a b) 0x11D`, `pmod x 0x11D` and the `iterate` form for all inputs
+      (`proof/hqc/rs_lemmas.icry`, z3, run by `make hqc-rsdec`). Every SAW script importing
+      `GF256.cry` was rerun on the new definitions (item 20 lists the runs). The 2026-10-12 specification
       changes it to 0x11B; these results are for v5.0.0 and will be regenerated for the next release.
     - The Reed-Solomon spec is a property, not an algorithm: the top k bytes are the message and
       the codeword vanishes at alpha^1 .. alpha^(2 delta) with alpha = 2. Two codewords with the same
@@ -1381,11 +1386,12 @@ What that rests on:
     - Solver: z3 proves the same `find_peaks` spec in about 16.8 hours (2026-11-18, M2 Max) and
       bitwuzla in 3 s; on the full script yices took 70 s and abc 694 s for `find_peaks` alone.
       `make hqc-rmdec` therefore uses bitwuzla throughout.
-20. **Reed-Solomon decoding steps (`proof/hqc/rsdec_<p>.saw`, `make hqc-rsdec`, recorded 2026-11-30).**
-    The static functions of `target/hqc/reed_solomon.c` that `reed_solomon_decode` calls, except
-    `compute_roots`, against `model/cryptol/hqc/RSDec.cry`. The bitcode is `build/hqc/rsdec_<p>.bc`,
-    compiled `-O0` from `proof/hqc/rs_split.c`, which includes `gf.c`, `crypto_memset.c` and
-    `reed_solomon.c` unchanged and adds the split functions below.
+20. **Reed-Solomon decoding steps (`proof/hqc/rsdec_<p>.saw`, `make hqc-rsdec`, recorded 2026-11-30,
+    `compute_roots` added 2026-12-01).**
+    The static functions of `target/hqc/reed_solomon.c` that `reed_solomon_decode` calls, and
+    `fft` in `target/hqc/fft.c`, against `model/cryptol/hqc/RSDec.cry`. The bitcode is
+    `build/hqc/rsdec_<p>.bc`, compiled `-O0` from `proof/hqc/rs_split.c`, which includes `gf.c`,
+    `crypto_memset.c`, `fft.c` and `reed_solomon.c` unchanged and adds the split functions below.
     - The model follows the C step by step, in the C's 16-bit words; it is not an independent
       decoding specification. Tables are modelled by what they hold (`alpha_ij_pow[i][j]` =
       alpha^((i+1)(j+1)), `gf_exp[i]` = alpha^i); SAW reads the C tables from their initialisers.
@@ -1423,18 +1429,41 @@ What that rests on:
       of the pieces; the pieces were checked against the earlier one-piece model of
       `compute_error_values` on 600 random inputs, and the C against the model on 400 structured
       inputs, before the proofs.
-    - Mutants, each must fail: bit 0 of syndrome 3, of z[7], of byte 5 of `correct_errors`, of the
+    - `compute_roots` and `fft`, against what they compute rather than a step-for-step model.
+      `fftSpec` is sigma evaluated at every field element, in the FFT's order (entry j at the
+      element whose bits are those of j reversed); `rootsSpec` XORs a 1 into `error[j]` for each root
+      alpha^(-j), j = 1 .. 254, and into `error[0]` one 1 for a root at 0 and one for a root at 1;
+      `error[255]` is untouched. Precondition: entries 0 .. delta of sigma are bytes (high byte 0)
+      and the other entries are 0, which is what `reed_solomon_decode` passes (sigma
+      zero-initialised, `compute_elp` writing entries 0 .. delta, each a `gf_mul` result or 1). The
+      spec states this through a byte view of sigma's allocation, so the `fft` result can be used as
+      an override. `fft` is proved with `rme`: every multiplication inside it is by a constant, so
+      both sides are GF(2)-linear in the bits of sigma and their algebraic normal forms are small
+      (2 to 30 s; bitwuzla did not finish in 30 minutes at hqc-1). `compute_roots` is then proved
+      from the `fft` result with bitwuzla (26 s, 32 s, 99 s). The two specs were checked against
+      the C on 40 random inputs before the proofs; a run with `evalPoly` uninterpreted returned a
+      counterexample (sigma = 0) on which the C and the spec agree when run.
+    - Model changes for the lift (2026-12-01): the index sequences of `RSDec.cry` are finite
+      enumerations (`[0 .. <n]`) instead of `take` of an infinite list, `half`, `iter` and `elp`
+      carry `16 >= width sz`, and a local named `inv` is `ib` (it clashed with HOL's `inv`).
+      cryptol-to-isabelle translates the file and Isabelle loads the result; no Isabelle theorem is
+      stated on it yet.
+    - Mutants, each must fail: bit 0 of w[77] in `fft`, of error[200] in `compute_roots`, bit 0 of syndrome 3, of z[7], of byte 5 of `correct_errors`, of the
       `ev_beta` count, of e_j[i] at i = delta / 2, of entry 9 of `ev_place` and of
       `compute_error_values_split`, of d after iteration delta - 1, of the final degree in
       `elp_iter` and in `compute_elp_split`; and `gf_inverse` off in bit 0.
-    - Runs: hqc-1 and hqc-3 by `make hqc-rsdec` on the M2 Max, 2026-11-30: saw exit 0, and each of
-      the 14 mutants per set failed with a counterexample. hqc-5, the same script and bitcode on an
-      x86_64 Linux machine with the same SAW 1.5.1 and bitwuzla 0.9.1, 2026-12-01: saw exit 0 in
-      about 1.5 hours, 14 mutants failed with a counterexample. The differential test reported no
-      difference at any set.
-    - Not proved: `compute_roots` (the additive FFT in `fft.c`, which is not vendored),
-      `reed_solomon_decode` as a whole, that the decoder corrects up to delta errors (no Isabelle
-      theory for `RSDec.cry` yet), and the split assumption above.
+    - Runs. 2026-11-30, before `compute_roots` was added: hqc-1 and hqc-3 by `make hqc-rsdec` on the
+      M2 Max and hqc-5 on an x86_64 Linux machine (same SAW 1.5.1 and bitwuzla 0.9.1), saw exit 0,
+      14 mutants per set failed with a counterexample. 2026-12-01, on the liftable `GF256.cry` and
+      `RSDec.cry` and the unit with `fft.c`, all on the x86_64 machine with the same scripts and
+      bitcode as `make hqc-rsdec` builds: `rsdec_1/3/5.saw` exit 0 in 305 s, 443 s and 5257 s, 16
+      mutants each failed with a counterexample; the other scripts importing `GF256.cry` were rerun
+      too: `gf.saw` (5 mutants), `code_1/3/5.saw` (6 each), all exit 0, every mutant failed with a
+      counterexample. `fft` and `compute_roots` alone also passed on the M2 Max under a 20 GB memory
+      cap (peak 4.2 GB at hqc-5). The differential test reported no difference at any set.
+    - Not proved: `reed_solomon_decode` as a whole (its steps are, above), that the decoder
+      corrects up to delta errors (no Isabelle theorem on `RSDec.cry` yet), and the split assumption
+      above.
 
 
 ## A-HQC-FFT: the additive-FFT multiplier, GF(2^64) reference (recorded 2026-10-25, SAW layer complete 2026-10-26)

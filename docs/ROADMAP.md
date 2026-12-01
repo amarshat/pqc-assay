@@ -99,8 +99,12 @@ Next: the AVX2 variant of the FFT multiplier.
    models at all three sets (SAW, `make hqc-rsdec`, A-HQC item 20). `compute_elp` and
    `compute_error_values` did not finish as whole functions in hours of solver time, so they are
    proved in a split form generated from `reed_solomon.c`, one loop body at a time; that the split
-   functions equal the originals is tested, not proved. Next: vendor `fft.c` for `compute_roots`,
-   and an Isabelle theorem that the composed model corrects up to delta errors.
+   functions equal the originals is tested, not proved.
+   Done 2026-12-01: `fft.c` vendored; `fft` and `compute_roots` proved against what they compute
+   (sigma evaluated everywhere, error positions flipped exactly at the roots), `fft` by rme.
+   `GF256.cry` and `RSDec.cry` made liftable by cryptol-to-isabelle. Next: the Isabelle theorem
+   that the composed model corrects up to delta errors, and the end-to-end decryption statement
+   (at most delta Reed-Muller blocks at distance 32 * n2/128 or more implies the message).
 
 ## v1 — the Montgomery-reduction primitive (DONE) + the reduce.c layer
 - Delivered: `montgomery_reduce` in **PQClean's reference ML-DSA C**, proven end-to-end

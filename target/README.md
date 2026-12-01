@@ -125,11 +125,14 @@ reusable pipeline beat one deep). Same repo, same pinned commit as the ML-DSA ta
   Nothing is edited or wrapped.
 - Subsystem: polynomial multiplication in GF(2)[x] mod x^n - 1 (`schoolbook_mul`,
   `karatsuba_mul`, `reduce`, `vect_mul`), GF(2^8) arithmetic (`gf.c`), and Reed-Solomon encoding
-  (`reed_solomon_encode`; the decoder is vendored with it but not verified), and Reed-Muller
+  (`reed_solomon_encode`; the decoder's steps are proved against models since 2026-11-30, see
+  A-HQC item 20), and Reed-Muller
   encoding (`src/ref/reed_muller.c` with `src/common/reed_muller.h` and `src/ref/data_structures.h`,
   added 2026-10-24; `reed_muller_decode` is vendored with it but not verified). `src/common/code.c`,
   `code.h` and `crypto_memset.c` (the concatenated encoder and its memset) are vendored for the
-  `code_encode` proof. Sampling and the KEM layer are not vendored.
+  `code_encode` proof. `src/common/fft.c` (the additive FFT `reed_solomon_decode` uses to find the
+  error positions) is vendored byte for byte since 2026-12-01 for the decoder proofs (`make
+  hqc-rsdec`). Sampling and the KEM layer are not vendored.
 - AVX2 (vendored 2026-10-24 into `target/hqc/avx2/`): `src/x86_64/common/hqc-<p>/gf2x.c` and
   `parameters.h` for p = 1, 3, 5, and `src/x86_64/common/gf2x.h`, byte for byte from the same
   commit; SHA-256 pinned in `scripts/check_target_identity.sh`. `make hqc-avx` cross-compiles each

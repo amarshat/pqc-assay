@@ -1,0 +1,4 @@
+:l GF256Check.cry
+:prove gfMul_is_pmod
+:prove gfRed_is_pmod
+:prove gfPow_is_iter

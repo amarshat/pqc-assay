@@ -89,10 +89,14 @@ hqc-rmdec:
 ## not finish as whole functions, so they are proved in the split form of proof/hqc/rs_split.c
 ## (generated from reed_solomon.c by gen_hqc.py): each loop body on its own, then the split function
 ## from the pieces. That the split functions equal the originals is tested (rs_split_test.c, 4000
-## cases per parameter set), not proved; see docs/ASSUMPTIONS.md. compute_roots (fft.c) is not covered.
+## cases per parameter set), not proved; see docs/ASSUMPTIONS.md. compute_roots and fft (fft.c) are
+## proved against what they compute (rme for fft). rs_lemmas.icry first checks the liftable GF256
+## definitions against Cryptol's pmult/pmod.
 hqc-rsdec:
 	@mkdir -p build/hqc
 	@python3 proof/hqc/gen_hqc.py --check
+	@out=$$(CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(CRYPTOL) -b proof/hqc/rs_lemmas.icry 2>&1); echo "$$out" | grep -v '^Loading'; \
+	  n=$$(echo "$$out" | grep -c '^Q.E.D.'); [ "$$n" = 3 ] || { echo "FAILED: $$n of 3 GF256 lemmas proved"; exit 1; }
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rsdec_$$p.bc proof/hqc/rs_split.c || exit 1; done
 	@for p in 1 3 5; do echo ">> C: hqc-$$p split compute_elp / compute_error_values == the originals on test inputs"; $(CLANG) -O0 -w -I proof/hqc -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rs_split_test_$$p proof/hqc/rs_split_test.c && build/hqc/rs_split_test_$$p || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC hqc-$$p Reed-Solomon decoder steps == RSDec.cry"; CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 proof/hqc/rsdec_$$p.saw || exit 1; echo "VERIFIED: hqc-$$p compute_syndromes, compute_z_poly, correct_errors, compute_error_values_split, compute_elp_split == RSDec.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done

@@ -114,6 +114,48 @@ fails (llvm_verify m "correct_errors" [] false (ce_spec true) bitwuzla);
 print "VERIFIED: hqc-5 correct_errors == correctErrors";
 print "NON-VACUOUS: hqc-5 correct_errors with bit 0 of byte 5 flipped is rejected";
 
+// compute_roots and fft (fft.c), against what they compute: fftSpec (sigma at every field element,
+// in the FFT's order) and rootsSpec (error[j] ^= 1 for each root alpha^(-j)). sigma is given through a
+// byte view of its words: the low byte of entries 0 .. delta is fresh, every other byte is 0. That is
+// what reed_solomon_decode passes (sigma zero-initialised, compute_elp writing bytes to entries 0 .. delta),
+// and it lets the fft spec serve as an override (its fresh bytes are read back from memory).
+let sig_in = do {
+    fp <- llvm_alloc_readonly (llvm_array 32 (llvm_int 16));
+    let bp = llvm_cast_pointer fp (llvm_array 64 (llvm_int 8));
+    los <- for (eval_list {{ [0 .. 29] : [30][8] }}) (\it -> do {
+        lo <- llvm_fresh_var (str_concat "s" (show (eval_int it))) (llvm_int 8);
+        llvm_points_to (llvm_elem bp (eval_int {{ 2 * (zext it : [16]) }})) (llvm_term lo);
+        llvm_points_to (llvm_elem bp (eval_int {{ 2 * (zext it : [16]) + 1 }})) (llvm_term {{ 0 : [8] }});
+        return lo;
+    });
+    for (eval_list {{ [60 .. 63] : [4][8] }}) (\it -> llvm_points_to (llvm_elem bp (eval_int it)) (llvm_term {{ 0 : [8] }}));
+    return (fp, list_term los);
+};
+let fft_spec mut = do {
+    wp <- llvm_alloc (llvm_array 256 (llvm_int 16));
+    (fp, s8) <- sig_in;
+    llvm_execute_func [wp, fp, llvm_term {{ 30 : [64] }}];
+    llvm_points_to wp (llvm_term (if mut then {{ update (fftSpec s8) (77 : [8]) ((fftSpec s8 @ (77 : [8])) ^ 1) }} else {{ fftSpec s8 }}));
+};
+// rme: every multiplication inside the FFT is by a constant, so both sides are GF(2)-linear in the
+// bits of sigma and their algebraic normal forms are small. bitwuzla did not finish in 30 minutes.
+ff <- llvm_verify m "fft" [gm, gi, gs] false (fft_spec false) rme;
+fails (llvm_verify m "fft" [gm, gi, gs] false (fft_spec true) rme);
+print "VERIFIED: hqc-5 fft == fftSpec (sigma of degree <= 29, byte entries)";
+print "NON-VACUOUS: hqc-5 fft with bit 0 of w[77] flipped is rejected";
+let roots_spec mut = do {
+    ep <- llvm_alloc (llvm_array 256 (llvm_int 8));
+    err <- llvm_fresh_var "err" (llvm_array 256 (llvm_int 8));
+    llvm_points_to ep (llvm_term err);
+    (fp, s8) <- sig_in;
+    llvm_execute_func [ep, fp];
+    llvm_points_to ep (llvm_term (if mut then {{ update (rootsSpec err s8) (200 : [8]) ((rootsSpec err s8 @ (200 : [8])) ^ 1) }} else {{ rootsSpec err s8 }}));
+};
+llvm_verify m "compute_roots" [ff] false (roots_spec false) bitwuzla;
+fails (llvm_verify m "compute_roots" [ff] false (roots_spec true) bitwuzla);
+print "VERIFIED: hqc-5 compute_roots == rootsSpec";
+print "NON-VACUOUS: hqc-5 compute_roots with bit 0 of error[200] flipped is rejected";
+
 // compute_error_values, split. error has 1 << PARAM_M = 256 entries in the decoder; the C reads n1.
 let beta_spec mut = do {
     bp <- llvm_alloc (llvm_array 29 (llvm_int 16));

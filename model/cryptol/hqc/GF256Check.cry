@@ -1,0 +1,17 @@
+/* Checks on GF256.cry against Cryptol's own polynomial primitives, which cryptol-to-isabelle cannot
+   lift. Run by proof/hqc/rs_lemmas.icry (make hqc-rsdec). */
+module GF256Check where
+
+import GF256
+
+gfPoly : [9]
+gfPoly = <| x^^8 + x^^4 + x^^3 + x^^2 + 1 |>   // 0x11D
+
+property gfMul_is_pmod (a : [8]) (b : [8]) = gfMul a b == pmod (pmult a b) gfPoly
+property gfRed_is_pmod (x : [16]) = gfRed x == pmod x gfPoly
+
+// The earlier form of gfPow (the squares from an infinite list) and the one above agree.
+gfPowIter : GF -> [8] -> GF
+gfPowIter a e = foldl (\acc i -> if e ! i then gfMul acc (pw2 i) else acc) 1 [0 .. 7]
+  where pw2 i = iterate (\x -> gfMul x x) a @ i
+property gfPow_is_iter (a : [8]) (e : [8]) = gfPow a e == gfPowIter a e

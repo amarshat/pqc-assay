@@ -9,9 +9,10 @@
    and calls the pieces in the original order. That compute_elp_split and
    compute_error_values_split equal compute_elp and compute_error_values is not proved: see
    docs/ASSUMPTIONS.md. The originals are compiled into the same unit (reed_solomon.c is
-   included) and the decoder's other steps are proved on them directly. */
+   included, with fft.c) and the decoder's other steps are proved on them directly. */
 #include "gf.c"
 #include "crypto_memset.c"
+#include "fft.c"
 #include "reed_solomon.c"
 
 /* One iteration (mu) of the compute_elp loop. */

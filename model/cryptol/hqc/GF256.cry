@@ -1,19 +1,23 @@
-/* GF(2^8) as HQC defines it: polynomials over GF(2) modulo x^8 + x^4 + x^3 + x^2 + 1 (0x11D),
-   with Cryptol's pmult and pmod as the definition of the arithmetic. */
+/* GF(2^8) as HQC defines it: polynomials over GF(2) modulo x^8 + x^4 + x^3 + x^2 + 1 (0x11D).
+   Written with shifts and XORs rather than pmult and pmod so that cryptol-to-isabelle can lift it;
+   GF256Check.cry proves gfMul a b == pmod (pmult a b) 0x11D and gfRed x == pmod x 0x11D for all
+   inputs (proof/hqc/rs_lemmas.icry, make hqc-rsdec). */
 module GF256 where
 
 type GF = [8]
 
-gfPoly : [9]
-gfPoly = <| x^^8 + x^^4 + x^^3 + x^^2 + 1 |>   // 0x11D
+// x * a: shift left, and reduce by 0x11D when the top bit falls out.
+xtime : GF -> GF
+xtime a = (a << 1) ^ (if a @ 0 then 0x1d else 0)
 
+// a * b, Horner over the bits of b from the top (b @ 0 is bit 7).
 gfMul : GF -> GF -> GF
-gfMul a b = pmod (pmult a b) gfPoly
+gfMul a b = foldl (\acc i -> xtime acc ^ (if b @ i then a else 0)) 0 ([0 .. 7] : [8][3])
 
-// Reduction of a product (degree <= 14, held in 16 bits).
+// Reduction of a product (degree <= 14, held in 16 bits): clear bits 15 .. 8 from the top.
 gfRed : [16] -> GF
-gfRed x = pmod x gfPoly
+gfRed x = drop`{8} (foldl (\v i -> if v @ i then v ^ ((0x011d : [16]) << (7 - i)) else v) x ([0 .. 7] : [8][4]))
 
 gfPow : GF -> [8] -> GF
 gfPow a e = foldl (\acc i -> if e ! i then gfMul acc (pw2 i) else acc) 1 [0 .. 7]
-  where pw2 i = iterate (\x -> gfMul x x) a @ i
+  where pw2 i = scanl (\x (_ : Bit) -> gfMul x x) a (zero : [7]) @ i   // a^(2^i), i = 0 .. 7

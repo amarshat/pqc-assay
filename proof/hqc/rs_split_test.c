@@ -5,15 +5,10 @@
    compute_elp inputs: syndromes of real codewords carrying 0 .. delta + 3 byte errors (so the
    degree logic sees d = 0, ties and failures), sparse random syndromes, and syndromes that are zero
    on a prefix or a suffix. compute_error_values inputs: random z, and error vectors with 1/8 to 8/8
-   of positions nonzero (fewer and more than delta nonzero entries). fft.c is not vendored, so the
-   two FFT entry points reed_solomon_decode refers to are stubbed; neither function under test
-   calls them. */
+   of positions nonzero (fewer and more than delta nonzero entries). */
 #include "rs_split.c"
 #include <stdio.h>
 #include <stdlib.h>
-
-void fft(uint16_t *w, const uint16_t *f, size_t f_coeffs) { (void)w; (void)f; (void)f_coeffs; }
-void fft_retrieve_error_poly(uint8_t *error, const uint16_t *w) { (void)error; (void)w; }
 
 static unsigned long long s = 88172645463325252ULL;
 static unsigned r(void) { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return (unsigned)s; }
