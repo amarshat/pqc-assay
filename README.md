@@ -89,6 +89,7 @@ the same day, exit 0.
 | `code_encode` (the concatenated code) writes the Reed-Muller encoding of a Reed-Solomon codeword that carries the k message bytes, with the two encoders as proved overrides and the zeroizing `memset` executed | SAW + z3, `make hqc` |
 | `reed_muller_decode` = `rmDecode`, a step-for-step model of the C (expand the n2/128 copies into 128 counters, seven Hadamard butterfly passes in 16-bit arithmetic, subtract 64·n2/128 from entry 0, take the first largest absolute value with bit 7 for its sign), with `expand_and_sum`, `hadamard` and `find_peaks` proved first and used as overrides; and the model decodes every error-free block the encoder model writes back to its byte. Error correction is the next row | SAW + bitwuzla, `make hqc-rmdec` |
 | the Reed-Muller decoder model corrects errors: if block i of the input differs from the RM(1,7) codeword of byte i (`rmCodeword`, the encoder model above) in fewer than 32·n2/128 bit positions, counted over its n2/128 copies, `rmDecode` returns those bytes (`rm_decode_correct`, on the lifted model, for 1 ≤ n2/128 ≤ 16). The bound is exact: at weight 32·n2/128 a tie between two peaks can give the wrong byte (a concrete block, checked in Cryptol). With the row above this is a statement about `reed_muller_decode` | Isabelle, `make hqc-rm-isabelle` |
+| the Reed-Solomon decoder steps equal step-for-step models (`RSDec.cry`): `compute_syndromes`, `compute_z_poly` and `correct_errors` as they stand; `compute_elp` (Berlekamp) and `compute_error_values` in the split form of `proof/hqc/rs_split.c`, where each loop body is its own function (cut out of `reed_solomon.c` by the generator): every piece against its model piece, then the split function from the proved pieces. These are models of the C, not a statement that the decoder corrects errors | SAW + bitwuzla, z3, `make hqc-rsdec` |
 
 Together: on inputs stored the way HQC stores them (no bit at or above n), the reference `vect_mul`
 multiplies in GF(2)[x]/(x^n − 1). The GF(2^8) and Reed-Solomon rows use the field of v5.0.0 and of
@@ -172,7 +173,8 @@ meet the mutant policy the Proved table holds to.
 
 | Item | Status |
 |---|---|
-| HQC: Reed-Solomon decoding, `code_decode`, sampling, the KEM | not started |
+| HQC: `compute_roots` (additive FFT; `fft.c` is not vendored), `reed_solomon_decode` as a whole, that the Reed-Solomon decoder corrects up to δ errors, `code_decode`, sampling, the KEM | not started |
+| HQC: the split `compute_elp` and `compute_error_values` of `proof/hqc/rs_split.c` equal the vendored functions | tested (`proof/hqc/rs_split_test.c`, 4000 cases per parameter set, `make hqc-rsdec`), not proved; the moved code is the vendored text, the glue between the pieces is not checked by a tool |
 | HQC: what `reed_muller_decode` returns for a block 32·n2/128 or more bit positions from every codeword | not proved; the model fixes it (first largest peak), nothing about which byte that is |
 | signing in `sign.c` when the `goto rej` loop runs three or more passes | not proved (one and two passes are, above); [`docs/COMPOSITION.md`](docs/COMPOSITION.md) |
 | input ranges the theorems take, at the call sites: that `packing.c` and `poly_uniform_gamma1` get `t1`, `t0`, `s1`, `s2`, `z`, `y` from the unpack functions above; `\|A\| < 9q` (23-bit mask in `rej_uniform`), keygen's `s1`, `s2` (`rej_eta`) and `\|c\| <= 1` (`poly_challenge`) | read from the source (the three samplers are not verified) |

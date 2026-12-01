@@ -1377,10 +1377,64 @@ What that rests on:
       all three sets, every mutant failed with a counterexample (12 in all, as on 2026-11-19).
     - Not proved: which byte the decoder returns for a block at distance 32 * n2/128 or more from
       every codeword (the model fixes it: the first largest peak), n2/128 above 16 (HQC uses 3 and
-      5), and `code_decode` or Reed-Solomon decoding.
+      5), and `code_decode`. Reed-Solomon decoding is item 20.
     - Solver: z3 proves the same `find_peaks` spec in about 16.8 hours (2026-11-18, M2 Max) and
       bitwuzla in 3 s; on the full script yices took 70 s and abc 694 s for `find_peaks` alone.
       `make hqc-rmdec` therefore uses bitwuzla throughout.
+20. **Reed-Solomon decoding steps (`proof/hqc/rsdec_<p>.saw`, `make hqc-rsdec`, recorded 2026-11-30).**
+    The static functions of `target/hqc/reed_solomon.c` that `reed_solomon_decode` calls, except
+    `compute_roots`, against `model/cryptol/hqc/RSDec.cry`. The bitcode is `build/hqc/rsdec_<p>.bc`,
+    compiled `-O0` from `proof/hqc/rs_split.c`, which includes `gf.c`, `crypto_memset.c` and
+    `reed_solomon.c` unchanged and adds the split functions below.
+    - The model follows the C step by step, in the C's 16-bit words; it is not an independent
+      decoding specification. Tables are modelled by what they hold (`alpha_ij_pow[i][j]` =
+      alpha^((i+1)(j+1)), `gf_exp[i]` = alpha^i); SAW reads the C tables from their initialisers.
+      `gf_mul` and `gf_inverse` are re-proved in this unit (`gfMul`, `gfPow x 254`) and used as
+      overrides.
+    - Proved as they stand (bitwuzla), each with a mutant that must fail: `compute_syndromes` (it
+      XORs into the caller's array, so the initial contents are an input), `compute_z_poly` (for any
+      `degree`; entries of z above delta keep the caller's values) and `correct_errors`.
+    - Not finished as whole functions, hqc-1, 2026-11-29/30: `compute_elp` (Berlekamp) gave no
+      answer from bitwuzla or cvc5 in about 5 hours, or from abc (`abc`, `w4_abc_smtlib2`) in 1
+      hour; `compute_error_values` gave none from bitwuzla in over an hour. With the field
+      operations uninterpreted, yices, z3 and bitwuzla returned counterexamples for `compute_elp`;
+      the C and the model agree when run on the one yices printed, so these come from the
+      abstraction (the solver may choose any function for the field operations).
+    - Split form (the assumption). `proof/hqc/gen_hqc.py` writes `proof/hqc/rs_split.c` from
+      `reed_solomon.c`: `elp_iter` is one iteration of the `compute_elp` loop, `ev_beta`, `ev_ej`
+      (one iteration of the middle loop) and `ev_place` are the three loops of
+      `compute_error_values`. The bodies are cut out of the vendored file by the generator, with
+      leading whitespace changed and one edit: the final iteration's `break` becomes a store of
+      `deg_sigma` and a return. The rest (locals declared, state passed in `st` = {deg_sigma,
+      deg_sigma_p, pp, d_p, d}, `compute_elp_split` and `compute_error_values_split` calling the
+      pieces in the original order) is glue written for the proof and marked in the file. That
+      `compute_elp_split` = `compute_elp` and `compute_error_values_split` =
+      `compute_error_values` is not proved. It is tested: `proof/hqc/rs_split_test.c` (run by the
+      same target) compares them on 2000 inputs each per parameter set, including the syndromes of
+      real codewords with 0 to delta + 3 byte errors, and found no difference. `gen_hqc.py --check`
+      fails if `rs_split.c` no longer matches what the generator cuts from `reed_solomon.c`.
+    - Proved on the split form: `elp_iter` equals `iter` for each mu = 0 .. 2 delta - 2 and `half`
+      at mu = 2 delta - 1 (mu is a concrete argument in each spec; state and syndromes are
+      arbitrary); `ev_beta`, `ev_ej` for each i = 0 .. delta - 1, and `ev_place` equal `betaPhase`,
+      `ejOne` and `placePhase` (bitwuzla, about 2 s per iteration). Then `compute_elp_split` equals
+      `elp` and `compute_error_values_split` equals `errorValues` with those results as overrides,
+      by z3 with the model pieces uninterpreted (a proof for every interpretation of them, so in
+      particular for theirs). `errorValues` and `elp` are defined in `RSDec.cry` as the composition
+      of the pieces; the pieces were checked against the earlier one-piece model of
+      `compute_error_values` on 600 random inputs, and the C against the model on 400 structured
+      inputs, before the proofs.
+    - Mutants, each must fail: bit 0 of syndrome 3, of z[7], of byte 5 of `correct_errors`, of the
+      `ev_beta` count, of e_j[i] at i = delta / 2, of entry 9 of `ev_place` and of
+      `compute_error_values_split`, of d after iteration delta - 1, of the final degree in
+      `elp_iter` and in `compute_elp_split`; and `gf_inverse` off in bit 0.
+    - Runs: hqc-1 and hqc-3 by `make hqc-rsdec` on the M2 Max, 2026-11-30: saw exit 0, and each of
+      the 14 mutants per set failed with a counterexample. hqc-5, the same script and bitcode on an
+      x86_64 Linux machine with the same SAW 1.5.1 and bitwuzla 0.9.1, 2026-12-01: saw exit 0 in
+      about 1.5 hours, 14 mutants failed with a counterexample. The differential test reported no
+      difference at any set.
+    - Not proved: `compute_roots` (the additive FFT in `fft.c`, which is not vendored),
+      `reed_solomon_decode` as a whole, that the decoder corrects up to delta errors (no Isabelle
+      theory for `RSDec.cry` yet), and the split assumption above.
 
 
 ## A-HQC-FFT: the additive-FFT multiplier, GF(2^64) reference (recorded 2026-10-25, SAW layer complete 2026-10-26)

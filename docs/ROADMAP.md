@@ -94,10 +94,13 @@ Next: the AVX2 variant of the FFT multiplier.
    as proved overrides, and the model decodes every error-free block (SAW, bitwuzla,
    `make hqc-rmdec`, A-HQC item 19).
    Done 2026-11-29: the model corrects every error pattern of weight below 32 * n2/128 per block
-   (Isabelle `rm_decode_correct`, `make hqc-rm-isabelle`, A-HQC item 19). Next: Reed-Solomon
-   decoding. A first SAW run of `compute_elp` (Berlekamp) against a step-for-step model at hqc-1
-   did not finish in an hour with bitwuzla or with z3 and the field operations uninterpreted, so
-   the Reed-Solomon proof needs splitting before it is attempted at full size.
+   (Isabelle `rm_decode_correct`, `make hqc-rm-isabelle`, A-HQC item 19).
+   Done 2026-11-30: the Reed-Solomon decoder steps other than `compute_roots` equal step-for-step
+   models at all three sets (SAW, `make hqc-rsdec`, A-HQC item 20). `compute_elp` and
+   `compute_error_values` did not finish as whole functions in hours of solver time, so they are
+   proved in a split form generated from `reed_solomon.c`, one loop body at a time; that the split
+   functions equal the originals is tested, not proved. Next: vendor `fft.c` for `compute_roots`,
+   and an Isabelle theorem that the composed model corrects up to delta errors.
 
 ## v1 — the Montgomery-reduction primitive (DONE) + the reduce.c layer
 - Delivered: `montgomery_reduce` in **PQClean's reference ML-DSA C**, proven end-to-end

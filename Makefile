@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rsdec hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -83,6 +83,19 @@ hqc-rmdec:
 	@printf '#include "gf.c"\n#include "reed_solomon.c"\n#include "reed_muller.c"\n#include "crypto_memset.c"\n#include "code.c"\n' > build/hqc/_code.c
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/code_$$p.bc build/hqc/_code.c || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC hqc-$$p reed_muller_decode and its helpers == RMDec.cry"; CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 proof/hqc/rmdec_$$p.saw || exit 1; echo "VERIFIED: hqc-$$p reed_muller_decode, expand_and_sum, hadamard, find_peaks == RMDec.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+
+## The Reed-Solomon decoder steps (reed_solomon.c, hqc-1/3/5) == RSDec.cry. compute_syndromes,
+## compute_z_poly and correct_errors are proved as they stand. compute_elp and compute_error_values do
+## not finish as whole functions, so they are proved in the split form of proof/hqc/rs_split.c
+## (generated from reed_solomon.c by gen_hqc.py): each loop body on its own, then the split function
+## from the pieces. That the split functions equal the originals is tested (rs_split_test.c, 4000
+## cases per parameter set), not proved; see docs/ASSUMPTIONS.md. compute_roots (fft.c) is not covered.
+hqc-rsdec:
+	@mkdir -p build/hqc
+	@python3 proof/hqc/gen_hqc.py --check
+	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rsdec_$$p.bc proof/hqc/rs_split.c || exit 1; done
+	@for p in 1 3 5; do echo ">> C: hqc-$$p split compute_elp / compute_error_values == the originals on test inputs"; $(CLANG) -O0 -w -I proof/hqc -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rs_split_test_$$p proof/hqc/rs_split_test.c && build/hqc/rs_split_test_$$p || exit 1; done
+	@for p in 1 3 5; do echo ">> SAW: HQC hqc-$$p Reed-Solomon decoder steps == RSDec.cry"; CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 proof/hqc/rsdec_$$p.saw || exit 1; echo "VERIFIED: hqc-$$p compute_syndromes, compute_z_poly, correct_errors, compute_error_values_split, compute_elp_split == RSDec.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 
 ## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
 ## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's
@@ -365,8 +378,8 @@ hqc-fft-isabelle:
 ## Every proof behind the HQC paper's three-multiplier claim, in one command: the reference and AVX2
 ## chains, the additive-FFT chain at the three lengths with its integration and model lemmas, and the
 ## three Isabelle sessions. About 7.5 hours on one machine; hqc-fft-5 needs about 19 GB.
-hqc-all: hqc hqc-rmdec hqc-rm-isabelle hqc-avx hqc-isabelle hqc-fft hqc-fft-3 hqc-fft-5 hqc-fft-wire hqc-fft-lemmas hqc-fft-isabelle
-	@echo "VERIFIED: every HQC proof target (reference, AVX2 and additive-FFT multipliers at hqc-1/3/5, Reed-Muller decoder)"
+hqc-all: hqc hqc-rmdec hqc-rsdec hqc-rm-isabelle hqc-avx hqc-isabelle hqc-fft hqc-fft-3 hqc-fft-5 hqc-fft-wire hqc-fft-lemmas hqc-fft-isabelle
+	@echo "VERIFIED: every HQC proof target (reference, AVX2 and additive-FFT multipliers at hqc-1/3/5, Reed-Muller decoder, Reed-Solomon decoder steps)"
 
 ## Out of band, a measurement: how rme scales with the leaf size (scripts/hqc_rme_scaling.sh).
 hqc-rme-scaling: hqc

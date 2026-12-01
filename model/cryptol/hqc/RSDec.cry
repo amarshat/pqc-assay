@@ -1,0 +1,142 @@
+/* HQC's Reed-Solomon decoder steps (reference reed_solomon.c, v5.0.0), step for step, except
+   compute_roots (additive FFT, in fft.c). 16-bit words as in the C; gf_mul and gf_inverse read the
+   low byte of their arguments. Tables are modelled by what they hold: alpha_ij_pow[i][j] =
+   alpha^((i+1)(j+1)), gf_exp[i] = alpha^i, alpha = 2.
+
+   compute_error_values and compute_elp are modelled in pieces that match proof/hqc/rs_split.c, where
+   their loop bodies are separate functions: betaPhase, ejOne and placePhase for the three loops of
+   compute_error_values, and iter (one Berlekamp iteration) and half (the final, partial one) for
+   compute_elp. errorValues and elp are the compositions. */
+module RSDec where
+
+import GF256
+
+type W = [16]
+
+gm : W -> W -> W
+gm a b = zext (gfMul (drop a) (drop b))
+
+ginv : W -> W
+ginv a = zext (gfPow (drop a) 254)
+
+// alpha^e for any e, reduced mod 255 first.
+apow : [32] -> W
+apow e = zext (gfPow 2 (drop (e % 255)))
+
+// compute_syndromes: syndromes[i] ^= sum_{j=1}^{n1-1} cdw[j] alpha^((i+1) j), then ^= cdw[0].
+// The C accumulates into the caller's array, so the initial contents are an input.
+syndromes : {n1, d} (fin n1, fin d, n1 >= 1) => [2 * d]W -> [n1][8] -> [2 * d]W
+syndromes s0 cdw = [ foldl (^) s [ gm (zext c) (apow ((i + 1) * j)) | c <- drop`{1} cdw | j <- [1 ...] ] ^ zext (cdw @ 0)
+                   | s <- s0 | i <- [0 ...] ]
+
+// compute_z_poly: z[0] = 1; z[i] = sigma[i] if i <= degree else 0 (i = 1 .. delta);
+// z[1] ^= syn[0]; for i = 2 .. delta, if i <= degree, z[i] ^= syn[i-1] ^ sum_{j=1}^{i-1} sigma[j] syn[i-j-1].
+// Entries above delta keep the caller's values.
+zPoly : {n1, d, sz} (fin n1, fin d, fin sz, n1 >= d + 1, sz >= d + 1, d >= 2, 16 >= width n1, 16 >= width sz) =>
+        [n1]W -> [sz]W -> W -> [2 * d]W -> [n1]W
+zPoly z0 sig deg syn = [ if i == 0 then 1 else if i <= `d then zi i else z0 @ i | i <- [0 .. n1 - 1] : [n1][16] ]
+  where
+    msk : W -> W
+    msk i = - ((i - deg - 1) >> 15)
+    base i = msk i && (sig @ i)
+    zi i = if i == 1 then base 1 ^ (syn @ 0)
+           else base i ^ (msk i && (syn @ (i - 1)))
+                ^ foldl (^) 0 [ if j < i then msk i && gm (sig @ j) (syn @ (i - j - 1)) else 0
+                              | j <- [1 .. d] : [d][16] ]
+
+// correct_errors: cdw[i] ^= low byte of error_values[i].
+correctErrors : {n1} (fin n1) => [n1][8] -> [n1]W -> [n1][8]
+correctErrors cdw ev = [ c ^ drop e | c <- cdw | e <- ev ]
+
+// The "j-th nonzero entry" scatter/gather loop shared by both ends of compute_error_values:
+// for each position i with error[i] != 0, slot delta_counter (if < d) gets val i added, and
+// delta_counter counts the nonzero positions seen (all of them, not capped at d).
+m1 : [8] -> W
+m1 e = drop (((- (zext e : [32])) : [32]) >>$ 31)
+
+m2 : W -> W -> W
+m2 j dc = ~ (drop (((- ((zext j : [32]) ^ (zext dc : [32]))) : [32]) >>$ 31))
+
+// compute_error_values in three phases, each step for step. betaPhase: the beta_j scatter and
+// the number of nonzero error positions; ejOne: e_j for one j; placePhase: the gather into the
+// output. errorValues is their composition.
+betaPhase : {n1, d, ne} (fin n1, fin d, fin ne, ne >= n1, d >= 1, 16 >= width n1, 16 >= width d) =>
+            [ne][8] -> ([d]W, W)
+betaPhase err = foldl stepB (zero : [d]W, 0 : W) (zip (take`{n1} err) (take`{n1} ([0 ...] : [inf]W)))
+  where
+    stepB (b, dc) (e, i) = (b', dc + found)
+      where
+        bs = [ (bj + (m1 e && m2 j dc && apow (zext i)), m1 e && m2 j dc && 1) | bj <- b | j <- (take`{d} ([0 ...] : [inf]W)) ]
+        b' = [ x.0 | x <- bs ]
+        found = foldl (+) 0 [ x.1 | x <- bs ]
+
+ejOne : {n1, d} (fin n1, fin d, n1 >= d + 1, d >= 1, 16 >= width d) => [d]W -> [n1]W -> W -> W -> W
+ejOne beta z drv i = m1i && gm t1 (ginv t2)
+  where
+    inv = ginv (beta @ i)
+    t1 = (foldl (\(acc, p) zj -> (acc ^ gm (gm p inv) zj, gm p inv)) (1 : W, 1 : W) (take`{d} (drop`{1} z))).0
+    t2 = foldl (\acc k -> gm acc (1 ^ gm inv (beta @ ((i + k) % `d)))) (1 : W) (take`{d - 1} ([1 ...] : [inf]W))
+    m1i = drop ((((zext i : [32]) - (zext drv : [32])) : [32]) >>$ 15)
+
+placePhase : {n1, d, ne} (fin n1, fin d, fin ne, ne >= n1, d >= 1, 16 >= width n1, 16 >= width d) =>
+             [n1]W -> [d]W -> [ne][8] -> [n1]W
+placePhase ev0 ej err = (foldl stepP (ev0, 0 : W) (zip (take`{n1} err) (take`{n1} ([0 ...] : [inf]W)))).0
+  where
+    stepP (ev, dc) (e, i) = (update ev i (ev @ i + add), dc + found)
+      where
+        ps = [ (m1 e && m2 j dc && (ej @ j), m1 e && m2 j dc && 1) | j <- (take`{d} ([0 ...] : [inf]W)) ]
+        add = foldl (+) 0 [ x.0 | x <- ps ]
+        found = foldl (+) 0 [ x.1 | x <- ps ]
+
+errorValues : {n1, d, ne} (fin n1, fin d, fin ne, ne >= n1, n1 >= d + 1, d >= 1, 16 >= width n1, 16 >= width d) =>
+              [n1]W -> [n1]W -> [ne][8] -> [n1]W
+errorValues ev0 z err = placePhase`{n1, d, ne} ev0 ej err
+  where
+    (beta, drv) = betaPhase`{n1, d, ne} err
+    ej = [ ejOne`{n1, d} beta z drv i | i <- (take`{d} ([0 ...] : [inf]W)) ]
+
+// compute_elp, step for step: the constant-time Berlekamp iteration over GF(2^8) with 16-bit
+// bookkeeping. sz is the length of the caller's sigma array (1 << PARAM_FFT); only entries 0 .. delta
+// are touched.
+// State: sigma, sigma_copy (delta + 1), X_sigma_p (delta + 1), deg_sigma, deg_sigma_p, pp, d_p, d.
+type St sz delta = ([sz]W, [delta + 1]W, [delta + 1]W, W, W, W, W, W)
+
+// The part of iteration mu up to the deg_sigma update (all iterations run it).
+half : {sz, delta} (fin sz, fin delta, sz >= delta + 1, delta >= 1, 16 >= width (2 * delta)) =>
+       W -> St sz delta -> ([sz]W, [delta + 1]W, W, W)
+half mu (sig, sc0, xsp, degS, degSp, pp, dp, d) = (sig', sc, degS', m12)
+  where
+    sc = take`{delta} sig # [sc0 ! 0]
+    dd = gm d (ginv dp)
+    sig' = [ if (i >= 1) && (i <= mu + 1) && (i <= `delta) then s ^ gm dd x else s
+           | s <- sig | x <- (xsp # (zero : [sz - (delta + 1)]W)) | i <- [0 ...] ]
+    degX = mu - pp
+    degXsp = degX + degSp
+    mask1 = - ((- d) >> 15)
+    mask2 = - ((degS - degXsp) >> 15)
+    m12 = mask1 && mask2
+    degS' = degS ^ (m12 && (degXsp ^ degS))
+
+// A full iteration (mu < 2 delta - 1).
+iter : {sz, delta} (fin sz, fin delta, sz >= delta + 1, delta >= 1, 16 >= width (2 * delta)) =>
+       [2 * delta]W -> St sz delta -> W -> St sz delta
+iter syn st mu = (sig', sc, xsp', degS', degSp', pp', dp', d')
+  where
+    (_, _, xsp, degS, degSp, pp, dp, d) = st
+    (sig', sc, degS', m12) = half`{sz, delta} mu st
+    pp' = pp ^ (m12 && (mu ^ pp))
+    dp' = dp ^ (m12 && (d ^ dp))
+    xsp' = [xsp @ 0] # [ (m12 && (sc @ (i - 1))) ^ (~ m12 && (xsp @ (i - 1))) | i <- [1 .. delta] : [delta][16] ]
+    degSp' = degSp ^ (m12 && (degS ^ degSp))
+    syn' = syn # [0]
+    d' = foldl (^) (syn' @ (mu + 1))
+           [ if (i <= mu + 1) then gm (sig' @ i) (syn' @ (mu + 1 - i)) else 0 | i <- [1 .. delta] : [delta][16] ]
+
+// compute_elp: returns (sigma, deg_sigma). sigma[0] = 1 is written before the loop.
+elp : {sz, delta} (fin sz, fin delta, sz >= delta + 1, delta >= 1, 16 >= width (2 * delta)) =>
+      [2 * delta]W -> [sz]W -> ([sz]W, W)
+elp syn sig0 = (sigF, degF)
+  where
+    st0 = (update sig0 (0 : [8]) 1, zero, [0, 1] # zero, 0, 0, -1, 1, syn @ 0) : St sz delta
+    stN = foldl (iter`{sz, delta} syn) st0 [0 .. 2 * delta - 2]
+    (sigF, _, degF, _) = half`{sz, delta} (`(2 * delta - 1)) stN
