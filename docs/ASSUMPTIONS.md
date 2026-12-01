@@ -1417,7 +1417,11 @@ What that rests on:
       `compute_elp_split` = `compute_elp` and `compute_error_values_split` =
       `compute_error_values` is not proved. It is tested: `proof/hqc/rs_split_test.c` (run by the
       same target) compares them on 2000 inputs each per parameter set, including the syndromes of
-      real codewords with 0 to delta + 3 byte errors, and found no difference. `gen_hqc.py --check`
+      real codewords with 0 to delta + 3 byte errors, and found no difference. Since 2026-12-01 the
+      generator also cuts `reed_solomon_decode` out of the vendored file as
+      `reed_solomon_decode_split`, with exactly its calls to `compute_elp` and
+      `compute_error_values` renamed to the split forms; the test compares it with
+      `reed_solomon_decode` on 2000 codewords with 0 to delta + 3 byte errors per set. `gen_hqc.py --check`
       fails if `rs_split.c` no longer matches what the generator cuts from `reed_solomon.c`.
     - Proved on the split form: `elp_iter` equals `iter` for each mu = 0 .. 2 delta - 2 and `half`
       at mu = 2 delta - 1 (mu is a concrete argument in each spec; state and syndromes are
@@ -1443,6 +1447,18 @@ What that rests on:
       from the `fft` result with bitwuzla (26 s, 32 s, 99 s). The two specs were checked against
       the C on 40 random inputs before the proofs; a run with `evalPoly` uninterpreted returned a
       counterexample (sigma = 0) on which the C and the spec agree when run.
+    - `reed_solomon_decode` as a whole (2026-12-01): `reed_solomon_decode_split` returns
+      `rsDecode cdw`, the steps' models composed on the C's zero-initialised buffers, with every step
+      result above as an override and the step models uninterpreted (z3). Two specs were added for
+      this. `compute_syndromes` states that it leaves the codeword unchanged (otherwise SAW treats
+      the caller's buffer as clobbered). `compute_elp_split` from a zero sigma writes
+      `elpBytes` of `elp`'s sigma: entries 0 .. delta are bytes and the rest are 0 (proved from the
+      iteration results with only the field operations uninterpreted); this is the form the
+      `compute_roots` precondition needs, and `rsDecode` uses it. Without the "rest are 0" part the
+      hqc-3 and hqc-5 runs failed: sigma has 32 entries there and `compute_roots` needs those above
+      delta to be 0. The spec allocates `memset_volatile`, through which the function zeroizes
+      its byte copy. Before the proof, `rsDecode` was run against the C `reed_solomon_decode` on 24
+      hqc-1 codewords with 0 to 17 byte errors: equal on all, and the message came back for up to 15.
     - Model changes for the lift (2026-12-01): the index sequences of `RSDec.cry` are finite
       enumerations (`[0 .. <n]`) instead of `take` of an infinite list, `half`, `iter` and `elp`
       carry `16 >= width sz`, and a local named `inv` is `ib` (it clashed with HOL's `inv`).
@@ -1451,7 +1467,9 @@ What that rests on:
     - Mutants, each must fail: bit 0 of w[77] in `fft`, of error[200] in `compute_roots`, bit 0 of syndrome 3, of z[7], of byte 5 of `correct_errors`, of the
       `ev_beta` count, of e_j[i] at i = delta / 2, of entry 9 of `ev_place` and of
       `compute_error_values_split`, of d after iteration delta - 1, of the final degree in
-      `elp_iter` and in `compute_elp_split`; and `gf_inverse` off in bit 0.
+      `elp_iter` and in `compute_elp_split`; and `gf_inverse` off in bit 0; bit 8 set in every sigma
+      entry of the byte-entry `compute_elp_split` form; bit 0 of message byte 3 of
+      `reed_solomon_decode_split`.
     - Runs. 2026-11-30, before `compute_roots` was added: hqc-1 and hqc-3 by `make hqc-rsdec` on the
       M2 Max and hqc-5 on an x86_64 Linux machine (same SAW 1.5.1 and bitwuzla 0.9.1), saw exit 0,
       14 mutants per set failed with a counterexample. 2026-12-01, on the liftable `GF256.cry` and
@@ -1461,9 +1479,12 @@ What that rests on:
       too: `gf.saw` (5 mutants), `code_1/3/5.saw` (6 each), all exit 0, every mutant failed with a
       counterexample. `fft` and `compute_roots` alone also passed on the M2 Max under a 20 GB memory
       cap (peak 4.2 GB at hqc-5). The differential test reported no difference at any set.
-    - Not proved: `reed_solomon_decode` as a whole (its steps are, above), that the decoder
-      corrects up to delta errors (no Isabelle theorem on `RSDec.cry` yet), and the split assumption
-      above.
+      With `reed_solomon_decode_split` added (2026-12-01, same day): hqc-1 and hqc-3 on the M2 Max
+      under the 20 GB cap (peak 2.0 and 2.4 GB), hqc-5 on the x86_64 machine (5366 s): saw exit 0,
+      18 mutants per set each failed with a counterexample.
+    - Not proved: that the decoder corrects up to delta errors (no Isabelle theorem on
+      `RSDec.cry` yet), and the split assumption above (now covering `reed_solomon_decode_split` as
+      well).
 
 
 ## A-HQC-FFT: the additive-FFT multiplier, GF(2^64) reference (recorded 2026-10-25, SAW layer complete 2026-10-26)

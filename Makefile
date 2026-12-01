@@ -88,8 +88,8 @@ hqc-rmdec:
 ## compute_z_poly and correct_errors are proved as they stand. compute_elp and compute_error_values do
 ## not finish as whole functions, so they are proved in the split form of proof/hqc/rs_split.c
 ## (generated from reed_solomon.c by gen_hqc.py): each loop body on its own, then the split function
-## from the pieces. That the split functions equal the originals is tested (rs_split_test.c, 4000
-## cases per parameter set), not proved; see docs/ASSUMPTIONS.md. compute_roots and fft (fft.c) are
+## from the pieces, and reed_solomon_decode (split form) from all the steps. That the split functions
+## equal the originals is tested (rs_split_test.c, 6000 cases per parameter set), not proved; see docs/ASSUMPTIONS.md. compute_roots and fft (fft.c) are
 ## proved against what they compute (rme for fft). rs_lemmas.icry first checks the liftable GF256
 ## definitions against Cryptol's pmult/pmod.
 hqc-rsdec:
@@ -99,7 +99,7 @@ hqc-rsdec:
 	  n=$$(echo "$$out" | grep -c '^Q.E.D.'); [ "$$n" = 3 ] || { echo "FAILED: $$n of 3 GF256 lemmas proved"; exit 1; }
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rsdec_$$p.bc proof/hqc/rs_split.c || exit 1; done
 	@for p in 1 3 5; do echo ">> C: hqc-$$p split compute_elp / compute_error_values == the originals on test inputs"; $(CLANG) -O0 -w -I proof/hqc -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rs_split_test_$$p proof/hqc/rs_split_test.c && build/hqc/rs_split_test_$$p || exit 1; done
-	@for p in 1 3 5; do echo ">> SAW: HQC hqc-$$p Reed-Solomon decoder steps == RSDec.cry"; CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 proof/hqc/rsdec_$$p.saw || exit 1; echo "VERIFIED: hqc-$$p compute_syndromes, compute_z_poly, correct_errors, compute_error_values_split, compute_elp_split == RSDec.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+	@for p in 1 3 5; do echo ">> SAW: HQC hqc-$$p Reed-Solomon decoder steps == RSDec.cry"; CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 proof/hqc/rsdec_$$p.saw || exit 1; echo "VERIFIED: hqc-$$p reed_solomon_decode_split == rsDecode, and each step (compute_syndromes, compute_elp_split, fft, compute_roots, compute_z_poly, compute_error_values_split, correct_errors) == RSDec.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 
 ## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
 ## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's

@@ -161,3 +161,24 @@ rootsSpec err c = [ if j == 0 then e ^ isZero (evalPoly c 0) ^ isZero (evalPoly 
                     else if j < 255 then e ^ isZero (evalPoly c (gfPow 2 (255 - j)))
                     else e
                   | e <- err | j <- [0 .. 255] : [256][8] ]
+
+// sigma as compute_elp leaves it from a zero start: entries 0 .. d are bytes, the rest 0 (proved in
+// rsdec_<p>.saw; written this way so the compute_roots precondition can be read off it).
+elpBytes : {sz, d} (fin sz, fin d, 16 >= width sz, 16 >= width d) => [sz]W -> [sz]W
+elpBytes s = [ if i <= `d then zext (drop x : [8]) else 0 | x <- s | i <- ([0 .. <sz] : [sz]W) ]
+
+// reed_solomon_decode: the steps above in the C's order, on the C's zero-initialised buffers
+// (syndromes, sigma, error, z, error_values), then the message bytes, which start at byte
+// PARAM_G - 1 = 2 delta = n1 - k of the corrected word.
+rsDecode : {n1, k, d, sz} (fin n1, fin k, fin d, fin sz, n1 == k + 2 * d, d >= 2, sz >= d + 1,
+                          n1 >= d + 1, 256 >= n1, 16 >= width n1, 16 >= width sz, 16 >= width (2 * d),
+                          32 >= width n1, 32 >= width (2 * d)) =>
+           [n1][8] -> [k][8]
+rsDecode cdw = drop`{2 * d} (correctErrors cdw ev)
+  where
+    syn = syndromes`{n1, d} zero cdw
+    (sig0, deg) = elp`{sz, d} syn zero
+    sig = elpBytes`{sz, d} sig0
+    err = rootsSpec`{d + 1} (zero : [256][8]) [ drop s | s <- take`{d + 1} sig ]
+    z = zPoly`{n1, d, sz} zero sig deg syn
+    ev = errorValues`{n1, d, 256} zero z err

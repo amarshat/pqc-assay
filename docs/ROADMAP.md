@@ -102,7 +102,8 @@ Next: the AVX2 variant of the FFT multiplier.
    functions equal the originals is tested, not proved.
    Done 2026-12-01: `fft.c` vendored; `fft` and `compute_roots` proved against what they compute
    (sigma evaluated everywhere, error positions flipped exactly at the roots), `fft` by rme.
-   `GF256.cry` and `RSDec.cry` made liftable by cryptol-to-isabelle. Next: the Isabelle theorem
+   `GF256.cry` and `RSDec.cry` made liftable by cryptol-to-isabelle. `reed_solomon_decode` (split
+   form) equals the composed model `rsDecode`. Next: the Isabelle theorem
    that the composed model corrects up to delta errors, and the end-to-end decryption statement
    (at most delta Reed-Muller blocks at distance 32 * n2/128 or more implies the message).
 
