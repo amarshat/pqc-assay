@@ -1,0 +1,130 @@
+/* HQC v5.1.0 Reed-Solomon decoder (target/hqc-5.1/code/reed_solomon.c), step for step, in the C's
+   16-bit words. gf_mul and gf_inverse read the low byte of their arguments. Tables are modelled by
+   what they hold: alpha_ij_pow[i][j] = alpha^((i+1)(j+1)) and eval_alpha_pow[i][j] = x_i^(j+1) with
+   x_i = alpha^(-(i + n1 - k)), the inverse of the locator of message byte i (codeword position
+   i + n1 - k), alpha = 3. Liftable by cryptol-to-isabelle: finite enumerations only. */
+module RSDec51 where
+
+import GF256B
+
+type W = [16]
+
+gm : W -> W -> W
+gm a b = zext (gfMul (drop a) (drop b))
+
+ginv : W -> W
+ginv a = zext (gfPow (drop a) 254)
+
+// alpha^e for any e, reduced mod 255 first.
+apow : [32] -> GF
+apow e = gfPow gfAlpha (drop (e % 255))
+
+// compute_syndromes: syndromes[i] ^= sum_{j=1}^{n1-1} cdw[j] alpha^((i+1) j), then ^= cdw[0]. The C
+// XORs into the caller's array, so its initial contents are an input.
+syndromes : {n1, t} (fin n1, fin t, n1 >= 1, t >= 1, 32 >= width n1, 32 >= width (2 * t)) =>
+            [2 * t]W -> [n1][8] -> [2 * t]W
+syndromes s0 cdw = [ foldl (^) s [ gm (zext c) (zext (apow ((i + 1) * j))) | c <- drop`{1} cdw | j <- [1 .. <n1] ]
+                       ^ zext (cdw @ 0)
+                   | s <- s0 | i <- [0 .. <2 * t] ]
+
+// compute_error_locator_polynomial (constant-time Berlekamp), one iteration per mu, all 2t iterations
+// alike. State: sigma, sigma_mu, x_sigma_rho (t + 1 entries each), deg_sigma, deg_sigma_mu,
+// deg_sigma_rho, rho, d_rho, d_mu.
+type St t = ([t + 1]W, [t + 1]W, [t + 1]W, W, W, W, W, W, W)
+
+bmIter : {t} (fin t, t >= 1, 16 >= width (2 * t)) => [2 * t]W -> St t -> W -> St t
+bmIter syn (sig, _, x, degS, _, degSrho, rho, drho, dmu) mu =
+    (sig', smu, x', degS', degSmu, degSrho', rho', drho', dmu')
+  where
+    dmask = - ((- dmu) >> 15)
+    smu = sig
+    degSmu = degS
+    q = gm dmu (ginv drho)
+    sig' = [ if (i >= 1) && (i <= mu + 1) && (i <= `t) then s ^ gm q xi else s
+           | s <- sig | xi <- x | i <- ([0 .. <t + 1] : [t + 1]W) ]
+    degX = (mu - rho) + degSrho
+    grow = - ((degSmu - degX) >> 15)
+    pm = dmask && grow
+    degS' = degS ^ (pm && (degX ^ degS))
+    x' = [x @ 0] # [ (pm && (smu @ (i - 1))) ^ (~ pm && (x @ (i - 1))) | i <- ([1 .. t] : [t]W) ]
+    degSrho' = degSrho ^ (pm && (degSmu ^ degSrho))
+    rho' = rho ^ (pm && (mu ^ rho))
+    drho' = drho ^ (pm && (dmu ^ drho))
+    syn' = syn # [0]
+    dmu' = if mu + 1 < `(2 * t)
+           then foldl (^) (syn' @ (mu + 1))
+                  [ if i <= mu + 1 then gm (sig' @ i) (syn' @ (mu + 1 - i)) else 0 | i <- ([1 .. t] : [t]W) ]
+           else dmu
+
+// compute_error_locator_polynomial: sigma[0] = 1, then the 2t iterations. Returns sigma.
+bm : {t} (fin t, t >= 1, 16 >= width (2 * t)) => [2 * t]W -> [t + 1]W -> [t + 1]W
+bm syn sig0 = (foldl (bmIter`{t} syn) st0 ([0 .. <2 * t] : [2 * t]W)).0
+  where
+    st0 = (update sig0 (0 : [8]) 1, zero, [0, 1] # zero, 0, 0, 0, -1, 1, syn @ 0) : St t
+
+// evaluate_poly_at_powers: poly[0] ^ sum_{j=1}^{t} poly[j] pw[j-1].
+evalAt : {t} (fin t, t >= 1, 16 >= width t) => [t + 1]W -> [t][8] -> W
+evalAt poly pw = foldl (^) (poly @ 0) [ gm (poly @ j) (zext b) | j <- ([1 .. t] : [t]W) | b <- pw ]
+
+// eval_alpha_pow, by what it holds.
+evalTable : {n1, k, t} (fin n1, fin k, fin t, n1 >= k, 255 >= n1, 16 >= width t) => [k][t][8]
+evalTable = [ [ gfPow xi (drop (j + 1)) | j <- ([0 .. <t] : [t][16]) ]
+              where xi = gfPow gfAlpha (255 - (i + `(n1 - k)))
+            | i <- ([0 .. <k] : [k][8]) ]
+
+isZ : [8] -> [8]
+isZ x = if x == 0 then 1 else 0
+
+// make_nonzero_mask: 0xFFFF for x /= 0, except x = 0x8000 (the C computes -((x ^ -x) >> 15)); the
+// decoder calls it on bytes only.
+nzMask : W -> W
+nzMask x = if (x == 0) || (x == 0x8000) then 0 else 0xffff
+
+// compute_error_positions: error_positions[i] = 1 iff sigma vanishes at x_i (byte i is in error).
+errorPositions : {n1, k, t} (fin n1, fin k, fin t, n1 >= k, 255 >= n1, t >= 1, 16 >= width t) =>
+                 [t + 1]W -> [k][8]
+errorPositions sig = [ isZ (drop (evalAt`{t} sig row)) | row <- evalTable`{n1, k, t} ]
+
+// batch_inverse: inv[i] = (product of the others) * (product of all)^-1, zero entries counted as 1.
+batchInv : {k} (fin k, k >= 1, 8 >= width k) => [k][8] -> [k][8]
+batchInv a = [ gfMul (gfMul (pre @ i) (suf @ (`k - 1 - i))) invAll | i <- ([0 .. <k] : [k][8]) ]
+  where
+    safe x = x || isZ x
+    pre = scanl (\acc x -> gfMul acc (safe x)) 1 a
+    suf = scanl (\s x -> gfMul s (safe x)) 1 (reverse a)
+    invAll = drop`{8} (ginv (zext (pre @ `k)))
+
+// correct_errors: the error evaluator z (z[0] = 1, z[i+1] = S_i + sum_{j<i} sigma_{j+1} S_{i-1-j} +
+// sigma_{i+1}), the odd part of sigma (the formal derivative times x), then for each message byte
+// the Forney value z(x_i) / sigma_odd(x_i), applied where the byte is in error and the denominator
+// is nonzero.
+zPoly : {t} (fin t, t >= 1, 16 >= width (2 * t)) => [2 * t]W -> [t + 1]W -> [t + 1]W
+zPoly syn sig = [1] # [ foldl (^) (syn @ i) [ if j < i then gm (sig @ (j + 1)) (syn @ (i - 1 - j)) else 0
+                                            | j <- ([0 .. <t] : [t]W) ] ^ (sig @ (i + 1))
+                      | i <- ([0 .. <t] : [t]W) ]
+
+sigmaOdd : {t} (fin t, 16 >= width t) => [t + 1]W -> [t + 1]W
+sigmaOdd sig = [ if i ! 0 then s else 0 | s <- sig | i <- ([0 .. <t + 1] : [t + 1]W) ]
+
+correctErrors : {n1, k, t} (fin n1, fin k, fin t, n1 >= k, 255 >= n1, t >= 1, k >= 1, 8 >= width k,
+                            16 >= width (2 * t), 16 >= width t) =>
+                [n1][8] -> [2 * t]W -> [t + 1]W -> [k][8] -> [k][8]
+correctErrors cdw syn sig pos =
+    [ (cdw @ (i + `(n1 - k))) ^ drop (valid && zext (gfMul nm iv))
+      where valid = nzMask (zext p) && nzMask (zext dn)
+    | p <- pos | nm <- num | dn <- den | iv <- invDen | i <- ([0 .. <k] : [k][8]) ]
+  where
+    z = zPoly`{t} syn sig
+    so = sigmaOdd`{t} sig
+    num = [ drop (evalAt`{t} z row) | row <- evalTable`{n1, k, t} ] : [k][8]
+    den = [ drop (evalAt`{t} so row) | row <- evalTable`{n1, k, t} ] : [k][8]
+    invDen = batchInv`{k} den
+
+// reed_solomon_decode: the steps on the C's zero-initialised buffers.
+rsDecode : {n1, k, t} (fin n1, fin k, fin t, n1 >= k, n1 >= 1, 255 >= n1, t >= 1, k >= 1, 8 >= width k,
+                       16 >= width (2 * t), 16 >= width t, 32 >= width n1, 32 >= width (2 * t)) =>
+           [n1][8] -> [k][8]
+rsDecode cdw = correctErrors`{n1, k, t} cdw syn sig (errorPositions`{n1, k, t} sig)
+  where
+    syn = syndromes`{n1, t} zero cdw
+    sig = bm`{t} syn zero

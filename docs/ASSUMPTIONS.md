@@ -1896,6 +1896,50 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
    `gf_carryless_mul`, `gf_reduce` (every 16-bit input), `gf_mul`, `gf_square` and `gf_inverse`
    (a^254) are proved against the model, each with a mutant that fails with a counterexample
    (z3, saw exit 0, M2 Max under the 20 GB cap).
+2. **Reed-Solomon decoding (`proof/hqc51/rsdec51_<p>.saw`, `make hqc51-rsdec`, 2026-12-02).** Every
+   function `reed_solomon_decode` calls, then the decoder, against `model/cryptol/hqc51/RSDec51.cry`,
+   a step-for-step model in the C's 16-bit words (not an independent decoding specification).
+   Bitcode `build/hqc51/rsdec51_<p>.bc`, `-O0`, from `proof/hqc51/rs_split51.c`, which includes
+   `gf.c`, `crypto_memset.c` and `reed_solomon.c` unchanged.
+   - Tables are modelled by what they hold: `alpha_ij_pow[i][j]` = 3^((i+1)(j+1)) and
+     `eval_alpha_pow[i][j]` = x_i^(j+1) with x_i = 3^-(i + n1 - k), the inverse locator of message
+     byte i. SAW reads the C tables from their initialisers; the `compute_error_positions` proof
+     checks `eval_alpha_pow` against the model's `evalTable`.
+   - Proved as they stand: `gf.c` again in this unit (overrides), `compute_syndromes`,
+     `evaluate_poly_at_powers` (bitwuzla), `compute_error_positions`, `batch_inverse` and
+     `correct_errors` (z3, with the model pieces they call uninterpreted).
+   - `compute_error_locator_polynomial` (Berlekamp) through a split form, as for v5.0.0 (A-HQC item
+     20): `gen_hqc51.py` cuts its loop body out of the vendored file into `bm_iter`, proved for each
+     mu = 0 .. 2t - 1 against `bmIter` (bitwuzla), then the split function from those results with
+     `bmIter` uninterpreted. The body uses `sizeof sigma_mu` on a local array; `bm_iter` keeps a local
+     array of that name (copied in from the caller's buffer and back out) so the moved `memcpy`
+     copies the same number of bytes, and the generator asserts that this is the only `sizeof` in the
+     body. That the split function equals the original is tested, not proved:
+     `proof/hqc51/rs_split51_test.c` compares the locator on 2000 syndrome vectors (from codewords
+     with 0 to t + 3 byte errors, sparse, zero prefixes and suffixes) and `reed_solomon_decode` with
+     its split form on 2000 codewords, per set, with no difference.
+   - `reed_solomon_decode_split` (the vendored function, its one call renamed to the split form)
+     returns `rsDecode cdw` with every step result as an override and the step models
+     uninterpreted. Specs that zeroize through `memset_volatile` state that the pointer is unchanged
+     afterwards.
+   - Assumed: `is_zero` and `make_nonzero_mask` end in `CT_OPAQUE`, an empty inline-asm statement
+     (`__asm__("" : "+r"(x))` under GCC and Clang) that SAW cannot execute ("unsupported LLVM value:
+     ValAsm"). Their specs (`isZ`; `nzMask`, which is 0 at 0 and also at 0x8000, as the C computes)
+     are assumed with `llvm_unsafe_assume_spec`. `proof/hqc51/ct_helpers.saw` proves the same specs on
+     `reed_solomon.c` built with `-U__GNUC__ -U__clang__`, where the source's own fallback makes the
+     variable `volatile` and the barrier empty; the code is otherwise the same. The assumption is
+     that the empty asm statement leaves its operand unchanged. `make_nonzero_mask` is only called
+     on bytes, where the 0x8000 case does not arise.
+   - Before the proofs, `rsDecode` was run against the C `reed_solomon_decode` on 48 codewords
+     (hqc-1 and hqc-5, 0 to t + 2 errors): equal on all; the message came back for up to t errors.
+   - Mutants (12 per set), each must fail: one per `gf.c` function as in item 1 (four), a bit of
+     syndrome 3, of `evaluate_poly_at_powers`, of error position 5, of inverse 2, of message byte 4,
+     of d_mu after iteration t - 1, of sigma[1], of message byte 3 of the decoder.
+   - Runs (M2 Max, SAW 1.5.1, under the 20 GB cap, 2026-12-02): saw exit 0 at hqc-1, hqc-3 and
+     hqc-5 in about 80 s, 122 s and 515 s (peak 0.5, 0.6 and 1.4 GB); 12 mutants per set, each failed
+     with a counterexample. `ct_helpers.saw`: exit 0, both mutants failed with a counterexample.
+   - Not proved: that the decoder corrects up to t errors (no Isabelle theorem yet), the split
+     assumption, and the empty-asm assumption above.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

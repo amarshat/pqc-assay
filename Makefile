@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -111,6 +111,21 @@ hqc51-gf:
 	  n=$$(echo "$$out" | grep -c '^Q.E.D.'); [ "$$n" = 4 ] || { echo "FAILED: $$n of 4 GF256B lemmas proved"; exit 1; }
 	@$(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-1 -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/gf_1.bc target/hqc-5.1/code/gf.c
 	cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 gf.saw && echo "VERIFIED: HQC v5.1.0 gf.c multiply, square, reduce, inverse == GF256B (0x11B) (saw exit 0: every llvm_verify passed, every mutant rejected)"
+
+## hqc51-rsdec: the v5.1.0 Reed-Solomon decoder == RSDec51.cry, every step and reed_solomon_decode, at
+## hqc-1/3/5. compute_error_locator_polynomial is proved one iteration at a time through the split form
+## of proof/hqc51/rs_split51.c (generated from reed_solomon.c by gen_hqc51.py; equal to the original on
+## 4000 test inputs per set, not proved). is_zero and make_nonzero_mask end in an empty inline asm SAW
+## cannot execute: their specs are assumed in rsdec51_<p>.saw and proved on the build without it
+## (ct_helpers.saw). See docs/ASSUMPTIONS.md, A-HQC51-CODE.
+hqc51-rsdec: hqc51-gf
+	@python3 proof/hqc51/gen_hqc51.py --check
+	@printf '#include "gf.c"\n#include "crypto_memset.c"\n#include "reed_solomon.c"\n' > build/hqc51/_ct.c
+	@$(CLANG) -c -emit-llvm -O0 -g -U__GNUC__ -U__clang__ -I target/hqc-5.1/hqc-1 -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/ct_fallback.bc build/hqc51/_ct.c 2>/dev/null
+	cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 ct_helpers.saw
+	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/rsdec51_$$p.bc proof/hqc51/rs_split51.c || exit 1; done
+	@for p in 1 3 5; do echo ">> C: hqc-$$p split locator and decode == the originals on test inputs"; $(CLANG) -O0 -w -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/rs_split51_test_$$p proof/hqc51/rs_split51_test.c && build/hqc51/rs_split51_test_$$p || exit 1; done
+	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p Reed-Solomon decoder == RSDec51.cry"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 rsdec51_$$p.saw) || exit 1; echo "VERIFIED: v5.1.0 hqc-$$p reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 
 ## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
 ## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's
