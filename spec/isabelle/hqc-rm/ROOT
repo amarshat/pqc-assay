@@ -1,7 +1,8 @@
 session HQC_RM = "Cryptol" +
   description \<open>HQC v5.0.0 reference Reed-Muller decoder: the lifted RMDec model (the model SAW proves
     reed_muller_decode equal to) decodes every block within distance 32 * mult - 1 of an RM(1,7)
-    codeword to that codeword's byte, for 1 <= mult <= 16 (HQC uses 3 and 5).\<close>
+    codeword to that codeword's byte, for 1 <= mult <= 16 (HQC uses 3 and 5); and the v5.1.0
+    decoder (the v5.0.0 one after a bit reversal within each byte) likewise.\<close>
   options [document = false]
   theories
     RM
@@ -10,4 +11,6 @@ session HQC_RM = "Cryptol" +
     RM_Core
     RM_FHT
     RM_Bridge
+    RM51
+    RM51_Bridge
     RM_Gate

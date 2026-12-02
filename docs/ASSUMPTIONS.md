@@ -1940,6 +1940,25 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
      with a counterexample. `ct_helpers.saw`: exit 0, both mutants failed with a counterexample.
    - Not proved: that the decoder corrects up to t errors (no Isabelle theorem yet), the split
      assumption, and the empty-asm assumption above.
+3. **Reed-Muller code (`proof/hqc51/rmdec51_<p>.saw`, `make hqc51-rmdec`, 2026-12-02).** v5.1.0 numbers
+   the bits of each byte the other way round from v5.0.0: `reed_muller_encode` writes at bit p what
+   v5.0.0 wrote at p ^ 7 (masks 0x55555555, 0x33333333, 0x0f0f0f0f in place of 0xaaaaaaaa,
+   0xcccccccc, 0xf0f0f0f0; the other masks cover whole bytes), and `expand_and_sum` reads bit
+   `bit ^ 7`; `hadamard` and `find_peaks` are unchanged. `model/cryptol/hqc51/RM51.cry` is the
+   v5.0.0 models (`RM.cry`, `RMDec.cry`, item 19 of A-HQC) with `brev`, the reversal of the bits
+   within each byte: `rmEncode51` is `brev` after `rmEncode`, `rmDecode51` is `rmDecode` after `brev`.
+   - Proved (bitwuzla, bitcode `build/hqc51/code51_<p>.bc`, the five decoder sources as one unit):
+     `reed_muller_encode` == `rmEncode51`, `expand_and_sum` == `expandSum51`, `hadamard` and
+     `find_peaks` == the v5.0.0 models, and `reed_muller_decode` == `rmDecode51` with the three as
+     overrides. Five mutants per set, each failed with a counterexample. saw exit 0 at hqc-1, hqc-3,
+     hqc-5 in 267 s, 491 s, 969 s (peak 4.1, 6.3, 10.4 GB under the 20 GB cap, M2 Max).
+   - Error correction (Isabelle, `RM51_Bridge.rm_decode51_correct` in session `HQC_RM`, in
+     `RM_Gate`): if every block of `map brev64 w` is within distance 32 * n2/128 - 1 of the v5.0.0
+     codeword of its byte, `rmDecode51 w` returns the message; it is `rm_decode_correct` applied to
+     the reversed input. `RM51.thy` is the cryptol-to-isabelle output for `RM51.cry` (lift-check-all
+     manifest). Not yet proved: that the reversed block's distance to the v5.0.0 codeword equals the
+     block's distance to the v5.1.0 codeword (`brev` permutes bits, so it preserves Hamming weight);
+     the theorem is stated on the reversed input until then.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

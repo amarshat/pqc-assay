@@ -1,0 +1,29 @@
+/* HQC v5.1.0's inner code. v5.1.0 numbers the bits of each byte the other way round from v5.0.0:
+   reed_muller_encode writes bit p of a codeword where v5.0.0 wrote bit p ^ 7 (masks 0x55555555,
+   0x33333333, 0x0f0f0f0f in place of 0xaaaaaaaa, 0xcccccccc, 0xf0f0f0f0; the other masks cover
+   whole bytes), and expand_and_sum reads bit (bit ^ 7). So with brev reversing the bits of every
+   byte, the v5.1.0 encoder is brev after the v5.0.0 one and the v5.1.0 decoder is the v5.0.0 one
+   after brev. The v5.0.0 models (RM.cry, RMDec.cry) are reused as they are. */
+module RM51 where
+
+import RM
+import RMDec
+
+// Reverse the bits within each byte (bit p to bit p ^ 7), keeping the bytes in place.
+brev32 : [32] -> [32]
+brev32 x = join [ reverse b | b <- split`{4} x ]
+
+brev64 : [64] -> [64]
+brev64 x = join [ reverse b | b <- split`{8} x ]
+
+rmWords51 : [8] -> [2][64]
+rmWords51 m = [ brev64 x | x <- rmWords m ]
+
+rmEncode51 : {n1, mult} (fin n1, fin mult) => [n1][8] -> [n1 * (mult * 2)][64]
+rmEncode51 msg = [ brev64 x | x <- rmEncode`{n1, mult} msg ]
+
+expandSum51 : {mult} (fin mult) => [mult][4][32] -> [128][16]
+expandSum51 src = expandSum`{mult} [ [ brev32 x | x <- c ] | c <- src ]
+
+rmDecode51 : {n1, mult} (fin n1, fin mult, mult >= 1, 16 >= width mult) => [n1 * (2 * mult)][64] -> [n1][8]
+rmDecode51 w = rmDecode`{n1, mult} [ brev64 x | x <- w ]
