@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rsdec hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -100,6 +100,17 @@ hqc-rsdec:
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rsdec_$$p.bc proof/hqc/rs_split.c || exit 1; done
 	@for p in 1 3 5; do echo ">> C: hqc-$$p split compute_elp / compute_error_values == the originals on test inputs"; $(CLANG) -O0 -w -I proof/hqc -I target/hqc/hqc-$$p -I target/hqc -o build/hqc/rs_split_test_$$p proof/hqc/rs_split_test.c && build/hqc/rs_split_test_$$p || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC hqc-$$p Reed-Solomon decoder steps == RSDec.cry"; CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 proof/hqc/rsdec_$$p.saw || exit 1; echo "VERIFIED: hqc-$$p reed_solomon_decode_split == rsDecode, and each step (compute_syndromes, compute_elp_split, fft, compute_roots, compute_z_poly, compute_error_values_split, correct_errors) == RSDec.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+
+## HQC v5.1.0 decoder (target/hqc-5.1/code, vendored 2026-12-02). hqc51-gf: GF(2^8) modulo 0x11B with
+## primitive element 3. lemmas.icry checks the liftable GF256B model against pmult/pmod, that a^254 is
+## the inverse and that 3 is primitive; gf.saw proves gf.c against it (bitcode with hqc-1's parameters.h,
+## the field is the same in all three sets).
+hqc51-gf:
+	@mkdir -p build/hqc51
+	@out=$$(CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(CRYPTOL) -b proof/hqc51/lemmas.icry 2>&1); echo "$$out" | grep -v '^Loading'; \
+	  n=$$(echo "$$out" | grep -c '^Q.E.D.'); [ "$$n" = 4 ] || { echo "FAILED: $$n of 4 GF256B lemmas proved"; exit 1; }
+	@$(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-1 -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/gf_1.bc target/hqc-5.1/code/gf.c
+	cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 gf.saw && echo "VERIFIED: HQC v5.1.0 gf.c multiply, square, reduce, inverse == GF256B (0x11B) (saw exit 0: every llvm_verify passed, every mutant rejected)"
 
 ## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
 ## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's

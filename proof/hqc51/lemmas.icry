@@ -1,0 +1,5 @@
+:l GF256BCheck.cry
+:prove gfMul_is_pmod
+:prove gfRed_is_pmod
+:prove gfPow_inverse
+:prove alpha_primitive

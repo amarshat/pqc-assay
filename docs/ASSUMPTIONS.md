@@ -1881,6 +1881,22 @@ control of the same restricted check on the shipped code. hqc-3/5 model and scri
 Not covered: the x86_64 build's decapsulation, optimized builds other than the one in item 7, timing.
 Faults: A-HQC-DEC51-F.
 
+## A-HQC51-CODE: the HQC v5.1.0 decoder (recorded 2026-12-02, in progress)
+
+`target/hqc-5.1/code/` vendors the v5.1.0 decoder (see `target/README.md` for what changed from
+v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 decoder results
+(A-HQC items 19 and 20) stand for v5.0.0.
+
+1. **GF(2^8) (`proof/hqc51/gf.saw`, `make hqc51-gf`, 2026-12-02).** The field is GF(2)[x] modulo
+   0x11B with primitive element 3 (`gf.h`: `gf_alpha`). `model/cryptol/hqc51/GF256B.cry` writes
+   multiplication and reduction with shifts and XORs (liftable by cryptol-to-isabelle);
+   `GF256BCheck.cry` proves them equal to `pmod (pmult a b) 0x11B` and `pmod x 0x11B` for all inputs,
+   that a^254 is the inverse of every nonzero a, and that 3 has order 255
+   (`proof/hqc51/lemmas.icry`, z3). As a control, the same order statement for 2 fails (2^51 = 1).
+   `gf_carryless_mul`, `gf_reduce` (every 16-bit input), `gf_mul`, `gf_square` and `gf_inverse`
+   (a^254) are proved against the model, each with a mutant that fails with a counterexample
+   (z3, saw exit 0, M2 Max under the 20 GB cap).
+
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 
 `scripts/hqc_decaps51_faultmap.sh <variant>` (all four: `make hqc-decaps51-faults`) writes one

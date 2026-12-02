@@ -1,0 +1,15 @@
+/* Checks on GF256B.cry against Cryptol's polynomial primitives, and the field facts the decoder
+   relies on. Run by proof/hqc51/lemmas.icry. */
+module GF256BCheck where
+
+import GF256B
+
+gfPoly : [9]
+gfPoly = <| x^^8 + x^^4 + x^^3 + x + 1 |>   // 0x11B
+
+property gfMul_is_pmod (a : [8]) (b : [8]) = gfMul a b == pmod (pmult a b) gfPoly
+property gfRed_is_pmod (x : [16]) = gfRed x == pmod x gfPoly
+// a^254 is the inverse of every nonzero a, and 0 maps to 0.
+property gfPow_inverse (a : [8]) = if a == 0 then gfPow a 254 == 0 else gfMul a (gfPow a 254) == 1
+// 3 is primitive: 3^e = 1 only at e = 0 among 0 .. 254 (its order is 255).
+property alpha_primitive (e : [8]) = e < 255 ==> (gfPow gfAlpha e == 1) == (e == 0)
