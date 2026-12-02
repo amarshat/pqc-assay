@@ -185,5 +185,15 @@ reusable pipeline beat one deep). Same repo, same pinned commit as the ML-DSA ta
   `LICENSE`. SHA-256 pinned in `scripts/check_target_identity.sh`.
 - Build: `make hqc-decaps51` compiles `hqc-kem.c`, `vector.c`, `parsing.c` and `crypto_memset.c` as
   one unit for x86_64 at `-O0`. Nothing is edited; the mutants are sed copies in `build/`.
+- Decoder (vendored 2026-12-02, same commit), byte for byte: `src/ref/gf.c`, `gf.h`,
+  `reed_solomon.c`, `reed_muller.c`, `src/common/reed_muller.h`, `code.c` and `code.h` as
+  `target/hqc-5.1/code/`, and `src/ref/hqc-<p>/reed_solomon.h` (the syndrome and evaluation tables)
+  as `target/hqc-5.1/hqc-<p>/`. SHA-256 pinned in `scripts/check_target_identity.sh`. They differ
+  from v5.0.0: the field is GF(2)[x]/(0x11B) with primitive element 3 (v5.0.0: 0x11D and 2); the
+  Reed-Muller encoder and decoder number the bits of each byte the other way round (the decoder
+  reads bit `bit ^ 7`); the Reed-Solomon decoder evaluates sigma directly at the k message
+  positions instead of the additive FFT (`fft.c` is gone), computes error values by Forney's
+  formula with one batch inversion, and corrects only the message bytes. `code.c` is unchanged.
+  Not yet verified.
 - The v5.1.0 multiplier sources (`src/ref/gf2x.c`, `gf2x.h`, and `src/x86_64/common/hqc-<p>/gf2x.c`
   with `gf2x.h`) are byte-identical to the v5.0.0 files in `target/hqc/` and `target/hqc/avx2/`.

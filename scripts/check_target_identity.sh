@@ -122,6 +122,16 @@ db334468858f68d4a3522de30ae6f0761edbc6dee04dcc7ce25afd647b610a79  target/hqc-5.1
 b7f5f616beeb5d964ce6e153a124c263b546b3ed651f9cd6ff3f485463ab723e  target/hqc-5.1/kem/symmetric.h
 aab045a587466215407a29b01ddbeac6a7665d01dd70376c1094d6e3881a109c  target/hqc-5.1/kem/vector.c
 d0207694e3ec1d3355937001b994158518799a543ee71ebd725923e3761d9092  target/hqc-5.1/kem/vector.h
+c207b7708c2e7b894c31b1d31166534af73bc07d855b4d99d3e956862c7626af  target/hqc-5.1/code/code.c
+afbd3a2e0baf952a5a0d08175deb94e6f89236c207132f3ce6ff613064cbe8d3  target/hqc-5.1/code/code.h
+6e69e615458a2f623b020f71e8881b0eed6ed8a876bf8b604494b439e98e26b9  target/hqc-5.1/code/gf.c
+0dbcd4bf7c47ca40f021ca0d589b80948f9e58f94d17bbdb3a7f7e135dc306e5  target/hqc-5.1/code/gf.h
+944cd1fcea047b1d0da32a02d63e15969d7546511925862ceec58c417a46bd24  target/hqc-5.1/code/reed_muller.c
+05a4f24eee801f55507f41e1f9e4550b81c35710227fa8ca8faf7918595cd18b  target/hqc-5.1/code/reed_muller.h
+3f3acc8c1df4f45ed5267ebc0569ddde982a5731962590192bd6de415fe21aae  target/hqc-5.1/code/reed_solomon.c
+6ffef0c7c75aae8b9aecd9a3e9712149531cc99cc074060c4af8e26078ea7da3  target/hqc-5.1/hqc-1/reed_solomon.h
+d890d903c2553cca4f7a149d2ed09c09bc1315b04b01e567b5a53c1d7c750c93  target/hqc-5.1/hqc-3/reed_solomon.h
+22509ee85e299301ea0c4ae8ead75ead9d9cf777b23ee072c7b1a56e4a125e33  target/hqc-5.1/hqc-5/reed_solomon.h
 "
 
 SHA="shasum -a 256"; command -v sha256sum >/dev/null 2>&1 && SHA="sha256sum"
