@@ -256,4 +256,88 @@ next
   qed
 qed
 
+section \<open>Lemmas on discrepancies\<close>
+
+lemma disc_diff: "disc S (p - q) M i = disc S p M i - disc S q M i"
+  by (simp add: disc_def algebra_simps sum_subtractf)
+
+lemma disc_smult: "disc S (smult c p) M i = c * disc S p M i"
+  by (simp add: disc_def sum_distrib_left mult.assoc)
+
+lemma disc_len_mono:
+  assumes "degree p \<le> L" "L \<le> M"
+  shows "disc S p M i = disc S p L i"
+  unfolding disc_def
+proof (rule sum.mono_neutral_right)
+  show "\<forall>l\<in>{..M} - {..L}. coeff p l * S (i - l) = 0" using assms by (auto simp: coeff_eq_0)
+qed (use assms in auto)
+
+lemma coeff_Xpow_mult: "coeff (X ^ k * p) l = (if l < k then 0 else coeff p (l - k))"
+proof (induction k arbitrary: l)
+  case 0 then show ?case by simp
+next
+  case (Suc k)
+  have "X ^ Suc k * p = pCons 0 (X ^ k * p)" by (simp add: X_mult mult.assoc)
+  then show ?case using Suc by (cases l) auto
+qed
+
+lemma disc_shift:
+  assumes k: "k \<le> i" and d: "degree p + k \<le> M"
+  shows "disc S (X ^ k * p) M i = disc S p (M - k) (i - k)"
+proof -
+  have "disc S (X ^ k * p) M i = (\<Sum>l\<in>{k..M}. coeff p (l - k) * S (i - l))"
+    unfolding disc_def coeff_Xpow_mult
+    by (rule sum.mono_neutral_cong_right) auto
+  also have "\<dots> = (\<Sum>m\<le>M - k. coeff p m * S (i - k - m))"
+  proof (rule sum.reindex_bij_witness[where i = "\<lambda>m. m + k" and j = "\<lambda>l. l - k"])
+  qed (use k d in auto)
+  finally show ?thesis by (simp add: disc_def)
+qed
+
+text \<open>The locator generates the whole syndrome sequence, with length |E|.\<close>
+lemma locator_gen:
+  fixes a :: "'a::field"
+  assumes a: "a \<noteq> 0" and inj: "inj_on (\<lambda>j. a ^ j) {..<n}" and E: "E \<subseteq> {..<n}"
+  shows "gen (synd a E e) (locator a E) (card E) N"
+  unfolding gen_def
+proof (intro allI impI)
+  fix i assume i: "card E \<le> i"
+  have fin: "finite E" using E finite_subset by blast
+  have dg: "degree (locator a E) \<le> card E" by (rule degree_locator[OF fin])
+  have pw: "\<And>j l. l \<le> card E \<Longrightarrow> (a ^ j) ^ (i - l + 1) = (a ^ j) ^ (i + 1) * inverse (a ^ j) ^ l"
+  proof -
+    fix j l :: nat assume "l \<le> card E"
+    then have li: "l \<le> i" using i by simp
+    have e1: "(a ^ j) ^ (i + 1) = (a ^ j) ^ (i - l + 1) * (a ^ j) ^ l"
+      using li by (simp add: power_add[symmetric])
+    have e2: "(a ^ j) ^ l * inverse (a ^ j) ^ l = 1"
+      using a by (simp add: power_mult_distrib[symmetric])
+    have "(a ^ j) ^ (i + 1) * inverse (a ^ j) ^ l
+          = (a ^ j) ^ (i - l + 1) * ((a ^ j) ^ l * inverse (a ^ j) ^ l)"
+      by (simp only: e1 mult.assoc)
+    then show "(a ^ j) ^ (i - l + 1) = (a ^ j) ^ (i + 1) * inverse (a ^ j) ^ l"
+      by (simp only: e2 mult_1_right)
+  qed
+  have "disc (synd a E e) (locator a E) (card E) i
+        = (\<Sum>l\<le>card E. \<Sum>j\<in>E. coeff (locator a E) l * (e j * ((a ^ j) ^ (i + 1) * inverse (a ^ j) ^ l)))"
+  proof -
+    have pw': "\<And>j l. l \<le> card E \<Longrightarrow> a ^ j * (a ^ j) ^ (i - l) = a ^ j * (a ^ j) ^ i * inverse (a ^ j) ^ l"
+      using pw by simp
+    show ?thesis unfolding disc_def synd_def
+      by (simp add: sum_distrib_left) (intro sum.cong refl, simp add: pw' mult.assoc)
+  qed
+  also have "\<dots> = (\<Sum>j\<in>E. e j * (a ^ j) ^ (i + 1) * (\<Sum>l\<le>card E. coeff (locator a E) l * inverse (a ^ j) ^ l))"
+    by (subst sum.swap) (simp add: sum_distrib_left ac_simps)
+  also have "\<dots> = (\<Sum>j\<in>E. e j * (a ^ j) ^ (i + 1) * poly (locator a E) (inverse (a ^ j)))"
+    using dg by (simp add: poly_altdef sum.mono_neutral_right[of "{..card E}" "{..degree (locator a E)}"] coeff_eq_0)
+  also have "\<dots> = 0"
+  proof (rule sum.neutral, rule ballI)
+    fix j assume j: "j \<in> E"
+    then have "j < n" using E by auto
+    then have "poly (locator a E) (inverse (a ^ j)) = 0" using locator_root_iff[OF a inj E] j by simp
+    then show "e j * (a ^ j) ^ (i + 1) * poly (locator a E) (inverse (a ^ j)) = 0" by simp
+  qed
+  finally show "disc (synd a E e) (locator a E) (card E) i = 0" .
+qed
+
 end

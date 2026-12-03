@@ -20,7 +20,9 @@ ML \<open>
     check "RS_Generic.forney(1)" @{thm RS_Generic.forney(1)};
     check "RS_Generic.forney(2)" @{thm RS_Generic.forney(2)};
     check "RS_BM.massey" @{thm RS_BM.massey};
-    check "RS_BM.unique_generator" @{thm RS_BM.unique_generator}
+    check "RS_BM.unique_generator" @{thm RS_BM.unique_generator};
+    check "RS_BM.locator_gen" @{thm RS_BM.locator_gen};
+    check "RS_BM.disc_shift" @{thm RS_BM.disc_shift}
   end
 \<close>
 
