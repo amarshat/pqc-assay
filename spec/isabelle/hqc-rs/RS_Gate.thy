@@ -22,7 +22,9 @@ ML \<open>
     check "RS_BM.massey" @{thm RS_BM.massey};
     check "RS_BM.unique_generator" @{thm RS_BM.unique_generator};
     check "RS_BM.locator_gen" @{thm RS_BM.locator_gen};
-    check "RS_BM.disc_shift" @{thm RS_BM.disc_shift}
+    check "RS_BM.disc_shift" @{thm RS_BM.disc_shift};
+    check "RS_BM.bm_inv_step" @{thm RS_BM.bm_inv_step};
+    check "RS_BM.bm_correct" @{thm RS_BM.bm_correct}
   end
 \<close>
 

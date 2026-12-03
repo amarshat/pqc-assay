@@ -2001,8 +2001,16 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
      terms to have length above N - L) and `unique_generator` (a polynomial with constant term 1 and
      length L <= |E| <= t that generates the 2t syndromes is the locator: cross-multiplication of the
      two key equations modulo x^2t, then agreement at 0 and at the |E| inverse locators).
-   - Not yet proved: that the Berlekamp iteration (`bm`) keeps a generator of the syndromes seen so far
-     with length at most |E| (the invariant that feeds `unique_generator`), and the bridge from the lifted 16-bit model (`RSDec51.thy`) to these definitions,
+   - Berlekamp iteration, abstract (`RS_BM.thy`, 2026-12-03): `bm_step` is HQC's loop body over a field
+     with branches in place of masks (sigma, deg_sigma, x_sigma_rho, deg_sigma_rho, rho from -1, d_rho,
+     d_mu). `bm_inv_step`: one iteration keeps the invariant (sigma generates the syndromes seen so far
+     with length deg_sigma; d_mu is its current discrepancy; x_sigma_rho is x^(mu - rho) times the last
+     sigma whose discrepancy d_rho was nonzero; deg_sigma = rho + 1 - deg_sigma_rho; deg_sigma <= |E|,
+     by `massey` against the locator). `bm_correct`: after 2t iterations on the syndromes of an error
+     with at most t nonzero values, sigma is the locator. A planted `sorry` in the step proof made
+     `RS_Gate` fail (2026-12-03).
+   - Not yet proved: that the lifted 16-bit model `bmIter` (masks, rho as 0xffff, coefficient arrays of
+     length t + 1, the guarded d_mu update) computes `bm_step`, and the bridge from the lifted 16-bit model (`RSDec51.thy`) to these definitions,
      including that GF256B is a field of characteristic 2 in which 3 has distinct powers.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)

@@ -340,4 +340,224 @@ proof (intro allI impI)
   finally show "disc (synd a E e) (locator a E) (card E) i = 0" .
 qed
 
+section \<open>The Berlekamp iteration (abstract) and its invariant\<close>
+
+text \<open>The state of HQC's compute_error_locator_polynomial, over a field and with branches in place
+  of masks: sg = sigma, len = deg_sigma, bb = x_sigma_rho, lb = deg_sigma_rho, rr = rho (-1 at the
+  start), dr = d_rho, dm = d_mu (the discrepancy of sigma at the current index).\<close>
+record (overloaded) ('a::zero) bmst =
+  sg :: "'a poly"
+  len :: nat
+  bb :: "'a poly"
+  lb :: nat
+  rr :: int
+  dr :: 'a
+  dm :: 'a
+
+definition bm_step :: "(nat \<Rightarrow> 'a::field) \<Rightarrow> nat \<Rightarrow> 'a bmst \<Rightarrow> 'a bmst" where
+  "bm_step S mu st = (let
+      degX = nat (int mu - rr st) + lb st;
+      pr = (dm st \<noteq> 0 \<and> len st < degX);
+      s' = sg st - smult (dm st / dr st) (bb st);
+      L' = (if pr then degX else len st)
+    in \<lparr>sg = s', len = L', bb = X * (if pr then sg st else bb st),
+        lb = (if pr then len st else lb st), rr = (if pr then int mu else rr st),
+        dr = (if pr then dm st else dr st), dm = disc S s' L' (Suc mu)\<rparr>)"
+
+definition bm_init :: "(nat \<Rightarrow> 'a::field) \<Rightarrow> 'a bmst" where
+  "bm_init S = \<lparr>sg = 1, len = 0, bb = X, lb = 0, rr = -1, dr = 1, dm = S 0\<rparr>"
+
+fun bm_run :: "(nat \<Rightarrow> 'a::field) \<Rightarrow> nat \<Rightarrow> 'a bmst" where
+  "bm_run S 0 = bm_init S"
+| "bm_run S (Suc m) = bm_step S m (bm_run S m)"
+
+definition bm_inv :: "(nat \<Rightarrow> 'a::field) \<Rightarrow> nat \<Rightarrow> nat \<Rightarrow> 'a bmst \<Rightarrow> bool" where
+  "bm_inv S \<nu> mu st \<longleftrightarrow>
+     coeff (sg st) 0 = 1 \<and> degree (sg st) \<le> len st \<and> gen S (sg st) (len st) mu
+     \<and> dm st = disc S (sg st) (len st) mu \<and> dr st \<noteq> 0
+     \<and> int (len st) = rr st + 1 - int (lb st) \<and> -1 \<le> rr st \<and> rr st < int mu
+     \<and> (\<exists>sr. bb st = X ^ nat (int mu - rr st) * sr \<and> coeff sr 0 = 1 \<and> degree sr \<le> lb st
+            \<and> (rr st = -1 \<longrightarrow> sr = 1 \<and> lb st = 0 \<and> dr st = 1)
+            \<and> (0 \<le> rr st \<longrightarrow> gen S sr (lb st) (nat (rr st)) \<and> disc S sr (lb st) (nat (rr st)) = dr st))
+     \<and> len st \<le> \<nu>"
+
+lemma bm_inv_init: "bm_inv S \<nu> 0 (bm_init S)"
+  by (auto simp: bm_inv_def bm_init_def gen_def disc_def)
+
+lemma degree_Xpow_mult: "degree (X ^ k * p) \<le> k + degree (p :: 'a::field poly)"
+proof -
+  have "degree (X ^ k * p) \<le> degree (X ^ k :: 'a poly) + degree p" by (rule degree_mult_le)
+  moreover have "degree (X ^ k :: 'a poly) \<le> k"
+    by (rule order.trans[OF degree_power_le]) simp
+  ultimately show ?thesis by linarith
+qed
+
+text \<open>The core of the step: with a nonzero discrepancy, the corrected sigma generates one more term,
+  for any length L' at least deg_sigma and at least the degree of the correction.\<close>
+lemma step_gen:
+  fixes S :: "nat \<Rightarrow> 'a::field"
+  assumes inv: "bm_inv S \<nu> mu st" and dmz: "dm st \<noteq> 0"
+    and k: "k = nat (int mu - rr st)" and L1: "len st \<le> L'" and L2: "k + lb st \<le> L'"
+  shows "gen S (sg st - smult (dm st / dr st) (bb st)) L' (Suc mu)"
+proof -
+  from inv obtain sr where
+    dgs: "degree (sg st) \<le> len st" and gs: "gen S (sg st) (len st) mu"
+    and dmd: "dm st = disc S (sg st) (len st) mu" and dr0: "dr st \<noteq> 0"
+    and rlo: "-1 \<le> rr st" and rhi: "rr st < int mu"
+    and bbe: "bb st = X ^ nat (int mu - rr st) * sr" and dsr: "degree sr \<le> lb st"
+    and rpos: "0 \<le> rr st \<Longrightarrow> gen S sr (lb st) (nat (rr st)) \<and> disc S sr (lb st) (nat (rr st)) = dr st"
+    unfolding bm_inv_def by blast
+  show ?thesis unfolding gen_def
+  proof (intro allI impI)
+    fix i assume i1: "L' \<le> i" and i2: "i < Suc mu"
+    have ki: "k \<le> i" using i1 L2 by simp
+    have r0: "0 \<le> rr st"
+    proof (rule ccontr)
+      assume "\<not> 0 \<le> rr st"
+      then have "rr st = -1" using rlo by simp
+      then have "k = Suc mu" using k by simp
+      then show False using ki i2 by simp
+    qed
+    have kr: "k + nat (rr st) = mu" using k r0 rhi by simp
+    have db: "disc S (bb st) L' i = disc S sr (lb st) (i - k)"
+    proof -
+      have "disc S (bb st) L' i = disc S sr (L' - k) (i - k)"
+        unfolding bbe k[symmetric] by (rule disc_shift[OF ki]) (use dsr L2 in simp)
+      also have "\<dots> = disc S sr (lb st) (i - k)" by (rule disc_len_mono) (use dsr L2 in simp_all)
+      finally show ?thesis .
+    qed
+    have ds: "disc S (sg st) L' i = disc S (sg st) (len st) i" by (rule disc_len_mono[OF dgs L1])
+    show "disc S (sg st - smult (dm st / dr st) (bb st)) L' i = 0"
+    proof (cases "i < mu")
+      case True
+      have "disc S (sg st) (len st) i = 0" using gs i1 L1 True unfolding gen_def by simp
+      moreover have "disc S sr (lb st) (i - k) = 0"
+        using rpos[OF r0] i1 L2 True kr unfolding gen_def by auto
+      ultimately show ?thesis by (simp add: disc_diff disc_smult db ds)
+    next
+      case False
+      then have im: "i = mu" using i2 by simp
+      then have "i - k = nat (rr st)" using kr by simp
+      then have d2: "disc S sr (lb st) (i - k) = dr st" using rpos[OF r0] by simp
+      have d1: "disc S (sg st) (len st) i = dm st" using dmd im by simp
+      have "disc S (sg st - smult (dm st / dr st) (bb st)) L' i
+            = disc S (sg st) (len st) i - dm st / dr st * disc S sr (lb st) (i - k)"
+        by (simp only: disc_diff disc_smult db ds)
+      then show ?thesis using d1 d2 dr0 by simp
+    qed
+  qed
+qed
+
+lemma bm_inv_step:
+  fixes S :: "nat \<Rightarrow> 'a::field"
+  assumes inv: "bm_inv S \<nu> mu st" and lam0: "coeff Lam 0 = 1" and lamgen: "\<And>N. gen S Lam \<nu> N"
+  shows "bm_inv S \<nu> (Suc mu) (bm_step S mu st)"
+proof -
+  from inv obtain sr where
+    s0: "coeff (sg st) 0 = 1" and dgs: "degree (sg st) \<le> len st" and gs: "gen S (sg st) (len st) mu"
+    and dmd: "dm st = disc S (sg st) (len st) mu" and dr0: "dr st \<noteq> 0"
+    and leq: "int (len st) = rr st + 1 - int (lb st)" and rlo: "-1 \<le> rr st" and rhi: "rr st < int mu"
+    and bbe: "bb st = X ^ nat (int mu - rr st) * sr" and sr0: "coeff sr 0 = 1" and dsr: "degree sr \<le> lb st"
+    and rneg: "rr st = -1 \<longrightarrow> sr = 1 \<and> lb st = 0 \<and> dr st = 1"
+    and rpos: "0 \<le> rr st \<longrightarrow> gen S sr (lb st) (nat (rr st)) \<and> disc S sr (lb st) (nat (rr st)) = dr st"
+    and lnu: "len st \<le> \<nu>"
+    unfolding bm_inv_def by blast
+  define k where "k = nat (int mu - rr st)"
+  define degX where "degX = k + lb st"
+  define c where "c = dm st / dr st"
+  define s' where "s' = sg st - smult c (bb st)"
+  define pr where "pr = (dm st \<noteq> 0 \<and> len st < degX)"
+  define L' where "L' = (if pr then degX else len st)"
+  have k1: "1 \<le> k" using rhi by (simp add: k_def)
+  have kint: "int k = int mu - rr st" using rhi by (simp add: k_def)
+  have sum: "degX + len st = Suc mu" using leq kint by (simp add: degX_def)
+  have kSuc: "nat (int (Suc mu) - rr st) = Suc k" using rhi by (simp add: k_def)
+  have dbb: "degree (bb st) \<le> degX"
+    using degree_Xpow_mult[of k sr] dsr by (simp add: bbe k_def[symmetric] degX_def)
+  have cbb: "coeff (bb st) 0 = 0" using k1 by (simp add: bbe k_def[symmetric] coeff_Xpow_mult)
+  have st': "bm_step S mu st = \<lparr>sg = s', len = L', bb = X * (if pr then sg st else bb st),
+        lb = (if pr then len st else lb st), rr = (if pr then int mu else rr st),
+        dr = (if pr then dm st else dr st), dm = disc S s' L' (Suc mu)\<rparr>"
+    by (simp add: bm_step_def Let_def k_def degX_def c_def s'_def pr_def L'_def)
+  \<comment> \<open>B after a step without a length change\<close>
+  have bb_keep: "X * bb st = X ^ nat (int (Suc mu) - rr st) * sr"
+  proof -
+    have "X * bb st = X ^ Suc k * sr" unfolding bbe k_def[symmetric] by (simp only: power_Suc mult.assoc)
+    then show ?thesis by (simp only: kSuc)
+  qed
+  show ?thesis
+  proof (cases "dm st = 0")
+    case True
+    then have npr: "\<not> pr" and s'e: "s' = sg st" and L'e: "L' = len st"
+      by (simp_all add: pr_def s'_def c_def L'_def)
+    have g': "gen S (sg st) (len st) (Suc mu)"
+      using gs True dmd unfolding gen_def by (auto simp: less_Suc_eq)
+    show ?thesis unfolding st' bm_inv_def
+      using s0 dgs g' dr0 leq rlo rhi bb_keep sr0 dsr rneg rpos lnu npr s'e L'e
+      by (auto intro!: exI[of _ sr])
+  next
+    case False
+    have mas: "mu < len st + \<nu>"
+      by (rule massey[OF s0 gs _ lam0 lamgen]) (use False dmd in simp)
+    have dX: "degX \<le> \<nu>" using sum mas by linarith
+    have L1: "len st \<le> L'" and L2: "k + lb st \<le> L'" and L'nu: "L' \<le> \<nu>"
+      using lnu dX by (auto simp: L'_def pr_def degX_def False)
+    have g': "gen S s' L' (Suc mu)"
+      unfolding s'_def c_def by (rule step_gen[OF inv False k_def L1 L2])
+    have ds': "degree s' \<le> L'"
+    proof -
+      have "degree (smult c (bb st)) \<le> L'" using dbb L2 by (simp add: degX_def order.trans[OF degree_smult_le])
+      then show ?thesis using dgs L1 unfolding s'_def
+        by (meson degree_diff_le le_trans)
+    qed
+    have s'0: "coeff s' 0 = 1" using s0 cbb by (simp add: s'_def)
+    show ?thesis
+    proof (cases "len st < degX")
+      case True
+      then have prt: pr and L'e: "L' = degX" using False by (simp_all add: pr_def L'_def)
+      have Xs: "X * sg st = X ^ nat (int (Suc mu) - int mu) * sg st" by simp
+      show ?thesis unfolding st' bm_inv_def
+        using s'0 ds' g' False sum L'nu prt L'e s0 dgs gs dmd
+        by (auto intro!: exI[of _ "sg st"])
+    next
+      case nT: False
+      then have npr: "\<not> pr" and L'e: "L' = len st" by (simp_all add: pr_def L'_def)
+      show ?thesis unfolding st' bm_inv_def
+        using s'0 ds' g' dr0 leq rlo rhi bb_keep sr0 dsr rneg rpos L'nu npr L'e
+        by (auto intro!: exI[of _ sr])
+    qed
+  qed
+qed
+
+lemma bm_inv_run:
+  fixes S :: "nat \<Rightarrow> 'a::field"
+  assumes lam0: "coeff Lam 0 = 1" and lamgen: "\<And>N. gen S Lam \<nu> N"
+  shows "bm_inv S \<nu> m (bm_run S m)"
+proof (induction m)
+  case 0 then show ?case by (simp add: bm_inv_init)
+next
+  case (Suc m) then show ?case by (simp add: bm_inv_step[OF _ lam0 lamgen])
+qed
+
+text \<open>Berlekamp returns the error locator: after 2t iterations on the syndromes of an error with at
+  most t nonzero positions, sigma is the locator.\<close>
+theorem bm_correct:
+  fixes a :: "'a::field"
+  assumes a: "a \<noteq> 0" and inj: "inj_on (\<lambda>j. a ^ j) {..<n}" and E: "E \<subseteq> {..<n}"
+    and enz: "\<And>j. j \<in> E \<Longrightarrow> e j \<noteq> 0" and nu: "card E \<le> t"
+  shows "sg (bm_run (synd a E e) (2 * t)) = locator a E"
+proof -
+  have fin: "finite E" using E finite_subset by blast
+  have inv: "bm_inv (synd a E e) (card E) (2 * t) (bm_run (synd a E e) (2 * t))"
+    by (rule bm_inv_run[OF coeff_0_locator[OF fin] locator_gen[OF a inj E]])
+  show ?thesis
+  proof (rule unique_generator[OF a inj E enz nu])
+    show "coeff (sg (bm_run (synd a E e) (2 * t))) 0 = 1" using inv by (simp add: bm_inv_def)
+    show "degree (sg (bm_run (synd a E e) (2 * t))) \<le> len (bm_run (synd a E e) (2 * t))" using inv by (simp add: bm_inv_def)
+    show "len (bm_run (synd a E e) (2 * t)) \<le> card E" using inv by (simp add: bm_inv_def)
+    show "gen (synd a E e) (sg (bm_run (synd a E e) (2 * t))) (len (bm_run (synd a E e) (2 * t))) (2 * t)"
+      using inv by (simp add: bm_inv_def)
+  qed
+qed
+
 end
