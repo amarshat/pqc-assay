@@ -4,4 +4,5 @@ session HQC_RS = HQC_DEC +
   options [document = false]
   theories
     RS_Generic
+    RS_BM
     RS_Gate

@@ -1,5 +1,5 @@
 theory RS_Gate
-  imports RS_Generic
+  imports RS_BM
 begin
 
 text \<open>Build-time gate: the generic Reed-Solomon theorems depend on no oracle and no proof hole. In particular
@@ -18,7 +18,9 @@ ML \<open>
     check "RS_Generic.locator_root_iff" @{thm RS_Generic.locator_root_iff};
     check "RS_Generic.key_coeff" @{thm RS_Generic.key_coeff};
     check "RS_Generic.forney(1)" @{thm RS_Generic.forney(1)};
-    check "RS_Generic.forney(2)" @{thm RS_Generic.forney(2)}
+    check "RS_Generic.forney(2)" @{thm RS_Generic.forney(2)};
+    check "RS_BM.massey" @{thm RS_BM.massey};
+    check "RS_BM.unique_generator" @{thm RS_BM.unique_generator}
   end
 \<close>
 

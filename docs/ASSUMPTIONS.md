@@ -1996,8 +1996,13 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
    odd part of the locator is nonzero at a^-k and locator + x * omega there equals e_k times it: the
    ratio HQC's `correct_errors` computes is the error value). `RS_Gate` fails the build on a proof
    hole, oracle or non-definitional axiom; a planted `sorry` made it fail (2026-12-03).
-   - Not yet proved: that the Berlekamp iteration (`bm`) returns the locator when at most t errors
-     occurred, and the bridge from the lifted 16-bit model (`RSDec51.thy`) to these definitions,
+   - Berlekamp-Massey, the mathematics (`RS_BM.thy`): `massey` (Massey 1969, Theorem 1: a generator
+     of length L of the first N terms that fails at term N forces every generator of the first N + 1
+     terms to have length above N - L) and `unique_generator` (a polynomial with constant term 1 and
+     length L <= |E| <= t that generates the 2t syndromes is the locator: cross-multiplication of the
+     two key equations modulo x^2t, then agreement at 0 and at the |E| inverse locators).
+   - Not yet proved: that the Berlekamp iteration (`bm`) keeps a generator of the syndromes seen so far
+     with length at most |E| (the invariant that feeds `unique_generator`), and the bridge from the lifted 16-bit model (`RSDec51.thy`) to these definitions,
      including that GF256B is a field of characteristic 2 in which 3 has distinct powers.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
