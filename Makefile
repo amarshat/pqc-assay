@@ -127,7 +127,8 @@ hqc51-rsdec: hqc51-gf
 	@for p in 1 3 5; do echo ">> C: hqc-$$p split locator and decode == the originals on test inputs"; $(CLANG) -O0 -w -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/rs_split51_test_$$p proof/hqc51/rs_split51_test.c && build/hqc51/rs_split51_test_$$p || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p Reed-Solomon decoder == RSDec51.cry"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 rsdec51_$$p.saw) || exit 1; echo "VERIFIED: v5.1.0 hqc-$$p reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 
-## hqc51-rmdec: the v5.1.0 Reed-Muller encoder and decoder (with expand_and_sum, hadamard, find_peaks) ==
+## hqc51-rmdec: reed_solomon_encode (v5.1.0) writes a Reed-Solomon codeword (message in the top k bytes,
+## roots 3^1 .. 3^2t, RS51.cry; rme); then the v5.1.0 Reed-Muller encoder and decoder (with expand_and_sum, hadamard, find_peaks) ==
 ## RM51.cry, the v5.0.0 models with brev (bit reversal within each byte), at hqc-1/3/5. bitwuzla; hqc-5
 ## peaks near 10.5 GB. The error-correction theorem is rm_decode51_correct in HQC_RM (hqc-rm-isabelle).
 hqc51-rmdec:
@@ -135,6 +136,7 @@ hqc51-rmdec:
 	@python3 proof/hqc51/gen_hqc51.py --check
 	@printf '#include "gf.c"\n#include "crypto_memset.c"\n#include "reed_solomon.c"\n#include "reed_muller.c"\n#include "code.c"\n' > build/hqc51/_code51.c
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/code51_$$p.bc build/hqc51/_code51.c || exit 1; done
+	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 rsenc51_$$p.saw) || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p reed_muller_encode, reed_muller_decode and helpers == RM51.cry"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51:$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 rmdec51_$$p.saw) || exit 1; echo "VERIFIED: v5.1.0 hqc-$$p reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 
 ## Isabelle (HQC_DEC): v5.1.0 code_decode at the model level. If at most delta Reed-Muller blocks are at

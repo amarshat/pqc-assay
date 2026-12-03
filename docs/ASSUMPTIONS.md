@@ -1977,6 +1977,15 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
      It is discharged when the lifted `RSDec51` model is proved to correct delta errors (not done).
    - Not yet composed: the C-level `code_decode` (a SAW proof that it equals the model composition) and
      `hqc_pke_decrypt`.
+5. **Reed-Solomon encoding (`proof/hqc51/rsenc51_<p>.saw`, run by `make hqc51-rmdec`, 2026-12-03).**
+   `reed_solomon_encode` (v5.1.0: the generator coefficients for 0x11B and 3, `gf_mul` inline) writes a
+   word whose top k bytes are the message and whose polynomial vanishes at 3^1 .. 3^2t
+   (`model/cryptol/hqc51/RS51.cry`, a property as for v5.0.0 in item 11 of A-HQC). rme, with `gf.c`
+   re-proved in the unit; the claim of one root more fails (abc), as do the four `gf.c` mutants. saw
+   exit 0 at hqc-1, hqc-3, hqc-5 in 7 s, 11 s, 26 s (peak 2.1 GB). As for v5.0.0, that the property
+   fixes the parity bytes is not mechanized; the decoding theorem uses only the property.
+   `RS51.cry` and `RSDec51.cry` translate with cryptol-to-isabelle and load in Isabelle (checked
+   2026-12-03; not yet committed as theories, no theorem stated on them yet).
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 
