@@ -13,4 +13,5 @@ session HQC_RM = "Cryptol" +
     RM_Bridge
     RM51
     RM51_Bridge
+    RM51_Dist
     RM_Gate

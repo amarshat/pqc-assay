@@ -1956,9 +1956,14 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
      `RM_Gate`): if every block of `map brev64 w` is within distance 32 * n2/128 - 1 of the v5.0.0
      codeword of its byte, `rmDecode51 w` returns the message; it is `rm_decode_correct` applied to
      the reversed input. `RM51.thy` is the cryptol-to-isabelle output for `RM51.cry` (lift-check-all
-     manifest). Not yet proved: that the reversed block's distance to the v5.0.0 codeword equals the
-     block's distance to the v5.1.0 codeword (`brev` permutes bits, so it preserves Hamming weight);
-     the theorem is stated on the reversed input until then.
+     manifest).
+   - Distance to the v5.1.0 codeword (`RM51_Dist`, 2026-12-03, in `RM_Gate`): bit b of `brev64 x` is bit
+     pflip(b) = 8 * (b div 8) + 7 - b mod 8 of x (`brev64_bit`); `rmWords m` holds the codeword
+     little-endian (`rmWords_bit`); so the distance of a block to `rmWords51 m` (what the v5.1.0 encoder
+     writes, `rmdist51`) equals the distance of its reversed form to the v5.0.0 codeword
+     (`rmdist_brev`). `rm_decode51_correct_dist`: if every block of w is at distance below
+     32 * n2/128 from `rmWords51` of its byte, `rmDecode51 w` returns the message. A planted `sorry`
+     in `RM51_Dist` made `RM_Gate` fail the build (2026-12-03).
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

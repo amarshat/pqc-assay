@@ -1,5 +1,5 @@
 theory RM_Gate
-  imports RM_Bridge RM51_Bridge
+  imports RM_Bridge RM51_Bridge RM51_Dist
 begin
 
 text \<open>Build-time gate: the RM decoder theorems depend on no oracle and no proof hole. In particular
@@ -16,6 +16,8 @@ ML \<open>
   in
     check "RM_Bridge.rm_decode_correct" @{thm RM_Bridge.rm_decode_correct};
     check "RM51_Bridge.rm_decode51_correct" @{thm RM51_Bridge.rm_decode51_correct};
+    check "RM51_Dist.rmdist_brev" @{thm RM51_Dist.rmdist_brev};
+    check "RM51_Dist.rm_decode51_correct_dist" @{thm RM51_Dist.rm_decode51_correct_dist};
     check "RM_Bridge.rm_decode_block_correct" @{thm RM_Bridge.rm_decode_block_correct};
     check "RM_Bridge.rm_decode_bdd" @{thm RM_Bridge.rm_decode_bdd};
     check "RM_Core.T_unique_peak(1)" @{thm RM_Core.T_unique_peak(1)};
