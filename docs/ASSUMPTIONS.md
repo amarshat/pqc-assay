@@ -1986,6 +1986,19 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
    fixes the parity bytes is not mechanized; the decoding theorem uses only the property.
    `RS51.cry` and `RSDec51.cry` translate with cryptol-to-isabelle and load in Isabelle (checked
    2026-12-03; not yet committed as theories, no theorem stated on them yet).
+6. **Reed-Solomon mathematics over an arbitrary field (Isabelle session `HQC_RS`,
+   `spec/isabelle/hqc-rs/RS_Generic.thy`, run by `make hqc51-dec-isabelle`, 2026-12-03, in
+   progress).** Stated for any field and any a whose powers a^0 .. a^(n-1) are distinct, with no
+   Cryptol: `syndrome_error_only` (a codeword's root contributes nothing, so syndromes see only the
+   error); `locator_root_iff` (the locator of an error set E vanishes at a^-k, k < n, exactly when k is
+   in E); `key_coeff` (up to degree t, locator * x * the truncated syndrome polynomial equals x * omega,
+   by a telescoping sum, no power series); `forney` (in characteristic 2, at an error position k, the
+   odd part of the locator is nonzero at a^-k and locator + x * omega there equals e_k times it: the
+   ratio HQC's `correct_errors` computes is the error value). `RS_Gate` fails the build on a proof
+   hole, oracle or non-definitional axiom; a planted `sorry` made it fail (2026-12-03).
+   - Not yet proved: that the Berlekamp iteration (`bm`) returns the locator when at most t errors
+     occurred, and the bridge from the lifted 16-bit model (`RSDec51.thy`) to these definitions,
+     including that GF256B is a field of characteristic 2 in which 3 has distinct powers.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

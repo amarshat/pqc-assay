@@ -145,6 +145,7 @@ hqc51-rmdec:
 ## a locale assumption until it is proved. Decode51_Gate fails the build on a proof hole, oracle or axiom.
 hqc51-dec-isabelle:
 	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -v HQC_DEC
+	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-rs -v HQC_RS
 
 ## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
 ## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's

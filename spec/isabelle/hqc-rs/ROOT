@@ -1,0 +1,7 @@
+session HQC_RS = HQC_DEC +
+  description \<open>Reed-Solomon decoding over an arbitrary field (RS_Generic), towards the proof that
+    the lifted RSDec51 model corrects t errors (discharging rs_decoder in HQC_DEC).\<close>
+  options [document = false]
+  theories
+    RS_Generic
+    RS_Gate
