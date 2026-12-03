@@ -1964,6 +1964,19 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
      (`rmdist_brev`). `rm_decode51_correct_dist`: if every block of w is at distance below
      32 * n2/128 from `rmWords51` of its byte, `rmDecode51 w` returns the message. A planted `sorry`
      in `RM51_Dist` made `RM_Gate` fail the build (2026-12-03).
+4. **Decoder composition (Isabelle session `HQC_DEC`, `spec/isabelle/hqc-dec`, `make hqc51-dec-isabelle`,
+   2026-12-03).** `code.c` (unchanged from v5.0.0) decodes with `reed_muller_decode` and then
+   `reed_solomon_decode`. At the model level: a block is bad (`bad51`) if it is at distance 32 * n2/128
+   or more from the v5.1.0 Reed-Muller codeword of the byte the Reed-Solomon codeword has there.
+   `rm51_wrong_in_bad`: every byte `rmDecode51` gets wrong is a bad block (from
+   `rm_decode_block_correct` and `rmdist_brev`). `code_decode51_correct`: if at most delta blocks are
+   bad, a Reed-Solomon decoder that corrects delta wrong bytes returns the message.
+   - The Reed-Solomon property is a locale assumption (`rs_decoder.rs_corrects`), not an axiom: every
+     theorem in the locale has it as a hypothesis, and `Decode51_Gate` (no proof holes, oracles or
+     non-definitional axioms; a planted `sorry` made it fail, 2026-12-03) cannot see it as anything else.
+     It is discharged when the lifted `RSDec51` model is proved to correct delta errors (not done).
+   - Not yet composed: the C-level `code_decode` (a SAW proof that it equals the model composition) and
+     `hqc_pke_decrypt`.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -136,6 +136,13 @@ hqc51-rmdec:
 	@printf '#include "gf.c"\n#include "crypto_memset.c"\n#include "reed_solomon.c"\n#include "reed_muller.c"\n#include "code.c"\n' > build/hqc51/_code51.c
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/code51_$$p.bc build/hqc51/_code51.c || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p reed_muller_encode, reed_muller_decode and helpers == RM51.cry"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51:$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 rmdec51_$$p.saw) || exit 1; echo "VERIFIED: v5.1.0 hqc-$$p reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+
+## Isabelle (HQC_DEC): v5.1.0 code_decode at the model level. If at most delta Reed-Muller blocks are at
+## distance 32 * mult or more from the v5.1.0 codeword of their byte, the Reed-Solomon decoder sees at most
+## delta wrong bytes, so any decoder correcting delta errors returns the message. Reed-Solomon correctness is
+## a locale assumption until it is proved. Decode51_Gate fails the build on a proof hole, oracle or axiom.
+hqc51-dec-isabelle:
+	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -v HQC_DEC
 
 ## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
 ## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's

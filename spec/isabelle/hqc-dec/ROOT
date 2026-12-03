@@ -1,0 +1,9 @@
+session HQC_DEC = HQC_RM +
+  description \<open>HQC v5.1.0 decoder composition: code_decode = Reed-Solomon decoding after Reed-Muller
+    decoding. If at most delta Reed-Muller blocks are at distance 32 * mult or more from the v5.1.0
+    codeword of their byte, the Reed-Solomon decoder sees at most delta wrong bytes. Reed-Solomon
+    correctness is a locale assumption (rs_decoder) until it is proved for the lifted model.\<close>
+  options [document = false]
+  theories
+    Decode51
+    Decode51_Gate

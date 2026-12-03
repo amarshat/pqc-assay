@@ -175,7 +175,7 @@ meet the mutant policy the Proved table holds to.
 
 | Item | Status |
 |---|---|
-| HQC: that the Reed-Solomon decoder corrects up to δ errors, `code_decode`, sampling, the KEM | not started |
+| HQC: that the Reed-Solomon decoder corrects up to δ errors, `code_decode` at the C level, sampling, the KEM | not started; v5.1.0 `code_decode` is composed at the model level with Reed-Solomon correction as a stated hypothesis (`code_decode51_correct`, `make hqc51-dec-isabelle`) |
 | HQC v5.1.0: the split `compute_error_locator_polynomial` and `reed_solomon_decode` of `proof/hqc51/rs_split51.c` equal the vendored functions; `is_zero` and `make_nonzero_mask` as shipped (an empty inline asm SAW cannot run) behave as on the build without the asm | tested (`rs_split51_test.c`, 4000 cases per set) and proved on the asm-free build respectively, not proved for the shipped bitcode; A-HQC51-CODE |
 | HQC: the split `compute_elp`, `compute_error_values` and `reed_solomon_decode` of `proof/hqc/rs_split.c` equal the vendored functions | tested (`proof/hqc/rs_split_test.c`, 6000 cases per parameter set, `make hqc-rsdec`), not proved; the moved code is the vendored text, the glue between the pieces is not checked by a tool |
 | HQC: what `reed_muller_decode` returns for a block 32·n2/128 or more bit positions from every codeword | not proved; the model fixes it (first largest peak), nothing about which byte that is |
