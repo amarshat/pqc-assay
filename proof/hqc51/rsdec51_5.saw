@@ -180,7 +180,7 @@ let dec_spec mut = do {
 };
 let dec_steps = ["syndromes", "bm", "errorPositions", "correctErrors"];
 let dec_tac = do { goal_eval_unint dec_steps; w4_unint_z3 dec_steps; };
-llvm_verify m "reed_solomon_decode_split" [osyn, obm, opos, oce] false (dec_spec false) dec_tac;
+ords <- llvm_verify m "reed_solomon_decode_split" [osyn, obm, opos, oce] false (dec_spec false) dec_tac;
 fails (llvm_verify m "reed_solomon_decode_split" [osyn, obm, opos, oce] false (dec_spec true) dec_tac);
 print "VERIFIED: hqc-5 reed_solomon_decode_split == rsDecode`{90,32,29}";
 print "NON-VACUOUS: hqc-5 every mutant above was rejected";

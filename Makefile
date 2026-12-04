@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -138,6 +138,16 @@ hqc51-rmdec:
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/code51_$$p.bc build/hqc51/_code51.c || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 rsenc51_$$p.saw) || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p reed_muller_encode, reed_muller_decode and helpers == RM51.cry"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51:$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 rmdec51_$$p.saw) || exit 1; echo "VERIFIED: v5.1.0 hqc-$$p reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+
+## hqc51-codedec: v5.1.0 code_decode (its reed_solomon_decode call in the split form, see hqc51-rsdec)
+## == rsDecode (rmDecode51 em). One unit (proof/hqc51/code_split51.c: rs_split51.c + reed_muller.c +
+## code.c + code_decode_split); the rsdec51 and rmdec51 proofs rerun on it, then the composition with
+## their results as overrides (z3, models uninterpreted). Run each set under the memory guard.
+hqc51-codedec:
+	@mkdir -p build/hqc51
+	@python3 proof/hqc51/gen_hqc51.py --check
+	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/codedec51_$$p.bc proof/hqc51/code_split51.c || exit 1; done
+	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p code_decode_split == rsDecode (rmDecode51 em)"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51:$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 codedec51_$$p.saw) || exit 1; echo "VERIFIED: v5.1.0 hqc-$$p code_decode_split == rsDecode (rmDecode51 em) (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 
 ## Isabelle (HQC_DEC): v5.1.0 code_decode at the model level. If at most delta Reed-Muller blocks are at
 ## distance 32 * mult or more from the v5.1.0 codeword of their byte, the Reed-Solomon decoder sees at most

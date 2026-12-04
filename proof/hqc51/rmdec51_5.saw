@@ -64,7 +64,7 @@ let dec_spec mut = do {
     llvm_points_to_at_type mp (llvm_array 90 (llvm_int 8))
         (llvm_term {{ update (rmDecode51`{90, 5} c) (17 : [8]) ((rmDecode51`{90, 5} c) @ (17 : [8]) ^ (if mut then 1 else 0)) }});
 };
-llvm_verify m "reed_muller_decode" [ex, hd, fp] false (dec_spec {{ False }}) bitwuzla;
+ormd <- llvm_verify m "reed_muller_decode" [ex, hd, fp] false (dec_spec {{ False }}) bitwuzla;
 fails (llvm_verify m "reed_muller_decode" [ex, hd, fp] false (dec_spec {{ True }}) bitwuzla);
 print "VERIFIED: hqc-5 reed_muller_decode == rmDecode51 (the v5.0.0 decoder after brev; 900 words to 90 bytes)";
 print "NON-VACUOUS: hqc-5 every mutant above was rejected";

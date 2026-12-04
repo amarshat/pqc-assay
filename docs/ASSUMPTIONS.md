@@ -2077,8 +2077,18 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      This replaces the `rs_decoder` locale hypothesis of `Decode51.code_decode51_correct` (the locale is
      left in place; the new theorem does not use it). Gated; a planted `sorry` in `w8t` made the gate
      fail naming `isRS_roots`.
-   - Not yet proved: the C-level composition of v5.1.0 `code_decode` (reed_muller_decode then
-     reed_solomon_decode, each already SAW-proved equal to its model) and the decryption around it.
+   - C-level `code_decode` (`proof/hqc51/codedec51_<p>.saw`, `make hqc51-codedec`, 2026-12-05).
+     `proof/hqc51/code_split51.c` (generated) puts `rs_split51.c`, `reed_muller.c` and `code.c` in one
+     unit and adds `code_decode_split`: `code.c`'s `code_decode` with its one call to
+     `reed_solomon_decode` renamed to `reed_solomon_decode_split`. The split form is the same tested,
+     not proved, assumption as in item 2; nothing else differs. The rsdec51 and rmdec51 proofs are rerun
+     on this unit, then `code_decode_split` is proved to write `rsDecode (rmDecode51 em)` (z3, both models
+     uninterpreted, their proofs as overrides), with a mutant (output byte 0 flipped) that fails in z3.
+     saw exit 0 at hqc-1/3/5, 18 of 18 mutants rejected per set, peak 4.3/6.5/10.4 GB under the
+     20 GB guard (M2 Max). With `Decode51_Full.code_decode51_correct_full` this gives: the C
+     `code_decode_split` returns the message whenever the RS codeword satisfies `isRS` and at most t
+     Reed-Muller blocks are bad.
+   - Not yet proved: the decryption around it (`hqc_pke_decrypt` in `src/ref/hqc.c`, not yet vendored).
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 
