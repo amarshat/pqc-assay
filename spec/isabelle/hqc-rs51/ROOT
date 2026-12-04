@@ -8,8 +8,11 @@ session HQC_RS51 = HQC_RS +
     RS51
     RSDec51
     GF_Bridge
+    GF8_Pow
     BM_Word
     BM_List
     BM_Step
     BM51
+    Syn51
+    BMDec51
     RS51_Gate

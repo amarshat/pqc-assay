@@ -2049,9 +2049,16 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      words are bytes reading as `synd alpha E e` and |E| <= t, every output word of `RSDec51.bm` is a
      byte and reads as the matching coefficient of `locator alpha E`. Gated in `RS51_Gate`; a planted
      `sorry` in a mask lemma made the gate fail, naming `step_rel`.
-   - Not yet proved: that `syndromes` computes `synd alpha E e` of the received word, and that
-     `evalTable`/`errorPositions`, `zPoly`, `sigmaOdd`, `batchInv` and `correctErrors` compute the locator
-     roots and Forney values. Until then `rs_decoder` in `Decode51.thy` stays an assumption.
+   - Syndromes (`GF8_Pow`, `Syn51`, `BMDec51`, 2026-12-04). `gfpowb` is the power in gf8 and alpha has
+     order 255 (`gfpowb_pow`, `alpha_255`), so `apow e` is alpha^e. `Syn51.syn51`: for n1 <= 255 and
+     t <= 32, entry i < 2t of `RSDec51.syndromes 0 r` is a byte reading as r(alpha^(i+1)), r the
+     received bytes as a gf8 polynomial. `BMDec51.bm_syndromes51`: if r differs from a word c with
+     c(alpha^(i+1)) = 0 for i < 2t in at most t positions, `bm (syndromes 0 r) 0` reads as the locator of
+     those positions. Gated in `RS51_Gate`; a planted `sorry` in `alpha_255` made the gate fail.
+   - Not yet proved: that `evalTable`/`errorPositions`, `zPoly`, `sigmaOdd`, `batchInv` and
+     `correctErrors` compute the locator roots and Forney values, and that the codeword condition used
+     here is the one the v5.1.0 encoder (`RS51.isRS`) produces. Until then `rs_decoder` in `Decode51.thy`
+     stays an assumption.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

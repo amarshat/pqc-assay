@@ -1,5 +1,5 @@
 theory RS51_Gate
-  imports GF_Bridge BM51
+  imports GF_Bridge BM51 BMDec51
 begin
 
 text \<open>Build-time gate: the bridge from the lifted v5.1.0 field operations (GF256B, RSDec51) to the word
@@ -22,7 +22,11 @@ ML \<open>
     check "BM_List.bm_W" @{thm BM_List.bm_W};
     check "BM_Step.step_rel" @{thm BM_Step.step_rel};
     check "BM_Step.runW_locator(2)" @{thm BM_Step.runW_locator(2)};
-    check "BM51.bm51_locator" @{thm BM51.bm51_locator}
+    check "BM51.bm51_locator" @{thm BM51.bm51_locator};
+    check "GF8_Pow.gfpowb_pow" @{thm GF8_Pow.gfpowb_pow};
+    check "GF8_Pow.alpha_255" @{thm GF8_Pow.alpha_255};
+    check "Syn51.syn51(2)" @{thm Syn51.syn51(2)};
+    check "BMDec51.bm_syndromes51" @{thm BMDec51.bm_syndromes51}
   end
 \<close>
 
