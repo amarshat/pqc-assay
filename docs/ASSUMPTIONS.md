@@ -2069,9 +2069,16 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      `RSDec51.rsDecode r` reads as c_(i + n1 - k), for every i < k. Gated in `RS51_Gate`; a planted
      `sorry` in `gf8_add_self` made the gate fail naming `rsDecode51`. (A plant in `prod_list_rev'`
      did not, because no gated theorem depends on it.)
-   - Not yet proved for v5.1.0 RS: that the codeword condition used here is the one the v5.1.0 encoder
-     (`RS51.isRS`, `rsenc51`) produces, and the instantiation of the `rs_decoder` locale in
-     `Decode51.thy` with `rsDecode`. Until then `rs_decoder` stays an assumption there.
+   - Model-level code_decode with no Reed-Solomon hypothesis (`Decode51_Full`, 2026-12-05).
+     `isRS_roots`: `RS51.isRS c` (the property `rsenc51_*.saw` proves of the C encoder's output) gives
+     c(alpha^(i+1)) = 0 for i < 2t. `code_decode51_correct_full`: for 1 <= mult <= 16, n1 <= 255,
+     k <= n1, t <= 32, if `isRS cs` and at most t Reed-Muller blocks of w are bad for cs (`bad51`),
+     then `rsDecode (rmDecode51 w)` is the top k bytes of cs, i.e. the message the encoder put there.
+     This replaces the `rs_decoder` locale hypothesis of `Decode51.code_decode51_correct` (the locale is
+     left in place; the new theorem does not use it). Gated; a planted `sorry` in `w8t` made the gate
+     fail naming `isRS_roots`.
+   - Not yet proved: the C-level composition of v5.1.0 `code_decode` (reed_muller_decode then
+     reed_solomon_decode, each already SAW-proved equal to its model) and the decryption around it.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 
