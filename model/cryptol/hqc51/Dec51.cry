@@ -1,0 +1,7 @@
+/* The secret vector y of HQC v5.1.0 decryption, as a function of the PKE decryption key (the 32-byte
+   seed). hqc_dk_pke_from_string computes it with SHAKE256 and fixed-weight sampling, which is not
+   modelled: dkToY is a primitive with no definition, so every proof that uses it holds for any
+   function the sampler might compute. */
+module Dec51 where
+
+primitive dkToY : {s, w} (fin s, fin w) => [s][8] -> [w][64]

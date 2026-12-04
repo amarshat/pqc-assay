@@ -273,7 +273,7 @@ let cd_spec mut = do {
 };
 let cd_steps = ["rmDecode51", "rsDecode"];
 let cd_tac = do { goal_eval_unint cd_steps; w4_unint_z3 cd_steps; };
-llvm_verify m "code_decode_split" [ormd, ords] false (cd_spec false) cd_tac;
+ocd <- llvm_verify m "code_decode_split" [ormd, ords] false (cd_spec false) cd_tac;
 fails (llvm_verify m "code_decode_split" [ormd, ords] false (cd_spec true) cd_tac);
 print "VERIFIED: hqc-3 code_decode_split == rsDecode`{56,24,16} (rmDecode51`{56, 5} em)";
 print "NON-VACUOUS: hqc-3 the composed mutant was rejected";

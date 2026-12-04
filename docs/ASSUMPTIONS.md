@@ -2088,7 +2088,37 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      20 GB guard (M2 Max). With `Decode51_Full.code_decode51_correct_full` this gives: the C
      `code_decode_split` returns the message whenever the RS codeword satisfies `isRS` and at most t
      Reed-Muller blocks are bad.
-   - Not yet proved: the decryption around it (`hqc_pke_decrypt` in `src/ref/hqc.c`, not yet vendored).
+   - Decryption (`proof/hqc51/decrypt51_<p>.saw`, `vmul51_<p>.saw`, `make hqc51-decrypt`, 2026-12-05).
+     `src/ref/hqc.c`, `gf2x.c` and `gf2x.h` vendored from the pinned commit (target/README.md).
+     `proof/hqc51/decrypt_split51.c` (generated) puts `code_split51.c`, `gf2x.c`, `vector.c`,
+     `parsing.c` and `hqc.c` in one unit, compiled for x86_64 at `-O0` (the headers include
+     `immintrin.h`), and adds `hqc_pke_decrypt_split`: `hqc_pke_decrypt` with its one call to
+     `code_decode` renamed to `code_decode_split`. Proved: `hqc_pke_decrypt_split` writes
+     `rsDecode (rmDecode51 (v ^ take (vmul y u)))` (n1 n2 / 64 words of v; y the secret vector) and
+     returns 0, with `vect_truncate` and `vect_add` proved here, the code_decode proofs rerun on this
+     unit, and a mutant (output byte 0 flipped) that fails in z3. saw exit 0 at hqc-1/3/5, 21 of 21
+     mutants rejected per set, peak 4.2/6.0/10.2 GB.
+     - `vect_mul` is proved on the same bitcode in a separate run (`vmul51_<p>.saw`, the v5.0.0
+       Karatsuba proof `proof/hqc/karatsuba_<p>.saw` unchanged, gf2x.c byte-identical), and its spec is
+       then assumed in `decrypt51_<p>.saw` with `llvm_unsafe_assume_spec`: the two runs together prove
+       the decryption; one run alone does not. Split for memory: in one process hqc-5 passed the
+       20 GB guard. vmul51 exit 0 at hqc-1/3/5, every mutant rejected, peak 10.8/10.8/19.9 GB (hqc-5
+       is within 0.1 GB of the guard).
+     - ASSUMED, not verified: `hqc_dk_pke_from_string` (SHAKE256 and fixed-weight sampling of y from
+       the 32-byte key). Its spec says it writes `dkToY dk`, where `dkToY` is a Cryptol `primitive`
+       with no definition (`model/cryptol/hqc51/Dec51.cry`) and stays uninterpreted in every proof, so
+       the result holds for whatever function the sampler computes. Nothing about y (weight, support)
+       is used.
+     - The SAW postcondition is an inline Cryptol term composing lifted functions (`rsDecode`,
+       `rmDecode51`, `vmul`); it is not itself a lifted definition, because `vmul` lives in the `HQC`
+       session and the decoder models in `HQC_RS51`. The Isabelle theorems state the same term; that
+       match is read, not checked by `lift_check_all.sh`.
+   - Model level from the received word (`RMNoise`, 2026-12-05): `bad51_noise` (if the received word
+     is the RM encoding of cs xor e, the bad blocks are exactly the blocks of e with weight
+     >= 32 * mult) and `decode51_noise` (then, with isRS cs and at most t such blocks, the decoder
+     returns the top k bytes of cs).
+   - Not yet proved: the noise identity relating v ^ take (vmul y u) to the encryption equations
+     (x r2 + r1 y + e, truncated), and the encryption C (`hqc_pke_encrypt`), which is not verified.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 
