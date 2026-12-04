@@ -1887,6 +1887,15 @@ Faults: A-HQC-DEC51-F.
 v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 decoder results
 (A-HQC items 19 and 20) stand for v5.0.0.
 
+How the Isabelle gates are tested (2026-12-04). Each gate (`RM_Gate`, `Decode51_Gate`, `RS_Gate`) fails
+the build if a listed theorem depends on a proof hole or an oracle. To check that a gate can fail, one proof
+is replaced by `sorry`, with `declare [[quick_and_dirty]]` placed just before that lemma, and the build is
+run without the global `-o quick_and_dirty` option; the unchanged build is the control and passes. The
+global option is not used because Isabelle's record, datatype, `fun` and inductive packages then skip
+their own internal proofs (`Goal.prove_sorry`), so every theorem using a record or a `fun` shows a hole
+with nothing planted. Earlier tests recorded below were run with the global option; they were redone with
+this method on 2026-12-04 and each gate failed, naming a theorem that depends on the planted hole.
+
 1. **GF(2^8) (`proof/hqc51/gf.saw`, `make hqc51-gf`, 2026-12-02).** The field is GF(2)[x] modulo
    0x11B with primitive element 3 (`gf.h`: `gf_alpha`). `model/cryptol/hqc51/GF256B.cry` writes
    multiplication and reduction with shifts and XORs (liftable by cryptol-to-isabelle);
@@ -2007,11 +2016,27 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
      with length deg_sigma; d_mu is its current discrepancy; x_sigma_rho is x^(mu - rho) times the last
      sigma whose discrepancy d_rho was nonzero; deg_sigma = rho + 1 - deg_sigma_rho; deg_sigma <= |E|,
      by `massey` against the locator). `bm_correct`: after 2t iterations on the syndromes of an error
-     with at most t nonzero values, sigma is the locator. A planted `sorry` in the step proof made
-     `RS_Gate` fail (2026-12-03).
+     with at most t nonzero values, sigma is the locator. A planted `sorry` in `step_gen` made `RS_Gate`
+     fail, naming `bm_inv_step` (redone 2026-12-04 with the method above).
+   - The field (Isabelle session `HQC_GF8`, `spec/isabelle/hqc-gf8`, 2026-12-04): `gf8` is a copy of
+     the 8-bit words with XOR as addition, `gfmulw` (the shift-and-add multiplication of
+     `GF256B.gfMul`, Horner over the bits of the second argument, reduction by 0x1b) as multiplication
+     and a^254 by square and multiply (as `GF256B.gfPow`) as inverse; it is an instance of Isabelle's
+     `field` class, of characteristic 2 (`gf8_char2`). Ring laws: `gfmulw` is GF(2)-bilinear (XOR
+     distributes through the shift-and-add), a bilinear map is fixed by its values on the basis bytes
+     2^i, and the 64 basis products and the products needed for the 512 associativity instances are
+     literal facts, each checked by evaluation. Inverse: a * a^254 = 1 is checked by evaluation for each
+     of the 255 nonzero bytes (generated per-byte lemmas; no code generator, `by eval` or oracle; the
+     session builds in about 6 minutes). alpha = the byte 3: its powers 3^0 .. 3^254 are listed as
+     literals, each step 3^(m+1) = 3^m * 3 checked by evaluation, and the list is distinct, so
+     j \<mapsto> alpha^j is injective below 255 (`alpha_inj`). The literals were computed outside
+     Isabelle; every one is checked inside it. A planted `sorry` in the commutativity proof made
+     `RS_Gate` fail, naming `alpha_inj`: the gate sees holes through the class instance (2026-12-04).
+   - At HQC's field (`RS_GF8.thy`): `bm_correct_gf8`, `locator_root_gf8` and `forney_gf8`, the generic
+     theorems at gf8 and alpha for any n <= 255.
    - Not yet proved: that the lifted 16-bit model `bmIter` (masks, rho as 0xffff, coefficient arrays of
      length t + 1, the guarded d_mu update) computes `bm_step`, and the bridge from the lifted 16-bit model (`RSDec51.thy`) to these definitions,
-     including that GF256B is a field of characteristic 2 in which 3 has distinct powers.
+     (the bytes of `GF256B` are `gf8`: `gfmulw` is `GF256B.gfMul` written on words).
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

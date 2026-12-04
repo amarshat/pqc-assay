@@ -1,5 +1,5 @@
 theory RS_Gate
-  imports RS_BM
+  imports RS_GF8
 begin
 
 text \<open>Build-time gate: the generic Reed-Solomon theorems depend on no oracle and no proof hole. In particular
@@ -24,7 +24,11 @@ ML \<open>
     check "RS_BM.locator_gen" @{thm RS_BM.locator_gen};
     check "RS_BM.disc_shift" @{thm RS_BM.disc_shift};
     check "RS_BM.bm_inv_step" @{thm RS_BM.bm_inv_step};
-    check "RS_BM.bm_correct" @{thm RS_BM.bm_correct}
+    check "RS_BM.bm_correct" @{thm RS_BM.bm_correct};
+    check "GF8_Field.gf8_char2" @{thm GF8_Field.gf8_char2};
+    check "GF8_Alpha.alpha_inj" @{thm GF8_Alpha.alpha_inj};
+    check "RS_GF8.bm_correct_gf8" @{thm RS_GF8.bm_correct_gf8};
+    check "RS_GF8.forney_gf8(2)" @{thm RS_GF8.forney_gf8(2)}
   end
 \<close>
 

@@ -1,0 +1,12 @@
+session HQC_GF8 = HQC_DEC +
+  description \<open>GF(2^8) modulo 0x11B (HQC v5.1.0) as an Isabelle field: bytes with XOR and the shift-and-add
+    multiplication of the reference gf_mul (GF256B.gfMul), the inverse a^254 by square and multiply.
+    Ring laws from GF(2)-bilinearity and evaluated products of basis bytes; the inverse law by
+    evaluating a * a^254 for each nonzero byte; the powers of alpha = 3 below 255 are distinct.\<close>
+  options [document = false]
+  theories
+    GF8_Word
+    GF8_Basis
+    GF8_Ring
+    GF8_Field
+    GF8_Alpha
