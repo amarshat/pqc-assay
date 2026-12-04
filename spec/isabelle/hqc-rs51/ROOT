@@ -17,4 +17,5 @@ session HQC_RS51 = HQC_RS +
     BMDec51
     Pos51
     Forney51
+    RSDec51_Correct
     RS51_Gate

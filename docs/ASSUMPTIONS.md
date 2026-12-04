@@ -2061,9 +2061,17 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      x_i. `errpos_decode51`: on `bm (syndromes 0 r) 0`, entry i is 1 exactly when byte i + n1 - k of r
      differs from the codeword (the message positions). Gated; a planted `sorry` in `alpha_inv` made the
      gate fail, naming `evalTable51`.
-   - Not yet proved: that `zPoly`, `sigmaOdd`, `batchInv` and `correctErrors` compute the Forney values, and that the codeword condition used
-     here is the one the v5.1.0 encoder (`RS51.isRS`) produces. Until then `rs_decoder` in `Decode51.thy`
-     stays an assumption.
+   - Forney and the full decoder (`Forney51`, `RSDec51_Correct`, 2026-12-05). `zPoly51`/`z_key_coeff`:
+     zPoly reads as locator + X * omega up to degree t; `sigmaOdd51`: the odd part of sigma;
+     `batchInv51`: entry i of batchInv a is the inverse of a_i (zero entries as 1).
+     `RSDec51_Correct.rsDecode51`: for n1 <= 255, k <= n1, t <= 32, if the received bytes r differ from
+     a word c with c(alpha^(i+1)) = 0 (i < 2t) in at most t positions, output byte i of
+     `RSDec51.rsDecode r` reads as c_(i + n1 - k), for every i < k. Gated in `RS51_Gate`; a planted
+     `sorry` in `gf8_add_self` made the gate fail naming `rsDecode51`. (A plant in `prod_list_rev'`
+     did not, because no gated theorem depends on it.)
+   - Not yet proved for v5.1.0 RS: that the codeword condition used here is the one the v5.1.0 encoder
+     (`RS51.isRS`, `rsenc51`) produces, and the instantiation of the `rs_decoder` locale in
+     `Decode51.thy` with `rsDecode`. Until then `rs_decoder` stays an assumption there.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 
