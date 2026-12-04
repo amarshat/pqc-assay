@@ -2041,10 +2041,17 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      (`gfMul_word`), `gfPow` is `gfpowb` (`gfPow_gfpowb`), and the 16-bit wrappers `gm` and `ginv` are
      `gfmulw` and `gfpowb _ 0xfe` on the low byte, zero-extended (`gm_word`, `ginv_word`). A planted
      `sorry` in the squaring lemma made `RS51_Gate` fail, naming `gfPow_gfpowb`.
-   - Not yet proved: that the lifted `bmIter` (masks, rho as 0xffff, coefficient arrays of length
-     t + 1, the guarded d_mu update) computes `bm_step` at gf8, and that `syndromes`, `evalTable`/
-     `errorPositions`, `zPoly`, `sigmaOdd`, `batchInv` and `correctErrors` compute the generic syndromes,
-     locator roots and Forney values. Until then `rs_decoder` in `Decode51.thy` stays an assumption.
+   - Berlekamp-Massey of the lifted model (`BM_Word`, `BM_List`, `BM_Step`, `BM51`, 2026-12-04).
+     `BM_List` restates `RSDec51.bmIter` on 16-bit words and word lists with all 16-bit semantics kept
+     (`bm_scalars`, `bm_sig`, `bm_x`, `bm_dm`, `bmIter_W`) and `RSDec51.bm` as 2t such steps (`bm_W`), for
+     any t <= 32. `BM_Step.step_rel`: one word step tracks `RS_BM.bm_step` at gf8 under `bm_inv`; the
+     t + 1 truncation of the arrays drops only zero coefficients. `BM51.bm51_locator`: if the syndrome
+     words are bytes reading as `synd alpha E e` and |E| <= t, every output word of `RSDec51.bm` is a
+     byte and reads as the matching coefficient of `locator alpha E`. Gated in `RS51_Gate`; a planted
+     `sorry` in a mask lemma made the gate fail, naming `step_rel`.
+   - Not yet proved: that `syndromes` computes `synd alpha E e` of the received word, and that
+     `evalTable`/`errorPositions`, `zPoly`, `sigmaOdd`, `batchInv` and `correctErrors` compute the locator
+     roots and Forney values. Until then `rs_decoder` in `Decode51.thy` stays an assumption.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

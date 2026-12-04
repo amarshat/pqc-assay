@@ -132,5 +132,56 @@ lemma bm_dm:
   apply (simp add: unat_sub)
   done
 
+definition stW :: "('n::len, (16, bool) seq) seq \<times> ('n, (16, bool) seq) seq \<times> ('n, (16, bool) seq) seq
+    \<times> (16, bool) seq \<times> (16, bool) seq \<times> (16, bool) seq \<times> (16, bool) seq \<times> (16, bool) seq \<times> (16, bool) seq \<Rightarrow> wst" where
+  "stW st = (case st of (a, b, c, d, e, f, g, h, i) \<Rightarrow>
+     (map seq_to_word (seq_to_list a), map seq_to_word (seq_to_list b), map seq_to_word (seq_to_list c),
+      seq_to_word d, seq_to_word e, seq_to_word f, seq_to_word g, seq_to_word h, seq_to_word i))"
+
+lemma bmIter_W:
+  assumes T: "LEN('t) \<le> 32"
+  shows "stW (bmIter`{'t::len} syn st mu)
+       = bmStepW LEN('t) (map seq_to_word (seq_to_list syn)) (stW st) (seq_to_word mu)"
+proof -
+  obtain sg sm xx dS dSm dSr r dr dm where st: "st = (sg, sm, xx, dS, dSm, dSr, r, dr, dm)"
+    by (cases st) auto
+  define R where "R = bmIter`{'t::len} syn (sg, sm, xx, dS, dSm, dSr, r, dr, dm) mu"
+  have e: "R = (fst R, fst (snd R), fst (snd (snd R)), fst (snd (snd (snd R))), fst (snd (snd (snd (snd R)))),
+               fst (snd (snd (snd (snd (snd R))))), fst (snd (snd (snd (snd (snd (snd R)))))),
+               fst (snd (snd (snd (snd (snd (snd (snd R))))))), snd (snd (snd (snd (snd (snd (snd (snd R))))))))"
+    by simp
+  note sc = bm_scalars[OF T, of syn sg sm xx dS dSm dSr r dr dm mu, folded R_def]
+  note sg' = bm_sig[OF T, of syn sg sm xx dS dSm dSr r dr dm mu, folded R_def]
+  note x' = bm_x[OF T, of syn sg sm xx dS dSm dSr r dr dm mu, folded R_def]
+  note dm' = bm_dm[OF T, of syn sg sm xx dS dSm dSr r dr dm mu, folded R_def]
+  show ?thesis
+    unfolding st R_def[symmetric]
+    apply (subst e)
+    unfolding stW_def bmStepW_def Let_def prod.case sc sg' x' dm'
+    by (simp add: sg' pmask_def)
+qed
+
+lemma fold_W:
+  assumes T: "LEN('t) \<le> 32"
+  shows "stW (foldl (bmIter`{'t::len} syn) st (map from_nat ks))
+       = foldl (\<lambda>w k. bmStepW LEN('t) (map seq_to_word (seq_to_list syn)) w (word_of_nat k)) (stW st) ks"
+  by (induction ks arbitrary: st) (simp_all add: bmIter_W[OF T] seq_to_word)
+
+lemma case9_fst: "(case Y of (x, uu, uua, uub, uuc, uud, uue, uuf, uug) \<Rightarrow> x) = fst Y"
+  by (cases Y) simp
+
+lemma fst_stW: "map seq_to_word (seq_to_list (fst Y)) = fst (stW Y)"
+  by (simp add: stW_def split: prod.split)
+
+lemma bm_W:
+  assumes T: "LEN('t) \<le> 32"
+  shows "map seq_to_word (seq_to_list (bm`{'t::len} syn 0))
+       = fst (runW LEN('t) (map seq_to_word (seq_to_list syn)) (2 * LEN('t)))"
+  using T unfolding bm_def
+  apply (simp add: Let_def width2t log2_le15 len_ge1 seq_to_list)
+  apply (simp only: case9_fst fst_stW fold_W[OF T] runW_def)
+  apply (simp add: stW_def st0W_def seq_to_list word_seq_convs seq_to_word)
+  done
+
 end
 end

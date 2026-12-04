@@ -39,4 +39,10 @@ definition bmStepW :: "nat \<Rightarrow> 16 word list \<Rightarrow> wst \<Righta
      in (sg', sg, xW T p sg xx, sel p (mu - r + dSr) dS, dS, sel p dS dSr, sel p mu r, sel p dm dr,
          dmW T syn mu sg' dm))"
 
+definition st0W :: "nat \<Rightarrow> 16 word list \<Rightarrow> wst" where
+  "st0W T syn = (1 # replicate T 0, replicate (Suc T) 0, 0 # 1 # replicate (T - 1) 0, 0, 0, 0, -1, 1, syn ! 0)"
+
+definition runW :: "nat \<Rightarrow> 16 word list \<Rightarrow> nat \<Rightarrow> wst" where
+  "runW T syn m = foldl (\<lambda>st k. bmStepW T syn st (word_of_nat k)) (st0W T syn) [0..<m]"
+
 end

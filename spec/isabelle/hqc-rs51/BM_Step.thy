@@ -378,4 +378,64 @@ proof -
     done
 qed
 
+lemma g8_1: "g8 1 = 1"
+  by (rule Rep_gf8_inject[THEN iffD1]) (simp add: Rep_g8 one_gf8.rep_eq)
+
+lemma byte_1: "byte 1" by (simp add: byte_def)
+
+lemma rel_init:
+  assumes T1: "1 \<le> T" and SY: "\<forall>i<2 * T. byte (synL ! i) \<and> g8 (synL ! i) = S i"
+  shows "rel T 0 (bm_init S) (st0W T synL)"
+proof -
+  have sg: "\<forall>i\<le>T. byte ((1 # replicate T 0) ! i) \<and> g8 ((1 # replicate T (0::16 word)) ! i) = coeff (1 :: gf8 poly) i"
+    by (auto simp: nth_Cons' byte_0 byte_1 g8_0 g8_1 coeff_1)
+  have xx: "\<forall>i\<le>T. byte ((0 # 1 # replicate (T - 1) 0) ! i)
+              \<and> g8 ((0 # 1 # replicate (T - 1) (0::16 word)) ! i) = coeff (X :: gf8 poly) i"
+    using T1 by (auto simp: nth_Cons' byte_0 byte_1 g8_0 g8_1 coeff_pCons split: nat.split)
+  have s0: "byte (synL ! 0) \<and> g8 (synL ! 0) = S 0" using SY T1 by auto
+  show ?thesis
+    unfolding rel_def st0W_def bm_init_def using sg xx s0 T1 by (simp add: byte_1 g8_1)
+qed
+
+theorem run_rel:
+  fixes S :: "nat \<Rightarrow> gf8"
+  assumes lam0: "coeff Lam 0 = 1" and lamgen: "\<And>N. gen S Lam \<nu> N"
+    and nuT: "\<nu> \<le> T" and T1: "1 \<le> T" and T: "T \<le> 32"
+    and ls: "length synL = 2 * T" and SY: "\<forall>i<2 * T. byte (synL ! i) \<and> g8 (synL ! i) = S i"
+  shows "m \<le> 2 * T \<Longrightarrow> rel T m (bm_run S m) (runW T synL m)"
+proof (induction m)
+  case 0 then show ?case by (simp add: runW_def rel_init[OF T1 SY])
+next
+  case (Suc m)
+  then have m: "m < 2 * T" by simp
+  have inv: "bm_inv S \<nu> m (bm_run S m)" by (rule bm_inv_run[OF lam0 lamgen])
+  have "rel T (Suc m) (bm_step S m (bm_run S m)) (bmStepW T synL (runW T synL m) (word_of_nat m))"
+    by (rule step_rel[OF inv lam0 lamgen nuT T m ls SY Suc.IH]) (use m in simp)
+  then show ?case by (simp add: runW_def)
+qed
+
+text \<open>After 2t word-level steps on the syndromes of an error with at most t nonzero positions, the sigma
+  words are bytes and read as the coefficients of the error locator.\<close>
+
+theorem runW_locator:
+  fixes e :: "nat \<Rightarrow> gf8"
+  assumes n: "n \<le> 255" and E: "E \<subseteq> {..<n}" and enz: "\<And>j. j \<in> E \<Longrightarrow> e j \<noteq> 0"
+    and nu: "card E \<le> T" and T1: "1 \<le> T" and T: "T \<le> 32"
+    and ls: "length synL = 2 * T"
+    and SY: "\<forall>i<2 * T. byte (synL ! i) \<and> g8 (synL ! i) = synd alpha E e i"
+  shows "length (fst (runW T synL (2 * T))) = Suc T"
+    and "\<forall>i\<le>T. byte (fst (runW T synL (2 * T)) ! i)
+              \<and> g8 (fst (runW T synL (2 * T)) ! i) = coeff (locator alpha E) i"
+proof -
+  have fin: "finite E" using E finite_subset by blast
+  have R: "rel T (2 * T) (bm_run (synd alpha E e) (2 * T)) (runW T synL (2 * T))"
+    by (rule run_rel[OF coeff_0_locator[OF fin] locator_gen[OF alpha_nz alpha_inj_n[OF n] E] nu T1 T ls SY]) simp
+  have L: "sg (bm_run (synd alpha E e) (2 * T)) = locator alpha E" by (rule bm_correct_gf8[OF n E enz nu])
+  obtain a b c d f g h k l where W: "runW T synL (2 * T) = (a, b, c, d, f, g, h, k, l)" by (cases "runW T synL (2 * T)") auto
+  from R L show "length (fst (runW T synL (2 * T))) = Suc T"
+    and "\<forall>i\<le>T. byte (fst (runW T synL (2 * T)) ! i)
+              \<and> g8 (fst (runW T synL (2 * T)) ! i) = coeff (locator alpha E) i"
+    unfolding W rel_def by auto
+qed
+
 end
