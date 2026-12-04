@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-decrypt hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-decrypt hqc51-final-isabelle hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -160,6 +160,12 @@ hqc51-decrypt:
 	@python3 proof/hqc51/gen_hqc51.py --check
 	@for p in 1 3 5; do $(DEC_CC) -c -emit-llvm -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/decrypt51_$$p.bc proof/hqc51/decrypt_split51.c || exit 1; done
 	@for p in 1 3 5; do for f in vmul51 decrypt51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; (cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51:$(CURDIR)/model/cryptol/hqc $(SAW) -v 3 $${f}_$$p.saw) || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == rsDecode (rmDecode51 (v ^ take (vmul (dkToY dk) u))) (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+
+## hqc51-final-isabelle: HQC v5.1.0 decryption theorems (session HQC_FINAL on HQC_RS51 and HQC): the noise
+## identity in GF(2)[x] and decrypt51_hqc1/3/5 on the term decrypt51_<p>.saw proves the C equal to.
+## Final_Gate fails the build on a proof hole or oracle.
+hqc51-final-isabelle:
+	$(ISABELLE) build -b -d spec/isabelle/hqc -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -d spec/isabelle/hqc-rs51 -d spec/isabelle/hqc-final -v HQC_FINAL
 
 ## Isabelle (HQC_DEC): v5.1.0 code_decode at the model level. If at most delta Reed-Muller blocks are at
 ## distance 32 * mult or more from the v5.1.0 codeword of their byte, the Reed-Solomon decoder sees at most

@@ -1,0 +1,9 @@
+session HQC_FINAL = HQC_RS51 +
+  description \<open>HQC v5.1.0 decryption: the noise identity (v + Truncate(u y) is the encoded message plus
+    Truncate(x r2 + r1 y + e)) and the conditional correctness theorem for the decryption the SAW proofs
+    (decrypt51_<p>.saw) equate with the C.\<close>
+  options [document = false]
+  sessions HQC
+  theories
+    Noise51
+    Final_Gate

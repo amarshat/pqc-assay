@@ -2117,8 +2117,21 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      is the RM encoding of cs xor e, the bad blocks are exactly the blocks of e with weight
      >= 32 * mult) and `decode51_noise` (then, with isRS cs and at most t such blocks, the decoder
      returns the top k bytes of cs).
-   - Not yet proved: the noise identity relating v ^ take (vmul y u) to the encryption equations
-     (x r2 + r1 y + e, truncated), and the encryption C (`hqc_pke_encrypt`), which is not verified.
+   - Decryption theorems (`spec/isabelle/hqc-final`, session `HQC_FINAL` on `HQC_RS51` and `HQC`,
+     `make hqc51-final-isabelle`, gated by `Final_Gate`, 2026-12-05). `noise_poly`: in GF(2)[x], if
+     U = (R1 + H R2) mod (x^n - 1) and V = (Enc + ((X + H Y) mod (x^n - 1)) R2 + E) mod (x^n - 1))
+     mod x^m with deg Enc < m, then V + ((Y U) mod (x^n - 1)) mod x^m = Enc + ((X R2 + R1 Y + E) mod
+     (x^n - 1)) mod x^m. `decrypt51_hqc1/3/5`: for word vectors y, u (n bits) and v (n1 n2 bits) with
+     deg y, deg u < n, isRS cs, those two equations for u and v (Enc the v5.1.0 RM encoding of cs, read
+     as a polynomial), and at most t blocks of n2 bits of Truncate(X R2 + R1 Y + E) with weight
+     32 n2 / 128 or more (`bw`), `rsDecode (rmDecode51 (v ^ take (vmul y u)))` is the top k bytes of
+     cs. vmul is taken from the `HQC` session (`vmul_correct`). A planted `sorry` in `Pl_mod_small`
+     made the gate fail naming `decrypt51_hqc1`.
+     - What this does not cover: u and v are hypotheses (the encryption C `hqc_pke_encrypt` is not
+       verified), y is whatever the sampler writes (its C is assumed, see above), the noise bound is a
+       hypothesis (its probability is not addressed), and the Isabelle term is matched to the SAW
+       postcondition by reading (the Isabelle statement writes `take'` with `coerce_seq_len` where the
+       SAW spec writes `take`{W}`).
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

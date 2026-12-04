@@ -1,0 +1,263 @@
+theory Noise51
+  imports HQC.HQC_P1 HQC.HQC_P3 HQC.HQC_P5 HQC_RS51.RMNoise
+begin
+
+text \<open>The noise identity in GF(2)[x]. With u = r1 + h r2 and v = Truncate(Enc + s r2 + e), s = x + h y,
+  all products mod x^n - 1 and Truncate = mod x^m, v + Truncate(y u) = Enc + Truncate(x r2 + r1 y + e)
+  when deg Enc < m: the h y r2 terms cancel in characteristic 2.\<close>
+
+lemma noise_poly:
+  fixes Y U V Enc R1 R2 H X E :: "gf2 poly" and N T :: "gf2 poly"
+  assumes U: "U = (R1 + H * R2) mod N"
+    and V: "V = (Enc + ((X + H * Y) mod N * R2 + E) mod N) mod T"
+    and dE: "Enc mod T = Enc"
+  shows "V + ((Y * U) mod N) mod T = Enc + ((X * R2 + R1 * Y + E) mod N) mod T"
+proof -
+  have yu: "(Y * U) mod N = (Y * (R1 + H * R2)) mod N" unfolding U by (simp add: mod_mult_right_eq)
+  have sr: "((X + H * Y) mod N * R2 + E) mod N = ((X + H * Y) * R2 + E) mod N"
+  proof -
+    have "((X + H * Y) mod N * R2 + E) mod N = (((X + H * Y) mod N * R2) mod N + E) mod N"
+      by (simp add: mod_add_left_eq)
+    also have "((X + H * Y) mod N * R2) mod N = ((X + H * Y) * R2) mod N" by (rule mod_mult_left_eq)
+    also have "(((X + H * Y) * R2) mod N + E) mod N = ((X + H * Y) * R2 + E) mod N"
+      by (simp add: mod_add_left_eq)
+    finally show ?thesis .
+  qed
+  define A where "A = ((X + H * Y) * R2 + E) mod N"
+  define B where "B = (Y * (R1 + H * R2)) mod N"
+  have key: "A + B = (X * R2 + R1 * Y + E) mod N"
+  proof -
+    have "A + B = ((X + H * Y) * R2 + E + Y * (R1 + H * R2)) mod N"
+      unfolding A_def B_def by (rule poly_mod_add_left[symmetric])
+    also have "(X + H * Y) * R2 + E + Y * (R1 + H * R2) = X * R2 + R1 * Y + E + (H * Y * R2 + H * Y * R2)"
+      by (simp add: algebra_simps)
+    also have "\<dots> = X * R2 + R1 * Y + E" by simp
+    finally show ?thesis .
+  qed
+  have "V + ((Y * U) mod N) mod T = (Enc + A) mod T + B mod T"
+    unfolding V sr yu A_def B_def ..
+  also have "\<dots> = (Enc + A + B) mod T" by (rule poly_mod_add_left[symmetric])
+  also have "\<dots> = (Enc + (X * R2 + R1 * Y + E) mod N) mod T" by (simp add: add.assoc key)
+  also have "\<dots> = Enc mod T + ((X * R2 + R1 * Y + E) mod N) mod T" by (rule poly_mod_add_left)
+  finally show ?thesis using dE by simp
+qed
+
+text \<open>Weight of block i (bits 128 M i .. 128 M (i + 1) - 1, one Reed-Muller block of n2 = 128 M bits) of
+  a GF(2) polynomial.\<close>
+definition bw :: "nat \<Rightarrow> gf2 poly \<Rightarrow> nat \<Rightarrow> int" where
+  "bw M P i = (\<Sum>j<M. \<Sum>k<128. of_bool (coeff P (128 * (M * i + j) + k) \<noteq> 0))"
+
+lemma nwt_bw:
+  assumes i: "i < n" and le: "length e = n * (2 * M)"
+  shows "nwt M e i = bw M (Pl (map seq_to_word e)) i"
+  unfolding nwt_def bw_def
+proof (intro sum.cong refl)
+  fix j k :: nat assume j: "j \<in> {..<M}" and k: "k \<in> {..<128}"
+  then have j': "j < M" and k': "k < 128" by auto
+  have l: "2 * M * i \<le> length e"
+  proof -
+    have "2 * M * i \<le> 2 * M * n" using i by (intro mult_le_mono2) simp
+    then show ?thesis using le by (simp add: mult.commute mult.left_commute)
+  qed
+  define b where "b = 128 * (M * i + j) + k"
+  have b2: "b = k + 64 * (2 * (M * i + j))" by (simp add: b_def)
+  have bm: "b mod 64 = k mod 64" unfolding b2 by (rule mod_mult_self2)
+  have bd: "b div 64 = 2 * M * i + (2 * j + k div 64)"
+  proof -
+    have "b div 64 = 2 * (M * i + j) + k div 64" unfolding b2 by (simp only: div_mult_self2)
+    then show ?thesis by (simp add: algebra_simps)
+  qed
+  have bl: "b div 64 < length e"
+  proof -
+    have "2 * j + k div 64 < 2 * M" using j' k' by simp
+    moreover have "2 * M * Suc i \<le> 2 * M * n" using i by (intro mult_le_mono2) simp
+    ultimately show ?thesis using le bd by (simp add: mult.commute mult.left_commute)
+  qed
+  show "(of_bool (rbitL (blk M i e) j k) :: int) = of_bool (coeff (Pl (map seq_to_word e)) (128 * (M * i + j) + k) \<noteq> 0)"
+  proof -
+    have c: "(coeff (Pl (map seq_to_word e)) b \<noteq> 0) = rbitL (blk M i e) j k"
+      using rbitL_blk[OF j' k' l] bd bm bl by (simp add: coeff_Pl bitsof_def)
+    show ?thesis unfolding b_def[symmetric] c ..
+  qed
+qed
+
+context includes cryptol_syntax begin
+
+text \<open>Decoding a received word r whose polynomial is the encoded codeword plus a noise polynomial En:
+  if at most t Reed-Muller blocks of En have weight 32 * mult or more, the message comes back.\<close>
+
+theorem decode51_poly:
+  fixes cs :: "('n1::len, (8, bool) seq) seq" and r :: "('n1 * (2 * 'mult::len), (64, bool) seq) seq"
+    and En :: "gf2 poly"
+  assumes M1: "1 \<le> LEN('mult)" and M2: "LEN('mult) \<le> 16"
+    and N: "LEN('n1) \<le> 255" and K: "LEN('k::len) \<le> LEN('n1)" and T: "LEN('t::len) \<le> 32"
+    and rs: "isRS`{'n1,'t} cs"
+    and hP: "Pl (L r) = Pl (L (rmEncode51`{'n1,'mult} cs)) + En"
+    and nb: "card {i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> bw LEN('mult) En i} \<le> LEN('t)"
+  shows "seq_to_list (rsDecode`{'n1,'k,'t} (rmDecode51`{'n1,'mult} r)) = drop (LEN('n1) - LEN('k)) (seq_to_list cs)"
+proof -
+  define ew where "ew = map2 Bit_Operations.xor (L r) (L (rmEncode51`{'n1,'mult} cs))"
+  define e :: "w64s list" where "e = map word_to_seq ew"
+  have me: "map seq_to_word e = ew" by (simp add: e_def comp_def)
+  have le: "length e = LEN('n1) * (2 * LEN('mult))" by (simp add: e_def ew_def)
+  have hw: "\<And>q. q < LEN('n1) * (2 * LEN('mult)) \<Longrightarrow>
+      seq_to_word (seq_to_list r ! q) = Bit_Operations.xor (seq_to_word (seq_to_list (rmEncode51`{'n1,'mult} cs) ! q)) (seq_to_word (e ! q))"
+    by (simp add: e_def ew_def L_def bit.xor_left_commute)
+  have Pe: "Pl (map seq_to_word e) = En"
+  proof -
+    have "Pl ew = Pl (L r) + Pl (L (rmEncode51`{'n1,'mult} cs))" unfolding ew_def by (rule Pl_xor) simp
+    then have "Pl (map seq_to_word e) = Pl (L r) + Pl (L (rmEncode51`{'n1,'mult} cs))" by (simp add: me)
+    then show ?thesis using hP by simp
+  qed
+  have nw: "{i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> nwt LEN('mult) e i}
+          = {i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> bw LEN('mult) En i}"
+    using nwt_bw[OF _ le] Pe by auto
+  show ?thesis
+    apply (rule decode51_noise[OF M1 M2 N K T rs le])
+     apply (rule hw, simp add: len_of_alt_def)
+    using nb nw by (simp add: len_of_alt_def)
+qed
+
+end
+
+lemma degree_Pl: "degree (Pl ws) < 64 * length ws \<or> Pl ws = 0"
+proof (cases "ws = []")
+  case True then show ?thesis by simp
+next
+  case False
+  have "degree (Pl ws) \<le> 64 * length ws - 1"
+    by (rule degree_le) (auto simp: coeff_Pl bitsof_def)
+  then show ?thesis using False by (cases ws) auto
+qed
+
+lemma Pl_mod_small: "Pl ws mod monom 1 (64 * length ws) = Pl ws"
+proof (cases "Pl ws = 0")
+  case True then show ?thesis by simp
+next
+  case False
+  then have "degree (Pl ws) < degree (monom (1 :: gf2) (64 * length ws))" using degree_Pl[of ws] by (simp add: degree_monom_eq)
+  then show ?thesis by (rule mod_poly_less)
+qed
+
+lemma Pl_take_mod: "k \<le> length ws \<Longrightarrow> Pl (take k ws) = Pl ws mod monom 1 (64 * k)"
+proof -
+  assume k: "k \<le> length ws"
+  have e: "Pl ws = Pl (take k ws) + monom 1 (64 * k) * Pl (drop k ws)" by (rule Pl_take_drop[OF k])
+  have "Pl ws mod monom 1 (64 * k) = Pl (take k ws) mod monom 1 (64 * k) + (monom 1 (64 * k) * Pl (drop k ws)) mod monom 1 (64 * k)"
+    unfolding e by (rule poly_mod_add_left)
+  also have "(monom 1 (64 * k) * Pl (drop k ws)) mod monom (1 :: gf2) (64 * k) = 0" by simp
+  also have "Pl (take k ws) mod monom 1 (64 * k) = Pl (take k ws)"
+  proof -
+    have lt: "length (take k ws) = k" using k by simp
+    show ?thesis using Pl_mod_small[of "take k ws"] unfolding lt .
+  qed
+  finally show ?thesis by simp
+qed
+
+context includes cryptol_syntax begin
+
+text \<open>hqc-1 (n = 17669, n1 n2 = 17664 = 64 * 276, n1 = 46, k = 16, t = 15, mult = 3). The decrypted term is
+  the postcondition of decrypt51_1.saw: rsDecode (rmDecode51 (v ^ take`{276} (KM1.vmul y u))).\<close>
+
+theorem decrypt51_hqc1:
+  fixes y u :: "(277, (64, bool) seq) seq" and v :: "(276, (64, bool) seq) seq"
+    and cs :: "(46, (8, bool) seq) seq" and R1 R2 H X E :: "gf2 poly"
+  defines "Nm \<equiv> monom (1 :: gf2) 17669 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 276)"
+  defines "En \<equiv> ((X * R2 + R1 * Pl (L y) + E) mod Nm) mod Tm"
+  assumes dy: "degree (Pl (L y)) < 17669" and du: "degree (Pl (L u)) < 17669"
+    and rs: "isRS`{46,15} cs"
+    and U: "Pl (L u) = (R1 + H * R2) mod Nm"
+    and V: "Pl (L v) = (Pl (L (rmEncode51`{46,3} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
+    and nb: "card {i. i < 46 \<and> 96 \<le> bw 3 En i} \<le> 15"
+  shows "seq_to_list (rsDecode`{46,16,15} (rmDecode51`{46,3}
+           (coerce_seq_len (logic_class.xor v (take'`{276,1,[64]} (coerce_seq_len (KM1.vmul y u))))))) = drop 30 (seq_to_list cs)"
+proof -
+  define r where "r = logic_class.xor v (take'`{276,1,[64]} (coerce_seq_len (KM1.vmul y u)) :: (276, (64, bool) seq) seq)"
+  have vm: "Pl (L (KM1.vmul y u)) = (Pl (L y) * Pl (L u)) mod Nm" unfolding Nm_def by (rule HQC_P1.vmul_correct[OF dy du])
+  have tk: "Pl (L (take'`{276,1,[64]} (coerce_seq_len (KM1.vmul y u)) :: (276, (64, bool) seq) seq)) = Pl (L (KM1.vmul y u)) mod Tm"
+    unfolding Tm_def L_take by (subst Pl_take_mod) (simp_all add: L_coerce)
+  have pr: "Pl (L r) = Pl (L v) + ((Pl (L y) * Pl (L u)) mod Nm) mod Tm"
+    unfolding r_def L_xor using tk vm by (subst Pl_xor) simp_all
+  have dEnc: "Pl (L (rmEncode51`{46,3} cs)) mod Tm = Pl (L (rmEncode51`{46,3} cs))"
+    unfolding Tm_def using Pl_mod_small[of "L (rmEncode51`{46,3} cs)"] by simp
+  have hP: "Pl (L (coerce_seq_len r :: (46 * (2 * 3), (64, bool) seq) seq)) = Pl (L (rmEncode51`{46,3} cs)) + En"
+  proof -
+    have Lc: "L (coerce_seq_len r :: (46 * (2 * 3), (64, bool) seq) seq) = L r" by (rule L_coerce) simp
+    show ?thesis unfolding Lc pr En_def by (rule noise_poly[OF U V dEnc])
+  qed
+  have d: "seq_to_list (rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r))) = drop (LEN(46) - LEN(16)) (seq_to_list cs)"
+    by (rule decode51_poly[OF _ _ _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
+  show ?thesis unfolding r_def[symmetric] using d by (simp add: len_of_alt_def)
+qed
+
+text \<open>hqc-3 (n = 35851, n1 n2 = 35840 = 64 * 560, n1 = 56, k = 24, t = 16, mult = 5). The decrypted term is
+  the postcondition of decrypt51_3.saw: rsDecode (rmDecode51 (v ^ take`{560} (KM3.vmul y u))).\<close>
+
+theorem decrypt51_hqc3:
+  fixes y u :: "(561, (64, bool) seq) seq" and v :: "(560, (64, bool) seq) seq"
+    and cs :: "(56, (8, bool) seq) seq" and R1 R2 H X E :: "gf2 poly"
+  defines "Nm \<equiv> monom (1 :: gf2) 35851 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 560)"
+  defines "En \<equiv> ((X * R2 + R1 * Pl (L y) + E) mod Nm) mod Tm"
+  assumes dy: "degree (Pl (L y)) < 35851" and du: "degree (Pl (L u)) < 35851"
+    and rs: "isRS`{56,16} cs"
+    and U: "Pl (L u) = (R1 + H * R2) mod Nm"
+    and V: "Pl (L v) = (Pl (L (rmEncode51`{56,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
+    and nb: "card {i. i < 56 \<and> 160 \<le> bw 5 En i} \<le> 16"
+  shows "seq_to_list (rsDecode`{56,24,16} (rmDecode51`{56,5}
+           (coerce_seq_len (logic_class.xor v (take'`{560,1,[64]} (coerce_seq_len (KM3.vmul y u))))))) = drop 32 (seq_to_list cs)"
+proof -
+  define r where "r = logic_class.xor v (take'`{560,1,[64]} (coerce_seq_len (KM3.vmul y u)) :: (560, (64, bool) seq) seq)"
+  have vm: "Pl (L (KM3.vmul y u)) = (Pl (L y) * Pl (L u)) mod Nm" unfolding Nm_def by (rule HQC_P3.vmul_correct[OF dy du])
+  have tk: "Pl (L (take'`{560,1,[64]} (coerce_seq_len (KM3.vmul y u)) :: (560, (64, bool) seq) seq)) = Pl (L (KM3.vmul y u)) mod Tm"
+    unfolding Tm_def L_take by (subst Pl_take_mod) (simp_all add: L_coerce)
+  have pr: "Pl (L r) = Pl (L v) + ((Pl (L y) * Pl (L u)) mod Nm) mod Tm"
+    unfolding r_def L_xor using tk vm by (subst Pl_xor) simp_all
+  have dEnc: "Pl (L (rmEncode51`{56,5} cs)) mod Tm = Pl (L (rmEncode51`{56,5} cs))"
+    unfolding Tm_def using Pl_mod_small[of "L (rmEncode51`{56,5} cs)"] by simp
+  have hP: "Pl (L (coerce_seq_len r :: (56 * (2 * 5), (64, bool) seq) seq)) = Pl (L (rmEncode51`{56,5} cs)) + En"
+  proof -
+    have Lc: "L (coerce_seq_len r :: (56 * (2 * 5), (64, bool) seq) seq) = L r" by (rule L_coerce) simp
+    show ?thesis unfolding Lc pr En_def by (rule noise_poly[OF U V dEnc])
+  qed
+  have d: "seq_to_list (rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r))) = drop (LEN(56) - LEN(24)) (seq_to_list cs)"
+    by (rule decode51_poly[OF _ _ _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
+  show ?thesis unfolding r_def[symmetric] using d by (simp add: len_of_alt_def)
+qed
+
+text \<open>hqc-5 (n = 57637, n1 n2 = 57600 = 64 * 900, n1 = 90, k = 32, t = 29, mult = 5). The decrypted term is
+  the postcondition of decrypt51_5.saw: rsDecode (rmDecode51 (v ^ take`{900} (KM5.vmul y u))).\<close>
+
+theorem decrypt51_hqc5:
+  fixes y u :: "(901, (64, bool) seq) seq" and v :: "(900, (64, bool) seq) seq"
+    and cs :: "(90, (8, bool) seq) seq" and R1 R2 H X E :: "gf2 poly"
+  defines "Nm \<equiv> monom (1 :: gf2) 57637 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 900)"
+  defines "En \<equiv> ((X * R2 + R1 * Pl (L y) + E) mod Nm) mod Tm"
+  assumes dy: "degree (Pl (L y)) < 57637" and du: "degree (Pl (L u)) < 57637"
+    and rs: "isRS`{90,29} cs"
+    and U: "Pl (L u) = (R1 + H * R2) mod Nm"
+    and V: "Pl (L v) = (Pl (L (rmEncode51`{90,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
+    and nb: "card {i. i < 90 \<and> 160 \<le> bw 5 En i} \<le> 29"
+  shows "seq_to_list (rsDecode`{90,32,29} (rmDecode51`{90,5}
+           (coerce_seq_len (logic_class.xor v (take'`{900,1,[64]} (coerce_seq_len (KM5.vmul y u))))))) = drop 58 (seq_to_list cs)"
+proof -
+  define r where "r = logic_class.xor v (take'`{900,1,[64]} (coerce_seq_len (KM5.vmul y u)) :: (900, (64, bool) seq) seq)"
+  have vm: "Pl (L (KM5.vmul y u)) = (Pl (L y) * Pl (L u)) mod Nm" unfolding Nm_def by (rule HQC_P5.vmul_correct[OF dy du])
+  have tk: "Pl (L (take'`{900,1,[64]} (coerce_seq_len (KM5.vmul y u)) :: (900, (64, bool) seq) seq)) = Pl (L (KM5.vmul y u)) mod Tm"
+    unfolding Tm_def L_take by (subst Pl_take_mod) (simp_all add: L_coerce)
+  have pr: "Pl (L r) = Pl (L v) + ((Pl (L y) * Pl (L u)) mod Nm) mod Tm"
+    unfolding r_def L_xor using tk vm by (subst Pl_xor) simp_all
+  have dEnc: "Pl (L (rmEncode51`{90,5} cs)) mod Tm = Pl (L (rmEncode51`{90,5} cs))"
+    unfolding Tm_def using Pl_mod_small[of "L (rmEncode51`{90,5} cs)"] by simp
+  have hP: "Pl (L (coerce_seq_len r :: (90 * (2 * 5), (64, bool) seq) seq)) = Pl (L (rmEncode51`{90,5} cs)) + En"
+  proof -
+    have Lc: "L (coerce_seq_len r :: (90 * (2 * 5), (64, bool) seq) seq) = L r" by (rule L_coerce) simp
+    show ?thesis unfolding Lc pr En_def by (rule noise_poly[OF U V dEnc])
+  qed
+  have d: "seq_to_list (rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r))) = drop (LEN(90) - LEN(32)) (seq_to_list cs)"
+    by (rule decode51_poly[OF _ _ _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
+  show ?thesis unfolding r_def[symmetric] using d by (simp add: len_of_alt_def)
+qed
+
+end
+
+end
