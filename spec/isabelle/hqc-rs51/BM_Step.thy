@@ -123,4 +123,259 @@ proof -
     unfolding pmask_def degx_word[OF r1 r2] dm_mask[OF d] grow_mask[OF Lx dx]
     by simp
 qed
+lemma w16_le: "i < 65536 \<Longrightarrow> j < 65536 \<Longrightarrow> (word_of_nat i \<le> (word_of_nat j :: 16 word)) \<longleftrightarrow> i \<le> j"
+  by (simp add: word_le_nat_alt unat_of_nat)
+
+lemma w16_less: "i < 65536 \<Longrightarrow> j < 65536 \<Longrightarrow> (word_of_nat i < (word_of_nat j :: 16 word)) \<longleftrightarrow> i < j"
+  by (simp add: word_less_nat_alt unat_of_nat)
+
+lemma w16_suc: "(word_of_nat mu + 1 :: 16 word) = word_of_nat (Suc mu)" by simp
+
+lemma gf8_minus: "(a :: gf8) - b = a + b"
+  by transfer simp
+
+lemma sig_rel:
+  assumes T: "T \<le> 32" and mu: "mu < 2 * T"
+    and B: "\<forall>i\<le>T. byte (sgL ! i) \<and> byte (xL ! i)"
+    and Sg: "\<forall>i\<le>T. g8 (sgL ! i) = coeff s i" and Xg: "\<forall>i\<le>T. g8 (xL ! i) = coeff b i"
+    and b0: "coeff b 0 = 0" and bd: "\<And>i. Suc mu < i \<Longrightarrow> coeff b i = 0"
+    and i: "i \<le> T"
+  shows "byte (sigW T (word_of_nat mu) q sgL xL ! i)"
+    and "g8 (sigW T (word_of_nat mu) q sgL xL ! i) = coeff (s - smult (g8 q) b) i"
+proof -
+  have nth: "sigW T (word_of_nat mu) q sgL xL ! i
+      = (if 1 \<le> i \<and> i \<le> Suc mu then xor (sgL ! i) (gmw q (xL ! i)) else sgL ! i)"
+  proof -
+    have "(1 \<le> (word_of_nat i :: 16 word) \<and> word_of_nat i \<le> (word_of_nat mu + 1 :: 16 word)
+           \<and> (word_of_nat i :: 16 word) \<le> word_of_nat T) \<longleftrightarrow> 1 \<le> i \<and> i \<le> Suc mu"
+      using i T mu w16_le[of 1 i] w16_le[of i "Suc mu"] w16_le[of i T] by (simp only: w16_suc) auto
+    then show ?thesis using i unfolding sigW_def by (simp del: upt_Suc)
+  qed
+  show "byte (sigW T (word_of_nat mu) q sgL xL ! i)"
+    unfolding nth using B i by (auto intro: byte_xor byte_gmw)
+  show "g8 (sigW T (word_of_nat mu) q sgL xL ! i) = coeff (s - smult (g8 q) b) i"
+  proof (cases "1 \<le> i \<and> i \<le> Suc mu")
+    case True then show ?thesis unfolding nth using Sg Xg i by (simp add: g8_xor g8_gmw gf8_minus mult.commute)
+  next
+    case False
+    then have "coeff b i = 0" using b0 bd by (cases "i = 0") auto
+    then show ?thesis unfolding nth using False Sg i by auto
+  qed
+qed
+
+lemma and_sel:
+  "xor (Bit_Operations.and (if c then -1 else 0) a) (Bit_Operations.and (Bit_Operations.not (if c then -1 else 0)) b)
+   = (if c then a else (b :: 16 word))"
+  by (cases c) simp_all
+
+lemma x_rel:
+  assumes B: "\<forall>i\<le>T. byte (sgL ! i) \<and> byte (xL ! i)"
+    and Sg: "\<forall>i\<le>T. g8 (sgL ! i) = coeff s i" and Xg: "\<forall>i\<le>T. g8 (xL ! i) = coeff b i"
+    and b0: "coeff b 0 = 0" and i: "i \<le> T"
+  shows "byte (xW T (if c then -1 else 0) sgL xL ! i)"
+    and "g8 (xW T (if c then -1 else 0) sgL xL ! i) = coeff (X * (if c then s else b)) i"
+proof -
+  have nth: "xW T (if c then -1 else 0) sgL xL ! i = (if i = 0 then xL ! 0 else if c then sgL ! (i - 1) else xL ! (i - 1))"
+    using i unfolding xW_def by (cases i) (simp_all add: and_sel nth_Cons' del: upt_Suc)
+  show "byte (xW T (if c then -1 else 0) sgL xL ! i)" unfolding nth using B i by auto
+  show "g8 (xW T (if c then -1 else 0) sgL xL ! i) = coeff (X * (if c then s else b)) i"
+    unfolding nth X_mult using Sg Xg b0 i by (cases i) auto
+qed
+
+lemma g8_foldl_xor:
+  "g8 (foldl xor z ws) = g8 z + sum_list (map g8 ws)"
+  by (induction ws arbitrary: z) (simp_all add: g8_xor add.assoc)
+
+lemma byte_foldl_xor:
+  "byte z \<Longrightarrow> \<forall>w\<in>set ws. byte w \<Longrightarrow> byte (foldl xor z ws)"
+  by (induction ws arbitrary: z) (simp_all add: byte_xor)
+
+lemma dm_rel:
+  assumes T: "T \<le> 32" and mu: "Suc mu < 2 * T" and ls: "length synL = 2 * T"
+    and SY: "\<forall>i<2 * T. byte (synL ! i) \<and> g8 (synL ! i) = S i"
+    and Sg: "\<forall>i\<le>T. byte (sL ! i) \<and> g8 (sL ! i) = coeff s i"
+    and s0: "coeff s 0 = 1" and dg: "degree s \<le> L" and LT: "L \<le> T" and Lm: "L \<le> Suc mu"
+  shows "byte (dmW T synL (word_of_nat mu) sL d)"
+    and "g8 (dmW T synL (word_of_nat mu) sL d) = disc S s L (Suc mu)"
+proof -
+  define g where "g l = (if l \<le> Suc mu then coeff s l * S (Suc mu - l) else 0)" for l
+  define F where "F i = (if i \<le> Suc mu then gmw (sL ! i) (synL ! (Suc mu - i)) else 0)" for i
+  have c: "word_of_nat mu + 1 < 2 * (word_of_nat T :: 16 word)"
+    using mu T w16_less[of "Suc mu" "2 * T"] by (simp add: add.commute)
+  have z: "(synL @ [0]) ! unat (word_of_nat mu + 1 :: 16 word) = synL ! Suc mu"
+  proof -
+    have "unat (word_of_nat mu + 1 :: 16 word) = Suc mu"
+      using mu T by (simp only: w16_suc unat_of_nat) simp
+    then show ?thesis using mu ls by (simp add: nth_append)
+  qed
+  have m: "map (\<lambda>i. if (word_of_nat i :: 16 word) \<le> word_of_nat mu + 1
+                      then gmw (sL ! i) ((synL @ [0]) ! unat (word_of_nat mu + 1 - word_of_nat i :: 16 word)) else 0)
+               [1..<Suc T] = map F [1..<Suc T]"
+  proof (rule map_cong[OF refl])
+    fix i assume "i \<in> set [1..<Suc T]"
+    then have i: "1 \<le> i" "i \<le> T" by auto
+    have le: "((word_of_nat i :: 16 word) \<le> word_of_nat mu + 1) \<longleftrightarrow> i \<le> Suc mu"
+      using i T mu w16_le[of i "Suc mu"] by (simp add: add.commute)
+    show "(if (word_of_nat i :: 16 word) \<le> word_of_nat mu + 1
+            then gmw (sL ! i) ((synL @ [0]) ! unat (word_of_nat mu + 1 - word_of_nat i :: 16 word)) else 0) = F i"
+    proof (cases "i \<le> Suc mu")
+      case True
+      have "(word_of_nat mu + 1 - word_of_nat i :: 16 word) = word_of_nat (Suc mu - i)"
+        using True by (simp add: of_nat_diff)
+      then have "unat (word_of_nat mu + 1 - word_of_nat i :: 16 word) = Suc mu - i"
+        using mu T by (simp add: unat_of_nat)
+      moreover have "Suc mu - i < 2 * T" using mu by simp
+      ultimately show ?thesis using True le ls by (simp add: F_def nth_append)
+    next
+      case False then show ?thesis using le by (simp add: F_def)
+    qed
+  qed
+  have dmw: "dmW T synL (word_of_nat mu) sL d = foldl xor (synL ! Suc mu) (map F [1..<Suc T])"
+    unfolding dmW_def using c by (simp only: if_True z m)
+  have bF: "\<forall>w\<in>set (map F [1..<Suc T]). byte w" by (auto simp: F_def byte_gmw byte_0)
+  show "byte (dmW T synL (word_of_nat mu) sL d)"
+    unfolding dmw by (rule byte_foldl_xor) (use SY mu bF in auto)
+  have gF: "map (g8 \<circ> F) [1..<Suc T] = map g [1..<Suc T]"
+  proof (rule map_cong[OF refl])
+    fix i assume "i \<in> set [1..<Suc T]"
+    then have "i \<le> T" by auto
+    then show "(g8 \<circ> F) i = g i" using Sg SY mu by (simp add: F_def g_def g8_gmw g8_0)
+  qed
+  have lst: "sum_list (map g [1..<Suc T]) = (\<Sum>l\<in>{1..T}. g l)"
+    by (simp only: sum_set_upt_conv_sum_list_nat[symmetric] set_upt atLeastLessThanSuc_atLeastAtMost)
+  have split: "(\<Sum>l\<le>T. g l) = g 0 + (\<Sum>l\<in>{1..T}. g l)"
+    by (simp add: atMost_atLeast0 sum.atLeast_Suc_atMost)
+  have disc: "disc S s L (Suc mu) = (\<Sum>l\<le>T. g l)"
+    unfolding disc_def
+  proof (rule sum.mono_neutral_cong_left)
+    show "finite {..T}" by simp
+    show "{..L} \<subseteq> {..T}" using LT by auto
+    show "\<forall>l\<in>{..T} - {..L}. g l = 0" using dg by (auto simp: g_def coeff_eq_0)
+    show "\<And>l. l \<in> {..L} \<Longrightarrow> coeff s l * S (Suc mu - l) = g l" using Lm by (simp add: g_def)
+  qed
+  show "g8 (dmW T synL (word_of_nat mu) sL d) = disc S s L (Suc mu)"
+    unfolding dmw g8_foldl_xor map_map gF lst disc split using SY mu s0 by (simp add: g_def)
+qed
+
+definition rel :: "nat \<Rightarrow> nat \<Rightarrow> gf8 bmst \<Rightarrow> wst \<Rightarrow> bool" where
+  "rel T mu st W \<longleftrightarrow> (case W of (sgL, smL, xL, dS, dSm, dSr, r, d_r, d_m) \<Rightarrow>
+     length sgL = Suc T \<and> length xL = Suc T
+     \<and> (\<forall>i\<le>T. byte (sgL ! i) \<and> g8 (sgL ! i) = coeff (sg st) i)
+     \<and> (\<forall>i\<le>T. byte (xL ! i) \<and> g8 (xL ! i) = coeff (bb st) i)
+     \<and> degree (sg st) \<le> T
+     \<and> dS = word_of_nat (len st) \<and> dSr = word_of_nat (lb st) \<and> r = word_of_int (rr st)
+     \<and> byte d_r \<and> g8 d_r = dr st \<and> byte d_m \<and> (mu < 2 * T \<longrightarrow> g8 d_m = dm st))"
+
+lemma dmW_off:
+  assumes a: "\<not> Suc mu < 2 * T" and m: "mu < 2 * T" and T: "T \<le> 32"
+  shows "dmW T syn (word_of_nat mu) s d = d"
+proof -
+  have "\<not> (word_of_nat mu + 1 < 2 * (word_of_nat T :: 16 word))"
+    using a m T w16_less[of "Suc mu" "2 * T"] by (simp add: add.commute)
+  then show ?thesis by (simp add: dmW_def)
+qed
+
+lemma len_sigW[simp]: "length (sigW T m q a b) = Suc T" by (simp add: sigW_def del: upt_Suc)
+lemma len_xW[simp]: "length (xW T p a b) = Suc T" by (simp add: xW_def)
+
+theorem step_rel:
+  fixes S :: "nat \<Rightarrow> gf8"
+  assumes inv: "bm_inv S \<nu> mu st" and lam0: "coeff Lam 0 = 1" and lamgen: "\<And>N. gen S Lam \<nu> N"
+    and nuT: "\<nu> \<le> T" and T: "T \<le> 32" and mu: "mu < 2 * T"
+    and ls: "length synL = 2 * T" and SY: "\<forall>i<2 * T. byte (synL ! i) \<and> g8 (synL ! i) = S i"
+    and R: "rel T mu st W"
+  shows "rel T (Suc mu) (bm_step S mu st) (bmStepW T synL W (word_of_nat mu))"
+proof -
+  obtain sgL smL xL dS dSm dSr r d_r d_m where W: "W = (sgL, smL, xL, dS, dSm, dSr, r, d_r, d_m)"
+    by (cases W) auto
+  from R W mu have lsg: "length sgL = Suc T" and lx: "length xL = Suc T"
+    and Sg: "\<forall>i\<le>T. byte (sgL ! i) \<and> g8 (sgL ! i) = coeff (sg st) i"
+    and Xg: "\<forall>i\<le>T. byte (xL ! i) \<and> g8 (xL ! i) = coeff (bb st) i"
+    and wS: "dS = word_of_nat (len st)" and wSr: "dSr = word_of_nat (lb st)" and wr: "r = word_of_int (rr st)"
+    and bdr: "byte d_r" and gdr: "g8 d_r = dr st" and bdm: "byte d_m" and gdm: "g8 d_m = dm st"
+    unfolding rel_def by auto
+  from inv obtain sr where leq: "int (len st) = rr st + 1 - int (lb st)"
+    and rlo: "-1 \<le> rr st" and rhi: "rr st < int mu"
+    and bbe: "bb st = X ^ nat (int mu - rr st) * sr" and dsr: "degree sr \<le> lb st"
+    and lnu: "len st \<le> \<nu>"
+    unfolding bm_inv_def by blast
+  have inv': "bm_inv S \<nu> (Suc mu) (bm_step S mu st)" by (rule bm_inv_step[OF inv lam0 lamgen])
+  define degX where "degX = nat (int mu - rr st) + lb st"
+  define pr where "pr = (dm st \<noteq> 0 \<and> len st < degX)"
+  have sL: "len st < 16384" using lnu nuT T by simp
+  have sB: "lb st < 16384" using leq rhi mu T by simp
+  have sM: "mu < 16384" using mu T by simp
+  have pm: "pmask d_m dS (word_of_nat mu) r dSr = (if pr then -1 else 0)"
+    unfolding wS wSr wr pmask_rel[OF bdm sL sB sM rlo rhi] pr_def degX_def
+    using g8_eq0[OF bdm] gdm by simp
+  have q: "g8 (gmw d_m (ginvw d_r)) = dm st / dr st"
+    by (simp add: g8_gmw g8_ginvw gdm gdr divide_inverse)
+  have kpos: "1 \<le> nat (int mu - rr st)" using rhi by simp
+  have b0: "coeff (bb st) 0 = 0" using kpos by (simp add: bbe coeff_Xpow_mult)
+  have dbb: "degree (bb st) \<le> Suc mu"
+  proof -
+    have "degree (bb st) \<le> nat (int mu - rr st) + degree sr" unfolding bbe by (rule degree_Xpow_mult)
+    also have "\<dots> \<le> Suc mu" using dsr leq rlo rhi by linarith
+    finally show ?thesis .
+  qed
+  have bd: "\<And>i. Suc mu < i \<Longrightarrow> coeff (bb st) i = 0" using dbb by (simp add: coeff_eq_0)
+  have st': "sg (bm_step S mu st) = sg st - smult (dm st / dr st) (bb st)"
+    "bb (bm_step S mu st) = X * (if pr then sg st else bb st)"
+    "len (bm_step S mu st) = (if pr then degX else len st)"
+    "lb (bm_step S mu st) = (if pr then len st else lb st)"
+    "rr (bm_step S mu st) = (if pr then int mu else rr st)"
+    "dr (bm_step S mu st) = (if pr then dm st else dr st)"
+    "dm (bm_step S mu st) = disc S (sg (bm_step S mu st)) (len (bm_step S mu st)) (Suc mu)"
+    by (simp_all add: bm_step_def Let_def pr_def degX_def)
+  from inv' have s0': "coeff (sg (bm_step S mu st)) 0 = 1"
+    and dg': "degree (sg (bm_step S mu st)) \<le> len (bm_step S mu st)"
+    and leq': "int (len (bm_step S mu st)) = rr (bm_step S mu st) + 1 - int (lb (bm_step S mu st))"
+    and rhi': "rr (bm_step S mu st) < int (Suc mu)"
+    and lnu': "len (bm_step S mu st) \<le> \<nu>"
+    unfolding bm_inv_def by blast+
+  define sgL' where "sgL' = sigW T (word_of_nat mu) (gmw d_m (ginvw d_r)) sgL xL"
+  have Sg': "\<forall>i\<le>T. byte (sgL' ! i) \<and> g8 (sgL' ! i) = coeff (sg (bm_step S mu st)) i"
+  proof (intro allI impI conjI)
+    fix i assume i: "i \<le> T"
+    have B: "\<forall>i\<le>T. byte (sgL ! i) \<and> byte (xL ! i)" using Sg Xg by blast
+    have S1: "\<forall>i\<le>T. g8 (sgL ! i) = coeff (sg st) i" using Sg by blast
+    have X1: "\<forall>i\<le>T. g8 (xL ! i) = coeff (bb st) i" using Xg by blast
+    show "byte (sgL' ! i)" unfolding sgL'_def by (rule sig_rel(1)[OF T mu B S1 X1 b0 bd i])
+    show "g8 (sgL' ! i) = coeff (sg (bm_step S mu st)) i"
+      unfolding sgL'_def using sig_rel(2)[OF T mu B S1 X1 b0 bd i, of "gmw d_m (ginvw d_r)"] q st'(1) by simp
+  qed
+  have Xg': "\<forall>i\<le>T. byte (xW T (if pr then -1 else 0) sgL xL ! i)
+                \<and> g8 (xW T (if pr then -1 else 0) sgL xL ! i) = coeff (bb (bm_step S mu st)) i"
+  proof (intro allI impI conjI)
+    fix i assume i: "i \<le> T"
+    have B: "\<forall>i\<le>T. byte (sgL ! i) \<and> byte (xL ! i)" using Sg Xg by blast
+    have S1: "\<forall>i\<le>T. g8 (sgL ! i) = coeff (sg st) i" using Sg by blast
+    have X1: "\<forall>i\<le>T. g8 (xL ! i) = coeff (bb st) i" using Xg by blast
+    show "byte (xW T (if pr then -1 else 0) sgL xL ! i)" by (rule x_rel(1)[OF B S1 X1 b0 i])
+    show "g8 (xW T (if pr then -1 else 0) sgL xL ! i) = coeff (bb (bm_step S mu st)) i"
+      using x_rel(2)[OF B S1 X1 b0 i, of pr] st'(2) by simp
+  qed
+  have LT': "len (bm_step S mu st) \<le> T" using lnu' nuT by simp
+  have Lm': "len (bm_step S mu st) \<le> Suc mu" using leq' rhi' by linarith
+  have dmrel: "byte (dmW T synL (word_of_nat mu) sgL' d_m)
+      \<and> (Suc mu < 2 * T \<longrightarrow> g8 (dmW T synL (word_of_nat mu) sgL' d_m) = dm (bm_step S mu st))"
+  proof (cases "Suc mu < 2 * T")
+    case True
+    show ?thesis using dm_rel[OF T True ls SY Sg' s0' dg' LT' Lm'] True st'(7) by simp
+  next
+    case False
+    then show ?thesis using dmW_off[OF False mu T] bdm by simp
+  qed
+  have dX: "(word_of_nat mu - word_of_int (rr st) + word_of_nat (lb st) :: 16 word) = word_of_nat degX"
+    unfolding degX_def by (rule degx_word[OF rlo rhi])
+  show ?thesis
+    unfolding W bmStepW_def
+    apply (simp only: prod.case Let_def)
+    apply (simp only: pm sgL'_def[symmetric] rel_def prod.case)
+    using Sg' Xg' dmrel lsg lx LT' dg' st' wS wSr wr bdm gdm bdr gdr dX
+    apply (cases pr)
+     apply (simp_all add: sel_on sel_off sgL'_def)
+    done
+qed
+
 end

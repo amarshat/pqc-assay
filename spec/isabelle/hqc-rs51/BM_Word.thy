@@ -31,4 +31,12 @@ definition dmW :: "nat \<Rightarrow> 16 word list \<Rightarrow> 16 word \<Righta
                        then gmw (sg' ! i) ((syn @ [0]) ! unat (mu + 1 - word_of_nat i)) else 0) [1..<Suc T])
      else dm)"
 
+type_synonym wst = "16 word list \<times> 16 word list \<times> 16 word list \<times> 16 word \<times> 16 word \<times> 16 word \<times> 16 word \<times> 16 word \<times> 16 word"
+
+definition bmStepW :: "nat \<Rightarrow> 16 word list \<Rightarrow> wst \<Rightarrow> 16 word \<Rightarrow> wst" where
+  "bmStepW T syn st mu = (case st of (sg, sm, xx, dS, dSm, dSr, r, dr, dm) \<Rightarrow>
+     let p = pmask dm dS mu r dSr; q = gmw dm (ginvw dr); sg' = sigW T mu q sg xx
+     in (sg', sg, xW T p sg xx, sel p (mu - r + dSr) dS, dS, sel p dS dSr, sel p mu r, sel p dm dr,
+         dmW T syn mu sg' dm))"
+
 end
