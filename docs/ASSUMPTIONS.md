@@ -2055,8 +2055,13 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      received bytes as a gf8 polynomial. `BMDec51.bm_syndromes51`: if r differs from a word c with
      c(alpha^(i+1)) = 0 for i < 2t in at most t positions, `bm (syndromes 0 r) 0` reads as the locator of
      those positions. Gated in `RS51_Gate`; a planted `sorry` in `alpha_255` made the gate fail.
-   - Not yet proved: that `evalTable`/`errorPositions`, `zPoly`, `sigmaOdd`, `batchInv` and
-     `correctErrors` compute the locator roots and Forney values, and that the codeword condition used
+   - Error positions (`Pos51`, 2026-12-04). `evalTable51`: row i, entry j of `evalTable` reads as
+     x_i^(j+1) with x_i = alpha^-(i + n1 - k). `evalAt51`: `evalAt sig row` reads as sum_j sig_j x^j.
+     `errpos51`: entry i of `errorPositions sig` is 1 exactly when the polynomial sig reads as vanishes at
+     x_i. `errpos_decode51`: on `bm (syndromes 0 r) 0`, entry i is 1 exactly when byte i + n1 - k of r
+     differs from the codeword (the message positions). Gated; a planted `sorry` in `alpha_inv` made the
+     gate fail, naming `evalTable51`.
+   - Not yet proved: that `zPoly`, `sigmaOdd`, `batchInv` and `correctErrors` compute the Forney values, and that the codeword condition used
      here is the one the v5.1.0 encoder (`RS51.isRS`) produces. Until then `rs_decoder` in `Decode51.thy`
      stays an assumption.
 
