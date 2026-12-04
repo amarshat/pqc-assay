@@ -1,0 +1,34 @@
+theory BM_Word
+  imports HQC_GF8.GF8_Ring
+begin
+
+text \<open>Word-level operations of the lifted v5.1.0 Berlekamp-Massey iteration (RSDec51.bmIter), kept
+  free of the Cryptol syntax so that the HOL bit operations parse.\<close>
+
+definition pmask :: "16 word \<Rightarrow> 16 word \<Rightarrow> 16 word \<Rightarrow> 16 word \<Rightarrow> 16 word \<Rightarrow> 16 word" where
+  "pmask dm dS mu r dSr = Bit_Operations.and (- (drop_bit 15 (- dm))) (- (drop_bit 15 (dS - (mu - r + dSr))))"
+
+definition sel :: "16 word \<Rightarrow> 16 word \<Rightarrow> 16 word \<Rightarrow> 16 word" where
+  "sel p a b = xor b (Bit_Operations.and p (xor a b))"
+
+definition gmw :: "16 word \<Rightarrow> 16 word \<Rightarrow> 16 word" where
+  "gmw a b = ucast (gfmulw (ucast a) (ucast b))"
+
+definition ginvw :: "16 word \<Rightarrow> 16 word" where
+  "ginvw a = ucast (gfpowb (ucast a) 0xfe)"
+
+definition sigW :: "nat \<Rightarrow> 16 word \<Rightarrow> 16 word \<Rightarrow> 16 word list \<Rightarrow> 16 word list \<Rightarrow> 16 word list" where
+  "sigW T mu q sg xx = map (\<lambda>i. if 1 \<le> (word_of_nat i :: 16 word) \<and> word_of_nat i \<le> mu + 1 \<and> (word_of_nat i :: 16 word) \<le> word_of_nat T
+                                  then xor (sg ! i) (gmw q (xx ! i)) else sg ! i) [0..<Suc T]"
+
+definition xW :: "nat \<Rightarrow> 16 word \<Rightarrow> 16 word list \<Rightarrow> 16 word list \<Rightarrow> 16 word list" where
+  "xW T p sg xx = xx ! 0 # map (\<lambda>i. xor (Bit_Operations.and p (sg ! (i - 1))) (Bit_Operations.and (Bit_Operations.not p) (xx ! (i - 1)))) [1..<Suc T]"
+
+definition dmW :: "nat \<Rightarrow> 16 word list \<Rightarrow> 16 word \<Rightarrow> 16 word list \<Rightarrow> 16 word \<Rightarrow> 16 word" where
+  "dmW T syn mu sg' dm = (if mu + 1 < 2 * word_of_nat T
+     then foldl xor ((syn @ [0]) ! unat (mu + 1))
+            (map (\<lambda>i. if (word_of_nat i :: 16 word) \<le> mu + 1
+                       then gmw (sg' ! i) ((syn @ [0]) ! unat (mu + 1 - word_of_nat i)) else 0) [1..<Suc T])
+     else dm)"
+
+end

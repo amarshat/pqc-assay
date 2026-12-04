@@ -9,3 +9,5 @@ session HQC_RS51 = HQC_RS +
     RSDec51
     GF_Bridge
     RS51_Gate
+    BM_Word
+    BM_List
