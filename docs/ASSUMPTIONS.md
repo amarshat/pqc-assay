@@ -2034,9 +2034,17 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      `RS_Gate` fail, naming `alpha_inj`: the gate sees holes through the class instance (2026-12-04).
    - At HQC's field (`RS_GF8.thy`): `bm_correct_gf8`, `locator_root_gf8` and `forney_gf8`, the generic
      theorems at gf8 and alpha for any n <= 255.
-   - Not yet proved: that the lifted 16-bit model `bmIter` (masks, rho as 0xffff, coefficient arrays of
-     length t + 1, the guarded d_mu update) computes `bm_step`, and the bridge from the lifted 16-bit model (`RSDec51.thy`) to these definitions,
-     (the bytes of `GF256B` are `gf8`: `gfmulw` is `GF256B.gfMul` written on words).
+   - Field operations of the lifted model (session `HQC_RS51`, `GF_Bridge.thy`, gated by `RS51_Gate`,
+     2026-12-04). `GF256B.thy`, `RS51.thy` and `RSDec51.thy` are the cryptol-to-isabelle lifts of the
+     Cryptol files the v5.1.0 SAW proofs import, checked by `scripts/lift_check_all.sh`. On the words
+     under the lifted sequences: `xtime` is `xtimew` (`xtime_word`), `gfMul` is `gfmulw`
+     (`gfMul_word`), `gfPow` is `gfpowb` (`gfPow_gfpowb`), and the 16-bit wrappers `gm` and `ginv` are
+     `gfmulw` and `gfpowb _ 0xfe` on the low byte, zero-extended (`gm_word`, `ginv_word`). A planted
+     `sorry` in the squaring lemma made `RS51_Gate` fail, naming `gfPow_gfpowb`.
+   - Not yet proved: that the lifted `bmIter` (masks, rho as 0xffff, coefficient arrays of length
+     t + 1, the guarded d_mu update) computes `bm_step` at gf8, and that `syndromes`, `evalTable`/
+     `errorPositions`, `zPoly`, `sigmaOdd`, `batchInv` and `correctErrors` compute the generic syndromes,
+     locator roots and Forney values. Until then `rs_decoder` in `Decode51.thy` stays an assumption.
 
 ## A-HQC-DEC51-F: single-fault analysis of v5.1.0 decapsulation (recorded 2026-11-01)
 

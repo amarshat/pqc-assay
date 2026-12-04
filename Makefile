@@ -146,6 +146,7 @@ hqc51-rmdec:
 hqc51-dec-isabelle:
 	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -v HQC_DEC
 	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -v HQC_RS
+	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -d spec/isabelle/hqc-rs51 -v HQC_RS51
 
 ## Isabelle (HQC_RM): the lifted RMDec model (the model hqc-rmdec proves reed_muller_decode equal
 ## to) decodes every block within distance 32 * mult - 1 of an RM(1,7) codeword to that codeword's

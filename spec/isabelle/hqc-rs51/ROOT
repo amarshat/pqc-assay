@@ -1,0 +1,11 @@
+session HQC_RS51 = HQC_RS +
+  description \<open>The lifted HQC v5.1.0 Reed-Solomon models (GF256B, RS51, RSDec51: the cryptol-to-isabelle
+    output for the Cryptol files the SAW proofs import) and their bridge to the field gf8 and the
+    generic Reed-Solomon theory.\<close>
+  options [document = false]
+  theories
+    GF256B
+    RS51
+    RSDec51
+    GF_Bridge
+    RS51_Gate

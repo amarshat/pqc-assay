@@ -47,6 +47,9 @@ spec/isabelle/hqc/FFTWire.thy	model/cryptol/hqc-fft/FFTWire.cry
 spec/isabelle/hqc-rm/RM.thy	model/cryptol/hqc/RM.cry
 spec/isabelle/hqc-rm/RMDec.thy	model/cryptol/hqc/RMDec.cry
 spec/isabelle/hqc-rm/RM51.thy	model/cryptol/hqc51/RM51.cry
+spec/isabelle/hqc-rs51/GF256B.thy	model/cryptol/hqc51/GF256B.cry
+spec/isabelle/hqc-rs51/RS51.thy	model/cryptol/hqc51/RS51.cry
+spec/isabelle/hqc-rs51/RSDec51.thy	model/cryptol/hqc51/RSDec51.cry
 "
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT

@@ -1,0 +1,25 @@
+theory RS51_Gate
+  imports GF_Bridge
+begin
+
+text \<open>Build-time gate: the bridge from the lifted v5.1.0 field operations (GF256B, RSDec51) to the word
+  operations behind the field gf8 depends on no oracle and no proof hole.\<close>
+
+ML \<open>
+  let
+    fun check nm th =
+      (if Thm_Deps.has_skip_proof [th] then error ("ORACLE GATE: " ^ nm ^ " depends on a proof hole") else ();
+       case Thm_Deps.all_oracles [th] of
+         [] => writeln ("ORACLE GATE: " ^ nm ^ " has no oracles")
+       | os => error ("ORACLE GATE: " ^ nm ^ " depends on [" ^
+                      commas (map (fn ((n, _), _) => n) os) ^ "]"))
+  in
+    check "GF_Bridge.xtime_word" @{thm GF_Bridge.xtime_word};
+    check "GF_Bridge.gfMul_word" @{thm GF_Bridge.gfMul_word};
+    check "GF_Bridge.gm_word" @{thm GF_Bridge.gm_word};
+    check "GF_Bridge.gfPow_gfpowb" @{thm GF_Bridge.gfPow_gfpowb};
+    check "GF_Bridge.ginv_word" @{thm GF_Bridge.ginv_word}
+  end
+\<close>
+
+end
