@@ -11,3 +11,4 @@ session HQC_RS51 = HQC_RS +
     RS51_Gate
     BM_Word
     BM_List
+    BM_Step
