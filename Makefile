@@ -154,12 +154,14 @@ hqc51-codedec:
 ## SHAKE256 + fixed-weight sampling, is NOT verified; the spec of hqc_dk_pke_from_string is assumed).
 ## One unit (proof/hqc51/decrypt_split51.c) for x86_64; vmul51_<p>.saw proves vect_mul on it (karatsuba,
 ## hqc-5 peaks near 20 GB) and decrypt51_<p>.saw reruns the code_decode proofs and assumes that vect_mul
-## spec. Each run under the memory guard.
+## spec. encrypt51_<p>.saw proves hqc_pke_encrypt == pkeEnc51 on the same unit (SHAKE256 functions
+## assumed as Dec51.cry primitives; reed_solomon_encode proved functionally (rsEnc51) and by its property).
+## Each run under the memory guard.
 hqc51-decrypt:
 	@mkdir -p build/hqc51
 	@python3 proof/hqc51/gen_hqc51.py --check
 	@for p in 1 3 5; do $(DEC_CC) -c -emit-llvm -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/decrypt51_$$p.bc proof/hqc51/decrypt_split51.c || exit 1; done
-	@for p in 1 3 5; do for f in vmul51 decrypt51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY dk) u v (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+	@for p in 1 3 5; do for f in vmul51 decrypt51 encrypt51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY dk) u v (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 
 ## hqc51-final-isabelle: HQC v5.1.0 decryption theorems (session HQC_FINAL on HQC_RS51 and HQC): the noise
 ## identity in GF(2)[x] and decrypt51_hqc1/3/5 on the term decrypt51_<p>.saw proves the C equal to.

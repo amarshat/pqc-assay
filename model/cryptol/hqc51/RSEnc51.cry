@@ -1,0 +1,13 @@
+/* reed_solomon_encode (HQC v5.1.0, reed_solomon.c) step for step: a linear-feedback register over the
+   generator polynomial g (n1 - k + 1 coefficients, g[n1-k] = 1), the message bytes fed from the top,
+   then the message appended above the parity bytes. */
+module RSEnc51 where
+
+import GF256B
+
+rsEnc51 : {n1, k} (fin n1, fin k, n1 >= k + 2, k >= 1) => [n1 - k + 1][8] -> [k][8] -> [n1][8]
+rsEnc51 g msg = foldl step (zero : [n1 - k][8]) (reverse msg) # msg
+  where
+    step p m = [ gfMul gate (g @ (0 : [8])) ] #
+               [ q ^ gfMul gate gj | q <- take`{n1 - k - 1} p | gj <- drop`{1} (take`{n1 - k} g) ]
+      where gate = m ^ last p

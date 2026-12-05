@@ -1906,8 +1906,23 @@ Current status (2026-12-05; this block supersedes any "not yet" in the dated ite
   `is_zero` and `make_nonzero_mask` as shipped (empty inline asm; proved on the asm-free build).
 - Tested, not proved: that the split forms (`bm_iter` and the renamed callers in
   `proof/hqc51/*split*.c`) equal the vendored functions (`rs_split51_test.c`, 4000 cases per set).
-- Hypotheses of the final theorem, not verified: the encryption equations for u and v (the C
-  `hqc_pke_encrypt` and keygen are not verified), deg y, deg u < n, and the noise bound (at most t
+- Proved, encryption C to model (SAW, `proof/hqc51/encrypt51_<p>.saw`, 2026-12-05): `hqc_pke_encrypt`
+  writes `pkeEnc51 vmul (rmEncode51 (rsEnc51 g msg)) r1 r2 e h s` (`Dec51M.cry`), where r2, e, r1 are
+  the three `vect_sample_fixed_weight2` outputs threaded through the XOF state from `xof_init(theta)`,
+  h = `randVec (xofInit (seed of ek))` and s the key bytes after the seed. ASSUMED there (SHAKE256):
+  `xof_init`, `vect_sample_fixed_weight2` (spec requires a zero output buffer: the C ORs into it, and
+  every caller passes zero) and `vect_set_random`, as `Dec51.cry` primitives; `vect_mul` as proved by
+  `vmul51_<p>.saw` on the same bitcode (hashes in the logs agree). `reed_solomon_encode` is proved twice
+  on the C: equal to `rsEnc51 g` (`model/cryptol/hqc51/RSEnc51.cry`, the C's LFSR) and writing a
+  codeword with roots 3^1 .. 3^2t and the message in its top k bytes. That `rsEnc51 g msg` itself has
+  that property is the combination of those two proofs (same function, same precondition), done by
+  hand; SAW did not finish proving it directly of the model in an hour (rme).
+- End to end at the model level (`PKE51.pke51_hqc1/3/5`): for any codeword cs with `isRS cs` and the
+  message in its top k bytes (cs = `rsEnc51 g msg` by the above), decrypting `pkeEnc51 vmul
+  (rmEncode51 cs) r1 r2 e h s` with the y of the keygen identity gives the message back, under the
+  hypotheses below.
+- Hypotheses of the final theorem, not verified: keygen (s = x + h y mod x^n - 1; `hqc_pke_keygen` is
+  not verified), deg y, r1, r2, h, e < n, and the noise bound (at most t
   Reed-Muller blocks of Truncate(x r2 + r1 y + e) of weight 32 n2 / 128 or more). The bound is a
   sufficient condition: the Reed-Muller decoder often succeeds beyond it, so it is not the
   decryption-failure event, and its probability is not addressed.

@@ -9,3 +9,11 @@ pkeDec51 : {w, nw, k} (fin w, fin nw, nw >= w) =>
            ([w][64] -> [k][8]) -> ([nw][64] -> [nw][64] -> [nw][64]) ->
            [nw][64] -> [nw][64] -> [w][64] -> [k][8]
 pkeDec51 decode mul y u v = decode (v ^ take`{w} (mul y u))
+
+/* HQC v5.1.0 PKE encryption from its random vectors, as hqc_pke_encrypt computes it:
+   u = r1 + mul r2 h and v = enc + Truncate(mul r2 s + e), Truncate = the first w words (n1 n2 is a
+   multiple of 64 at every parameter set). enc is the encoded message (code_encode). */
+pkeEnc51 : {w, nw} (fin w, fin nw, nw >= w) =>
+           ([nw][64] -> [nw][64] -> [nw][64]) -> [w][64] ->
+           [nw][64] -> [nw][64] -> [nw][64] -> [nw][64] -> [nw][64] -> ([nw][64], [w][64])
+pkeEnc51 mul enc r1 r2 e h s = (r1 ^ mul r2 h, enc ^ take`{w} (mul r2 s ^ e))

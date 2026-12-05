@@ -1,0 +1,236 @@
+theory PKE51
+  imports Noise51
+begin
+
+text \<open>HQC v5.1.0 PKE correctness at the model level: decrypting what pkeEnc51 (the definition
+  encrypt51_<p>.saw proves hqc_pke_encrypt computes) produces gives the message back, when the
+  codeword cs satisfies isRS and carries the message in its top k bytes (what encrypt51_<p>.saw proves of the codeword reed_solomon_encode writes), the public key satisfies the
+  keygen identity s = x + h y (keygen is not verified), the vectors have degree below n, and at most
+  t Reed-Muller blocks of Truncate(x r2 + r1 y + e) have weight 32 n2 / 128 or more.\<close>
+
+lemma Pl_lt_n: "degree P < n \<Longrightarrow> (P :: gf2 poly) mod (monom 1 n - 1) = P"
+proof (cases "P = 0")
+  case True then show ?thesis by simp
+next
+  case False
+  assume d: "degree P < n"
+  have n: "0 < n" using d by simp
+  have "degree (monom (1 :: gf2) n - 1) = n"
+    using n unfolding gf2_poly_minus by (subst degree_add_eq_left) (simp_all add: degree_monom_eq)
+  then show ?thesis using d by (simp add: mod_poly_less)
+qed
+
+lemma deg_mod_lt: "0 < n \<Longrightarrow> degree ((P :: gf2 poly) mod (monom 1 n - 1)) < n \<or> P mod (monom 1 n - 1) = 0"
+proof -
+  assume n: "0 < n"
+  have dN: "degree (monom (1 :: gf2) n - 1) = n"
+    using n unfolding gf2_poly_minus by (subst degree_add_eq_left) (simp_all add: degree_monom_eq)
+  have "monom (1 :: gf2) n - 1 \<noteq> 0" using dN n by auto
+  then have "P mod (monom 1 n - 1) = 0 \<or> degree (P mod (monom 1 n - 1)) < degree (monom (1 :: gf2) n - 1)"
+    using degree_mod_less'[of "monom 1 n - 1" P] by blast
+  then show ?thesis using dN by auto
+qed
+
+context includes cryptol_syntax begin
+
+lemma L_xor_ms:
+  "L (map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b')) (zip_seq (x :: ('n::len, (64, bool) seq) seq) y))
+   = map2 (XOR) (L x) (L y)"
+  unfolding L_def
+  by (rule nth_equalityI) (simp_all add: seq_to_list.map_seq seq_to_list.zip_seq s2w_xor2 case_prod_beta)
+
+theorem pke51_hqc1:
+  fixes r1 r2 e h s x y :: "(277, (64, bool) seq) seq" and cs :: "(46, (8, bool) seq) seq" and msg :: "(16, (8, bool) seq) seq"
+  defines "uv \<equiv> pkeEnc51`{276,277} KM1.vmul (coerce_seq_len (rmEncode51`{46,3} cs)) r1 r2 e h s"
+  defines "Nm \<equiv> monom (1 :: gf2) 17669 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 276)"
+  defines "En \<equiv> ((Pl (L x) * Pl (L r2) + Pl (L r1) * Pl (L y) + Pl (L e)) mod Nm) mod Tm"
+  assumes rs: "isRS`{46,15} cs" and top: "drop 30 (seq_to_list cs) = seq_to_list msg"
+    and kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod Nm"
+    and dy: "degree (Pl (L y)) < 17669" and dr1: "degree (Pl (L r1)) < 17669"
+    and dr2: "degree (Pl (L r2)) < 17669" and dh: "degree (Pl (L h)) < 17669"
+    and de: "degree (Pl (L e)) < 17669"
+    and nb: "card {i. i < 46 \<and> 96 \<le> bw 3 En i} \<le> 15"
+  shows "seq_to_list (pkeDec51`{276,277,16} (\<lambda>r. rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r)))
+            KM1.vmul y (fst uv) (snd uv)) = seq_to_list msg"
+proof -
+  have Lu: "L (fst uv) = map2 (XOR) (L r1) (L (KM1.vmul r2 h))"
+    unfolding uv_def pkeEnc51_def by (simp add: L_xor_ms)
+  define R1 R2 H X E Y S Enc where "R1 = Pl (L r1)" and "R2 = Pl (L r2)" and "H = Pl (L h)"
+    and "X = Pl (L x)" and "E = Pl (L e)" and "Y = Pl (L y)" and "S = Pl (L s)"
+    and "Enc = Pl (L (coerce_seq_len (rmEncode51`{46,3} cs) :: (276, (64, bool) seq) seq))"
+  have dS: "degree S < 17669 \<or> S = 0"
+    using deg_mod_lt[of 17669 "X + H * Y"] kg by (simp add: S_def X_def H_def Y_def Nm_def)
+  have dS': "degree (Pl (L s)) < 17669" using dS by (auto simp: S_def)
+  have Lv: "L (snd uv) = map2 (XOR) (L (coerce_seq_len (rmEncode51`{46,3} cs) :: (276, (64, bool) seq) seq))
+      (L (take'`{276,277 - 276,[64]} (coerce_seq_len (map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b'))
+               (zip_seq (KM1.vmul r2 s) e)) :: (276 + (277 - 276), (64, bool) seq) seq)))"
+    unfolding uv_def pkeEnc51_def by (simp add: L_xor_ms)
+  have Pu: "Pl (L (fst uv)) = R1 + (R2 * H) mod Nm"
+    unfolding Lu by (subst Pl_xor) (simp_all add: HQC_P1.vmul_correct[OF dr2 dh] R1_def R2_def H_def Nm_def)
+  have Pv: "Pl (L (snd uv)) = Enc + ((R2 * S) mod Nm + E) mod Tm"
+  proof -
+    have t: "Pl (L (take'`{276,277 - 276,[64]} (coerce_seq_len (map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b'))
+               (zip_seq (KM1.vmul r2 s) e)) :: (276 + (277 - 276), (64, bool) seq) seq)))
+          = ((R2 * S) mod Nm + E) mod Tm"
+      unfolding L_take Tm_def
+      by (subst Pl_take_mod) (simp_all add: L_coerce L_xor_ms Pl_xor HQC_P1.vmul_correct[OF dr2 dS'] R2_def S_def E_def Nm_def)
+    show ?thesis unfolding Lv by (subst Pl_xor) (simp_all add: t Enc_def)
+  qed
+  have R1n: "R1 mod Nm = R1" unfolding Nm_def R1_def by (rule Pl_lt_n[OF dr1])
+  have En: "E mod Nm = E" unfolding Nm_def E_def by (rule Pl_lt_n[OF de])
+  have U: "Pl (L (fst uv)) = (R1 + H * R2) mod Nm"
+    unfolding Pu poly_mod_add_left R1n by (simp add: mult.commute)
+  have du: "degree (Pl (L (fst uv))) < 17669"
+  proof -
+    have a: "degree ((R2 * H) mod Nm) < 17669 \<or> (R2 * H) mod Nm = 0"
+      unfolding Nm_def by (rule deg_mod_lt) simp
+    have b: "degree R1 < 17669" using dr1 by (simp add: R1_def)
+    show ?thesis unfolding Pu using a b by (auto intro: degree_add_less)
+  qed
+  have dEnc: "Enc mod Tm = Enc" unfolding Enc_def Tm_def using Pl_mod_small[of "L (coerce_seq_len (rmEncode51`{46,3} cs) :: (276, (64, bool) seq) seq)"] by simp
+  have Lc: "L (coerce_seq_len (rmEncode51`{46,3} cs) :: (276, (64, bool) seq) seq) = L (rmEncode51`{46,3} cs)"
+    by (rule L_coerce) simp
+  have V: "Pl (L (snd uv)) = (Pl (L (rmEncode51`{46,3} cs)) + ((Pl (L x) + Pl (L h) * Pl (L y)) mod Nm * Pl (L r2) + Pl (L e)) mod Nm) mod Tm"
+  proof -
+    have "((S * R2 + E) mod Nm) = (R2 * S) mod Nm + E" by (simp add: poly_mod_add_left En mult.commute)
+    then have "(Enc + (S * R2 + E) mod Nm) mod Tm = Enc + ((R2 * S) mod Nm + E) mod Tm"
+      by (simp add: poly_mod_add_left dEnc)
+    then show ?thesis unfolding Pv using kg by (simp add: S_def X_def H_def Y_def R2_def E_def Enc_def Lc)
+  qed
+  have d: "seq_to_list (pkeDec51`{276,277,16} (\<lambda>r. rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r)))
+            KM1.vmul y (fst uv) (snd uv)) = drop 30 (seq_to_list cs)"
+    by (rule decrypt51_pke_hqc1[OF dy du rs U[unfolded R1_def H_def R2_def Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]])
+  show ?thesis using d top by simp
+qed
+
+theorem pke51_hqc3:
+  fixes r1 r2 e h s x y :: "(561, (64, bool) seq) seq" and cs :: "(56, (8, bool) seq) seq" and msg :: "(24, (8, bool) seq) seq"
+  defines "uv \<equiv> pkeEnc51`{560,561} KM3.vmul (coerce_seq_len (rmEncode51`{56,5} cs)) r1 r2 e h s"
+  defines "Nm \<equiv> monom (1 :: gf2) 35851 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 560)"
+  defines "En \<equiv> ((Pl (L x) * Pl (L r2) + Pl (L r1) * Pl (L y) + Pl (L e)) mod Nm) mod Tm"
+  assumes rs: "isRS`{56,16} cs" and top: "drop 32 (seq_to_list cs) = seq_to_list msg"
+    and kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod Nm"
+    and dy: "degree (Pl (L y)) < 35851" and dr1: "degree (Pl (L r1)) < 35851"
+    and dr2: "degree (Pl (L r2)) < 35851" and dh: "degree (Pl (L h)) < 35851"
+    and de: "degree (Pl (L e)) < 35851"
+    and nb: "card {i. i < 56 \<and> 160 \<le> bw 5 En i} \<le> 16"
+  shows "seq_to_list (pkeDec51`{560,561,24} (\<lambda>r. rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r)))
+            KM3.vmul y (fst uv) (snd uv)) = seq_to_list msg"
+proof -
+  have Lu: "L (fst uv) = map2 (XOR) (L r1) (L (KM3.vmul r2 h))"
+    unfolding uv_def pkeEnc51_def by (simp add: L_xor_ms)
+  define R1 R2 H X E Y S Enc where "R1 = Pl (L r1)" and "R2 = Pl (L r2)" and "H = Pl (L h)"
+    and "X = Pl (L x)" and "E = Pl (L e)" and "Y = Pl (L y)" and "S = Pl (L s)"
+    and "Enc = Pl (L (coerce_seq_len (rmEncode51`{56,5} cs) :: (560, (64, bool) seq) seq))"
+  have dS: "degree S < 35851 \<or> S = 0"
+    using deg_mod_lt[of 35851 "X + H * Y"] kg by (simp add: S_def X_def H_def Y_def Nm_def)
+  have dS': "degree (Pl (L s)) < 35851" using dS by (auto simp: S_def)
+  have Lv: "L (snd uv) = map2 (XOR) (L (coerce_seq_len (rmEncode51`{56,5} cs) :: (560, (64, bool) seq) seq))
+      (L (take'`{560,561 - 560,[64]} (coerce_seq_len (map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b'))
+               (zip_seq (KM3.vmul r2 s) e)) :: (560 + (561 - 560), (64, bool) seq) seq)))"
+    unfolding uv_def pkeEnc51_def by (simp add: L_xor_ms)
+  have Pu: "Pl (L (fst uv)) = R1 + (R2 * H) mod Nm"
+    unfolding Lu by (subst Pl_xor) (simp_all add: HQC_P3.vmul_correct[OF dr2 dh] R1_def R2_def H_def Nm_def)
+  have Pv: "Pl (L (snd uv)) = Enc + ((R2 * S) mod Nm + E) mod Tm"
+  proof -
+    have t: "Pl (L (take'`{560,561 - 560,[64]} (coerce_seq_len (map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b'))
+               (zip_seq (KM3.vmul r2 s) e)) :: (560 + (561 - 560), (64, bool) seq) seq)))
+          = ((R2 * S) mod Nm + E) mod Tm"
+      unfolding L_take Tm_def
+      by (subst Pl_take_mod) (simp_all add: L_coerce L_xor_ms Pl_xor HQC_P3.vmul_correct[OF dr2 dS'] R2_def S_def E_def Nm_def)
+    show ?thesis unfolding Lv by (subst Pl_xor) (simp_all add: t Enc_def)
+  qed
+  have R1n: "R1 mod Nm = R1" unfolding Nm_def R1_def by (rule Pl_lt_n[OF dr1])
+  have En: "E mod Nm = E" unfolding Nm_def E_def by (rule Pl_lt_n[OF de])
+  have U: "Pl (L (fst uv)) = (R1 + H * R2) mod Nm"
+    unfolding Pu poly_mod_add_left R1n by (simp add: mult.commute)
+  have du: "degree (Pl (L (fst uv))) < 35851"
+  proof -
+    have a: "degree ((R2 * H) mod Nm) < 35851 \<or> (R2 * H) mod Nm = 0"
+      unfolding Nm_def by (rule deg_mod_lt) simp
+    have b: "degree R1 < 35851" using dr1 by (simp add: R1_def)
+    show ?thesis unfolding Pu using a b by (auto intro: degree_add_less)
+  qed
+  have dEnc: "Enc mod Tm = Enc" unfolding Enc_def Tm_def using Pl_mod_small[of "L (coerce_seq_len (rmEncode51`{56,5} cs) :: (560, (64, bool) seq) seq)"] by simp
+  have Lc: "L (coerce_seq_len (rmEncode51`{56,5} cs) :: (560, (64, bool) seq) seq) = L (rmEncode51`{56,5} cs)"
+    by (rule L_coerce) simp
+  have V: "Pl (L (snd uv)) = (Pl (L (rmEncode51`{56,5} cs)) + ((Pl (L x) + Pl (L h) * Pl (L y)) mod Nm * Pl (L r2) + Pl (L e)) mod Nm) mod Tm"
+  proof -
+    have "((S * R2 + E) mod Nm) = (R2 * S) mod Nm + E" by (simp add: poly_mod_add_left En mult.commute)
+    then have "(Enc + (S * R2 + E) mod Nm) mod Tm = Enc + ((R2 * S) mod Nm + E) mod Tm"
+      by (simp add: poly_mod_add_left dEnc)
+    then show ?thesis unfolding Pv using kg by (simp add: S_def X_def H_def Y_def R2_def E_def Enc_def Lc)
+  qed
+  have d: "seq_to_list (pkeDec51`{560,561,24} (\<lambda>r. rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r)))
+            KM3.vmul y (fst uv) (snd uv)) = drop 32 (seq_to_list cs)"
+    by (rule decrypt51_pke_hqc3[OF dy du rs U[unfolded R1_def H_def R2_def Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]])
+  show ?thesis using d top by simp
+qed
+
+theorem pke51_hqc5:
+  fixes r1 r2 e h s x y :: "(901, (64, bool) seq) seq" and cs :: "(90, (8, bool) seq) seq" and msg :: "(32, (8, bool) seq) seq"
+  defines "uv \<equiv> pkeEnc51`{900,901} KM5.vmul (coerce_seq_len (rmEncode51`{90,5} cs)) r1 r2 e h s"
+  defines "Nm \<equiv> monom (1 :: gf2) 57637 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 900)"
+  defines "En \<equiv> ((Pl (L x) * Pl (L r2) + Pl (L r1) * Pl (L y) + Pl (L e)) mod Nm) mod Tm"
+  assumes rs: "isRS`{90,29} cs" and top: "drop 58 (seq_to_list cs) = seq_to_list msg"
+    and kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod Nm"
+    and dy: "degree (Pl (L y)) < 57637" and dr1: "degree (Pl (L r1)) < 57637"
+    and dr2: "degree (Pl (L r2)) < 57637" and dh: "degree (Pl (L h)) < 57637"
+    and de: "degree (Pl (L e)) < 57637"
+    and nb: "card {i. i < 90 \<and> 160 \<le> bw 5 En i} \<le> 29"
+  shows "seq_to_list (pkeDec51`{900,901,32} (\<lambda>r. rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r)))
+            KM5.vmul y (fst uv) (snd uv)) = seq_to_list msg"
+proof -
+  have Lu: "L (fst uv) = map2 (XOR) (L r1) (L (KM5.vmul r2 h))"
+    unfolding uv_def pkeEnc51_def by (simp add: L_xor_ms)
+  define R1 R2 H X E Y S Enc where "R1 = Pl (L r1)" and "R2 = Pl (L r2)" and "H = Pl (L h)"
+    and "X = Pl (L x)" and "E = Pl (L e)" and "Y = Pl (L y)" and "S = Pl (L s)"
+    and "Enc = Pl (L (coerce_seq_len (rmEncode51`{90,5} cs) :: (900, (64, bool) seq) seq))"
+  have dS: "degree S < 57637 \<or> S = 0"
+    using deg_mod_lt[of 57637 "X + H * Y"] kg by (simp add: S_def X_def H_def Y_def Nm_def)
+  have dS': "degree (Pl (L s)) < 57637" using dS by (auto simp: S_def)
+  have Lv: "L (snd uv) = map2 (XOR) (L (coerce_seq_len (rmEncode51`{90,5} cs) :: (900, (64, bool) seq) seq))
+      (L (take'`{900,901 - 900,[64]} (coerce_seq_len (map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b'))
+               (zip_seq (KM5.vmul r2 s) e)) :: (900 + (901 - 900), (64, bool) seq) seq)))"
+    unfolding uv_def pkeEnc51_def by (simp add: L_xor_ms)
+  have Pu: "Pl (L (fst uv)) = R1 + (R2 * H) mod Nm"
+    unfolding Lu by (subst Pl_xor) (simp_all add: HQC_P5.vmul_correct[OF dr2 dh] R1_def R2_def H_def Nm_def)
+  have Pv: "Pl (L (snd uv)) = Enc + ((R2 * S) mod Nm + E) mod Tm"
+  proof -
+    have t: "Pl (L (take'`{900,901 - 900,[64]} (coerce_seq_len (map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b'))
+               (zip_seq (KM5.vmul r2 s) e)) :: (900 + (901 - 900), (64, bool) seq) seq)))
+          = ((R2 * S) mod Nm + E) mod Tm"
+      unfolding L_take Tm_def
+      by (subst Pl_take_mod) (simp_all add: L_coerce L_xor_ms Pl_xor HQC_P5.vmul_correct[OF dr2 dS'] R2_def S_def E_def Nm_def)
+    show ?thesis unfolding Lv by (subst Pl_xor) (simp_all add: t Enc_def)
+  qed
+  have R1n: "R1 mod Nm = R1" unfolding Nm_def R1_def by (rule Pl_lt_n[OF dr1])
+  have En: "E mod Nm = E" unfolding Nm_def E_def by (rule Pl_lt_n[OF de])
+  have U: "Pl (L (fst uv)) = (R1 + H * R2) mod Nm"
+    unfolding Pu poly_mod_add_left R1n by (simp add: mult.commute)
+  have du: "degree (Pl (L (fst uv))) < 57637"
+  proof -
+    have a: "degree ((R2 * H) mod Nm) < 57637 \<or> (R2 * H) mod Nm = 0"
+      unfolding Nm_def by (rule deg_mod_lt) simp
+    have b: "degree R1 < 57637" using dr1 by (simp add: R1_def)
+    show ?thesis unfolding Pu using a b by (auto intro: degree_add_less)
+  qed
+  have dEnc: "Enc mod Tm = Enc" unfolding Enc_def Tm_def using Pl_mod_small[of "L (coerce_seq_len (rmEncode51`{90,5} cs) :: (900, (64, bool) seq) seq)"] by simp
+  have Lc: "L (coerce_seq_len (rmEncode51`{90,5} cs) :: (900, (64, bool) seq) seq) = L (rmEncode51`{90,5} cs)"
+    by (rule L_coerce) simp
+  have V: "Pl (L (snd uv)) = (Pl (L (rmEncode51`{90,5} cs)) + ((Pl (L x) + Pl (L h) * Pl (L y)) mod Nm * Pl (L r2) + Pl (L e)) mod Nm) mod Tm"
+  proof -
+    have "((S * R2 + E) mod Nm) = (R2 * S) mod Nm + E" by (simp add: poly_mod_add_left En mult.commute)
+    then have "(Enc + (S * R2 + E) mod Nm) mod Tm = Enc + ((R2 * S) mod Nm + E) mod Tm"
+      by (simp add: poly_mod_add_left dEnc)
+    then show ?thesis unfolding Pv using kg by (simp add: S_def X_def H_def Y_def R2_def E_def Enc_def Lc)
+  qed
+  have d: "seq_to_list (pkeDec51`{900,901,32} (\<lambda>r. rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r)))
+            KM5.vmul y (fst uv) (snd uv)) = drop 58 (seq_to_list cs)"
+    by (rule decrypt51_pke_hqc5[OF dy du rs U[unfolded R1_def H_def R2_def Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]])
+  show ?thesis using d top by simp
+qed
+
+end
+
+end

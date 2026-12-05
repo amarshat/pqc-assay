@@ -1,7 +1,26 @@
-/* The secret vector y of HQC v5.1.0 decryption, as a function of the PKE decryption key (the 32-byte
-   seed). hqc_dk_pke_from_string computes it with SHAKE256 and fixed-weight sampling, which is not
-   modelled: dkToY is a primitive with no definition, so every proof that uses it holds for any
-   function the sampler might compute. */
+/* SHAKE256-dependent parts of HQC v5.1.0, NOT modelled. Each is a primitive with no definition and
+   stays uninterpreted in every proof, so the results hold for whatever these functions compute.
+   The XOF state is the 26-word shake256incctx. */
 module Dec51 where
 
+// hqc_dk_pke_from_string: the secret vector y from the 32-byte decryption key.
 primitive dkToY : {s, w} (fin s, fin w) => [s][8] -> [w][64]
+
+// xof_init: the state after absorbing the seed.
+primitive xofInit : {s} (fin s) => [s][8] -> [26][64]
+// vect_sample_fixed_weight2: the vector it writes, and the state after it, from the state before
+// and the weight.
+primitive sampleW2 : {w} (fin w) => [26][64] -> [16] -> [w][64]
+primitive xofAfterW2 : [26][64] -> [16] -> [26][64]
+// vect_set_random: the vector it writes, and the state after it.
+primitive randVec : {w} (fin w) => [26][64] -> [w][64]
+primitive xofAfterRand : [26][64] -> [26][64]
+
+// The three calls in hqc_pke_encrypt: r2, e, r1 drawn in that order from the state xof_init(theta)
+// leaves, with weights omega_r, omega_e, omega_r. Returns (r1, r2, e).
+encSample51 : {w} (fin w) => [32][8] -> [16] -> [16] -> ([w][64], [w][64], [w][64])
+encSample51 theta wr we = (sampleW2 c2 wr, sampleW2 c0 wr, sampleW2 c1 we)
+  where
+    c0 = xofInit theta
+    c1 = xofAfterW2 c0 wr
+    c2 = xofAfterW2 c1 we

@@ -6,4 +6,5 @@ session HQC_FINAL = HQC_RS51 +
   sessions HQC
   theories
     Noise51
+    PKE51
     Final_Gate

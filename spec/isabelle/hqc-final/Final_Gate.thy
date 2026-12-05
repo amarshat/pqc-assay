@@ -1,5 +1,5 @@
 theory Final_Gate
-  imports Noise51
+  imports PKE51
 begin
 
 text \<open>Build-time gate: the HQC v5.1.0 decryption theorems depend on no oracle and no proof hole.\<close>
@@ -20,7 +20,10 @@ ML \<open>
     check "Noise51.decrypt51_hqc5" @{thm Noise51.decrypt51_hqc5};
     check "Noise51.decrypt51_pke_hqc1" @{thm Noise51.decrypt51_pke_hqc1};
     check "Noise51.decrypt51_pke_hqc3" @{thm Noise51.decrypt51_pke_hqc3};
-    check "Noise51.decrypt51_pke_hqc5" @{thm Noise51.decrypt51_pke_hqc5}
+    check "Noise51.decrypt51_pke_hqc5" @{thm Noise51.decrypt51_pke_hqc5};
+    check "PKE51.pke51_hqc1" @{thm PKE51.pke51_hqc1};
+    check "PKE51.pke51_hqc3" @{thm PKE51.pke51_hqc3};
+    check "PKE51.pke51_hqc5" @{thm PKE51.pke51_hqc5}
   end
 \<close>
 
