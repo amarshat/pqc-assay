@@ -32,6 +32,7 @@ fails (llvm_verify m "gf_reduce" [] false (w16_1 (\x -> {{ zext (gfRed (x ^ 1)) 
 gm <- llvm_verify m "gf_mul" [c8, rd] false (w16_2 (\a b -> {{ zext (gfMul (drop a) (drop b)) : [16] }})) z3;
 fails (llvm_verify m "gf_mul" [c8, rd] false (w16_2 (\a b -> {{ zext (gfMul (drop a) (drop (b ^ 1))) : [16] }})) z3);
 gs <- llvm_verify m "gf_square" [rd] false (w16_1 (\a -> {{ zext (gfMul (drop a) (drop a)) : [16] }})) z3;
+fails (llvm_verify m "gf_square" [rd] false (w16_1 (\a -> {{ zext (gfMul (drop a) (drop (a ^ 1))) : [16] }})) z3);
 gi <- llvm_verify m "gf_inverse" [gm, gs] false (w16_1 (\a -> {{ zext (gfPow (drop a) 254) : [16] }})) z3;
 fails (llvm_verify m "gf_inverse" [gm, gs] false (w16_1 (\a -> {{ zext (gfPow (drop a) 253) : [16] }})) z3);
 

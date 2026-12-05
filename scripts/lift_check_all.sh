@@ -50,6 +50,7 @@ spec/isabelle/hqc-rm/RM51.thy	model/cryptol/hqc51/RM51.cry
 spec/isabelle/hqc-rs51/GF256B.thy	model/cryptol/hqc51/GF256B.cry
 spec/isabelle/hqc-rs51/RS51.thy	model/cryptol/hqc51/RS51.cry
 spec/isabelle/hqc-rs51/RSDec51.thy	model/cryptol/hqc51/RSDec51.cry
+spec/isabelle/hqc-rs51/Dec51M.thy	model/cryptol/hqc51/Dec51M.cry
 "
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT

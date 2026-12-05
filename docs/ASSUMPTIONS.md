@@ -1881,11 +1881,38 @@ control of the same restricted check on the shipped code. hqc-3/5 model and scri
 Not covered: the x86_64 build's decapsulation, optimized builds other than the one in item 7, timing.
 Faults: A-HQC-DEC51-F.
 
-## A-HQC51-CODE: the HQC v5.1.0 decoder (recorded 2026-12-02, in progress)
+## A-HQC51-CODE: HQC v5.1.0 decoding and decryption (recorded from 2026-12-02)
 
 `target/hqc-5.1/code/` vendors the v5.1.0 decoder (see `target/README.md` for what changed from
 v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 decoder results
 (A-HQC items 19 and 20) stand for v5.0.0.
+
+Current status (2026-12-05; this block supersedes any "not yet" in the dated items below).
+- Proved, C to model (SAW, hqc-1/3/5): `hqc_pke_decrypt_split` writes
+  `pkeDec51 (rsDecode . rmDecode51) vmul (dkToY dk) u v` (`model/cryptol/hqc51/Dec51M.cry`), with
+  `code_decode_split`, `reed_muller_decode`, every Reed-Solomon decoding step, `reed_solomon_encode`
+  (`isRS`, message in the top k bytes) and `vect_mul` (`vmul51_<p>.saw`, assumed in the decrypt run
+  by its spec) proved. Each run's log, with the SHA-256 of the bitcode it loaded, is in
+  `proof/hqc51/logs/`, and `scripts/saw_evidence.py` checks that every `fails` line was rejected with
+  a counterexample at that line (`scripts/run_saw_logged.sh`).
+- Proved, model to mathematics (Isabelle, sessions `HQC_RS51` and `HQC_FINAL`): `rsDecode51`,
+  `code_decode51_correct_full`, `decode51_noise`, `noise_poly`, `decrypt51_hqc1/3/5` and
+  `decrypt51_pke_hqc1/3/5`. The last state the conclusion on `pkeDec51`, the same lifted definition
+  the SAW decrypt spec uses, instantiated with the same components (`rsDecode`, `rmDecode51`, `vmul`);
+  `Dec51M.thy` is lift-checked. Gates `RS51_Gate` and `Final_Gate` check oracles, proof holes and
+  non-definitional axioms; `scripts/isabelle_gate_negtest.py` plants a hole in five lemmas (in a copy
+  of the sessions) and requires each gate failure, with a control build that passes.
+- Assumed: the y sampler `hqc_dk_pke_from_string` (spec assumed, output an uninterpreted function);
+  `is_zero` and `make_nonzero_mask` as shipped (empty inline asm; proved on the asm-free build).
+- Tested, not proved: that the split forms (`bm_iter` and the renamed callers in
+  `proof/hqc51/*split*.c`) equal the vendored functions (`rs_split51_test.c`, 4000 cases per set).
+- Hypotheses of the final theorem, not verified: the encryption equations for u and v (the C
+  `hqc_pke_encrypt` and keygen are not verified), deg y, deg u < n, and the noise bound (at most t
+  Reed-Muller blocks of Truncate(x r2 + r1 y + e) of weight 32 n2 / 128 or more). The bound is a
+  sufficient condition: the Reed-Muller decoder often succeeds beyond it, so it is not the
+  decryption-failure event, and its probability is not addressed.
+- Not checked against the HQC specification document: the field (0x11B, alpha = 3), the bit order and
+  the parameters are taken from the vendored C (`gf.h`, `parameters.h`).
 
 How the Isabelle gates are tested (2026-12-04). Each gate (`RM_Gate`, `Decode51_Gate`, `RS_Gate`) fails
 the build if a listed theorem depends on a proof hole or an oracle. To check that a gate can fail, one proof
@@ -1947,8 +1974,8 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
    - Runs (M2 Max, SAW 1.5.1, under the 20 GB cap, 2026-12-02): saw exit 0 at hqc-1, hqc-3 and
      hqc-5 in about 80 s, 122 s and 515 s (peak 0.5, 0.6 and 1.4 GB); 12 mutants per set, each failed
      with a counterexample. `ct_helpers.saw`: exit 0, both mutants failed with a counterexample.
-   - Not proved: that the decoder corrects up to t errors (no Isabelle theorem yet), the split
-     assumption, and the empty-asm assumption above.
+   - Not proved here: the split assumption and the empty-asm assumption above. Decoder correctness
+     is item 6 (`rsDecode51`).
 3. **Reed-Muller code (`proof/hqc51/rmdec51_<p>.saw`, `make hqc51-rmdec`, 2026-12-02).** v5.1.0 numbers
    the bits of each byte the other way round from v5.0.0: `reed_muller_encode` writes at bit p what
    v5.0.0 wrote at p ^ 7 (masks 0x55555555, 0x33333333, 0x0f0f0f0f in place of 0xaaaaaaaa,
@@ -1983,9 +2010,9 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
    - The Reed-Solomon property is a locale assumption (`rs_decoder.rs_corrects`), not an axiom: every
      theorem in the locale has it as a hypothesis, and `Decode51_Gate` (no proof holes, oracles or
      non-definitional axioms; a planted `sorry` made it fail, 2026-12-03) cannot see it as anything else.
-     It is discharged when the lifted `RSDec51` model is proved to correct delta errors (not done).
-   - Not yet composed: the C-level `code_decode` (a SAW proof that it equals the model composition) and
-     `hqc_pke_decrypt`.
+     Superseded 2026-12-05 by `Decode51_Full.code_decode51_correct_full`, which proves the same
+     conclusion for the lifted `rsDecode` with no locale hypothesis; the locale is kept and unused.
+   - The C-level `code_decode` and `hqc_pke_decrypt` compositions are in item 6.
 5. **Reed-Solomon encoding (`proof/hqc51/rsenc51_<p>.saw`, run by `make hqc51-rmdec`, 2026-12-03).**
    `reed_solomon_encode` (v5.1.0: the generator coefficients for 0x11B and 3, `gf_mul` inline) writes a
    word whose top k bytes are the message and whose polynomial vanishes at 3^1 .. 3^2t
@@ -1993,11 +2020,10 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
    re-proved in the unit; the claim of one root more fails (abc), as do the four `gf.c` mutants. saw
    exit 0 at hqc-1, hqc-3, hqc-5 in 7 s, 11 s, 26 s (peak 2.1 GB). As for v5.0.0, that the property
    fixes the parity bytes is not mechanized; the decoding theorem uses only the property.
-   `RS51.cry` and `RSDec51.cry` translate with cryptol-to-isabelle and load in Isabelle (checked
-   2026-12-03; not yet committed as theories, no theorem stated on them yet).
+   `RS51.cry` and `RSDec51.cry` are lifted into session `HQC_RS51` (2026-12-04, lift-checked) and the
+   theorems on them are in item 6.
 6. **Reed-Solomon mathematics over an arbitrary field (Isabelle session `HQC_RS`,
-   `spec/isabelle/hqc-rs/RS_Generic.thy`, run by `make hqc51-dec-isabelle`, 2026-12-03, in
-   progress).** Stated for any field and any a whose powers a^0 .. a^(n-1) are distinct, with no
+   `spec/isabelle/hqc-rs/RS_Generic.thy`, run by `make hqc51-dec-isabelle`, 2026-12-03).** Stated for any field and any a whose powers a^0 .. a^(n-1) are distinct, with no
    Cryptol: `syndrome_error_only` (a codeword's root contributes nothing, so syndromes see only the
    error); `locator_root_iff` (the locator of an error set E vanishes at a^-k, k < n, exactly when k is
    in E); `key_coeff` (up to degree t, locator * x * the truncated syndrome polynomial equals x * omega,
@@ -2057,7 +2083,7 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      those positions. Gated in `RS51_Gate`; a planted `sorry` in `alpha_255` made the gate fail.
    - Error positions (`Pos51`, 2026-12-04). `evalTable51`: row i, entry j of `evalTable` reads as
      x_i^(j+1) with x_i = alpha^-(i + n1 - k). `evalAt51`: `evalAt sig row` reads as sum_j sig_j x^j.
-     `errpos51`: entry i of `errorPositions sig` is 1 exactly when the polynomial sig reads as vanishes at
+     `errpos51`: entry i of `errorPositions sig` is 1 exactly when the polynomial that sig encodes is zero at
      x_i. `errpos_decode51`: on `bm (syndromes 0 r) 0`, entry i is 1 exactly when byte i + n1 - k of r
      differs from the codeword (the message positions). Gated; a planted `sorry` in `alpha_inv` made the
      gate fail, naming `evalTable51`.
@@ -2084,7 +2110,9 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      not proved, assumption as in item 2; nothing else differs. The rsdec51 and rmdec51 proofs are rerun
      on this unit, then `code_decode_split` is proved to write `rsDecode (rmDecode51 em)` (z3, both models
      uninterpreted, their proofs as overrides), with a mutant (output byte 0 flipped) that fails in z3.
-     saw exit 0 at hqc-1/3/5, 18 of 18 mutants rejected per set, peak 4.3/6.5/10.4 GB under the
+     saw exit 0 at hqc-1/3/5, every mutant rejected (re-run 2026-12-05 with the logged runner: 48, 50
+     and 76 mutants, each with a counterexample at its own `fails` line; logs in proof/hqc51/logs/),
+     peak 4.3/6.5/10.4 GB (first run) under the
      20 GB guard (M2 Max). With `Decode51_Full.code_decode51_correct_full` this gives: the C
      `code_decode_split` returns the message whenever the RS codeword satisfies `isRS` and at most t
      Reed-Muller blocks are bad.
@@ -2096,13 +2124,18 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      `code_decode` renamed to `code_decode_split`. Proved: `hqc_pke_decrypt_split` writes
      `rsDecode (rmDecode51 (v ^ take (vmul y u)))` (n1 n2 / 64 words of v; y the secret vector) and
      returns 0, with `vect_truncate` and `vect_add` proved here, the code_decode proofs rerun on this
-     unit, and a mutant (output byte 0 flipped) that fails in z3. saw exit 0 at hqc-1/3/5, 21 of 21
-     mutants rejected per set, peak 4.2/6.0/10.2 GB.
+     unit, and a mutant (output byte 0 flipped) that fails in z3. The spec is stated on `pkeDec51`
+     (`model/cryptol/hqc51/Dec51M.cry`, lifted), instantiated with `rsDecode . rmDecode51` and `vmul`.
+     saw exit 0 at hqc-1/3/5 (2026-12-05, logged runner): every mutant rejected with a counterexample at
+     its own `fails` line (51, 53 and 79 per set, including one `bm_iter` mutant per mu and a
+     `gf_square` mutant), peak 4.0/5.9/9.9 GB.
      - `vect_mul` is proved on the same bitcode in a separate run (`vmul51_<p>.saw`, the v5.0.0
        Karatsuba proof `proof/hqc/karatsuba_<p>.saw` unchanged, gf2x.c byte-identical), and its spec is
        then assumed in `decrypt51_<p>.saw` with `llvm_unsafe_assume_spec`: the two runs together prove
-       the decryption; one run alone does not. Split for memory: in one process hqc-5 passed the
-       20 GB guard. vmul51 exit 0 at hqc-1/3/5, every mutant rejected, peak 10.8/10.8/19.9 GB (hqc-5
+       the decryption; one run alone does not. Both logs record the SHA-256 of the bitcode they loaded,
+       and the hashes agree per set. Split for memory: in one process hqc-5 passed the
+       20 GB guard. vmul51 exit 0 at hqc-1/3/5, every mutant rejected (14, 16, 16), peak 10.7/10.6/18.2 GB
+       on the logged re-run and 19.9 GB at hqc-5 on the first run (hqc-5
        is within 0.1 GB of the guard).
      - ASSUMED, not verified: `hqc_dk_pke_from_string` (SHAKE256 and fixed-weight sampling of y from
        the 32-byte key). Its spec says it writes `dkToY dk`, where `dkToY` is a Cryptol `primitive`

@@ -118,6 +118,7 @@ def gf_part():
             'gm <- llvm_verify m "gf_mul" [c8, rd] false (w16_2 (\\a b -> {{ zext (gfMul (drop a) (drop b)) : [16] }})) z3;',
             'fails (llvm_verify m "gf_mul" [c8, rd] false (w16_2 (\\a b -> {{ zext (gfMul (drop a) (drop (b ^ 1))) : [16] }})) z3);',
             'gs <- llvm_verify m "gf_square" [rd] false (w16_1 (\\a -> {{ zext (gfMul (drop a) (drop a)) : [16] }})) z3;',
+            'fails (llvm_verify m "gf_square" [rd] false (w16_1 (\\a -> {{ zext (gfMul (drop a) (drop (a ^ 1))) : [16] }})) z3);',
             'gi <- llvm_verify m "gf_inverse" [gm, gs] false (w16_1 (\\a -> {{ zext (gfPow (drop a) 254) : [16] }})) z3;',
             'fails (llvm_verify m "gf_inverse" [gm, gs] false (w16_1 (\\a -> {{ zext (gfPow (drop a) 253) : [16] }})) z3);']
 
@@ -246,7 +247,7 @@ def rsdec51_saw(p):
            '    llvm_points_to tp (llvm_term (if mut then {{ [r.3, r.4, r.5, r.6, r.7, r.8 ^ 1] }} else {{ [r.3, r.4, r.5, r.6, r.7, r.8] }}));',
            '};',
            f'its <- for (eval_list {{{{ [0 .. {s2 - 1}] : [{s2}][16] }}}}) (\\mt -> llvm_verify m "bm_iter" [gm, gi] false (it_spec (eval_int mt) false) bitwuzla);',
-           f'fails (llvm_verify m "bm_iter" [gm, gi] false (it_spec {t - 1} true) bitwuzla);',
+           ] + [f'fails (llvm_verify m "bm_iter" [gm, gi] false (it_spec {mu} true) bitwuzla);' for mu in range(s2)] + [
            f'print "VERIFIED: hqc-{p} bm_iter == bmIter for each mu = 0 .. {s2 - 1}";',
            'let bm_spec mut = do {',
            f'    (sp, sig0) <- fresh16 "sigma" {t + 1} false;',
@@ -516,7 +517,7 @@ def decrypt51_saw(p):
            '// hqc_dk_pke_from_string (SHAKE256 and fixed-weight sampling) is',
            '// ASSUMED to write dkToY dk_pke, a Cryptol primitive with no definition, so the result holds for',
            '// whatever the sampler computes. Every spec with mut = true must fail.', '',
-           f'm <- llvm_load_module "../../build/hqc51/decrypt51_{p}.bc";', 'import "Dec51.cry";'] + km_imports + [''] + cd_body + [
+           f'm <- llvm_load_module "../../build/hqc51/decrypt51_{p}.bc";', 'import "Dec51.cry";', 'import "Dec51M.cry";'] + km_imports + [''] + cd_body + [
            '', f'// vect_mul: proved on this bitcode by vmul51_{p}.saw (karatsuba_{p}.saw on decrypt51_{p}.bc).'] + vm_spec + [
            'ovm <- llvm_unsafe_assume_spec m "vect_mul" vect_mul_spec;',
            '',
@@ -571,14 +572,14 @@ def decrypt51_saw(p):
            '    zeroize;',
            '    llvm_execute_func [mp, dp, up, vp];',
            '    zeroize_post;',
-           f'    llvm_points_to_at_type mp (llvm_array {k} (llvm_int 8)) (llvm_term {{{{ (rsDecode`{{{n1},{k},{t}}} (rmDecode51`{{{n1}, {mult}}} (v ^ take`{{{w}}} (vmul (dkToY`{{32,{nw}}} dk) u)))) ^ (if mut then [1] # zero else zero) }}}});',
+           f'    llvm_points_to_at_type mp (llvm_array {k} (llvm_int 8)) (llvm_term {{{{ (pkeDec51`{{{w},{nw},{k}}} (\\r -> rsDecode`{{{n1},{k},{t}}} (rmDecode51`{{{n1}, {mult}}} r)) vmul (dkToY`{{32,{nw}}} dk) u v) ^ (if mut then [1] # zero else zero) }}}});',
            '    llvm_return (llvm_term {{ 0 : [8] }});',
            '};',
            'let dec_pke_steps = ["rmDecode51", "rsDecode", "vmul", "dkToY"];',
            'let dec_pke_tac = do { goal_eval_unint dec_pke_steps; w4_unint_z3 dec_pke_steps; };',
            'llvm_verify m "hqc_pke_decrypt_split" [oy, ovm, otr, oadd, ocd] false (dec_pke_spec false) dec_pke_tac;',
            'fails (llvm_verify m "hqc_pke_decrypt_split" [oy, ovm, otr, oadd, ocd] false (dec_pke_spec true) dec_pke_tac);',
-           f'print "VERIFIED: hqc-{p} hqc_pke_decrypt_split == rsDecode (rmDecode51 (v ^ take (vmul (dkToY dk) u)))";']
+           f'print "VERIFIED: hqc-{p} hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY dk) u v";']
     return '\n'.join(out) + '\n'
 
 

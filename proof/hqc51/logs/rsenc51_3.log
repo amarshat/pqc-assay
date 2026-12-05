@@ -1,0 +1,87 @@
+SCRIPT proof/hqc51/rsenc51_3.saw
+BITCODE ../../build/hqc51/code51_3.bc sha256 546dce75ca396cf4de75a31d51af1759e67caa664ea64243b18c58b0c813ee6a
+SAW 1.5.1 (1f227d9 (release tag v1.5.1))
+DATE 2026-12-05T07:57:03Z
+Loading file "rsenc51_3.saw"
+----------Counterexample----------
+  a: 173
+  b: 103
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   rsenc51_3.saw:18:98-18:100 in (callback)
+   (builtin) in llvm_verify
+   rsenc51_3.saw:18:8-18:100 in (callback)
+   (builtin) in fails
+   rsenc51_3.saw:18:1-18:100 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 49321
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   rsenc51_3.saw:31:93-31:95 in (callback)
+   (builtin) in llvm_verify
+   rsenc51_3.saw:31:8-31:95 in (callback)
+   (builtin) in fails
+   rsenc51_3.saw:31:1-31:95 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: 189
+  b: 214
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   rsenc51_3.saw:33:114-33:116 in (callback)
+   (builtin) in llvm_verify
+   rsenc51_3.saw:33:8-33:116 in (callback)
+   (builtin) in fails
+   rsenc51_3.saw:33:1-33:116 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 94
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   rsenc51_3.saw:35:111-35:113 in (callback)
+   (builtin) in llvm_verify
+   rsenc51_3.saw:35:8-35:113 in (callback)
+   (builtin) in fails
+   rsenc51_3.saw:35:1-35:113 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 171
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   rsenc51_3.saw:37:105-37:107 in (callback)
+   (builtin) in llvm_verify
+   rsenc51_3.saw:37:8-37:107 in (callback)
+   (builtin) in fails
+   rsenc51_3.saw:37:1-37:107 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  msg: [16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in abc
+   rsenc51_3.saw:60:67-60:70 in (callback)
+   (builtin) in llvm_verify
+   rsenc51_3.saw:60:8-60:70 in (callback)
+   (builtin) in fails
+   rsenc51_3.saw:60:1-60:70 (at top level)
+Proof failed.
+
+saw-guard: exit 0, peak 744 MB
+saw exit 0

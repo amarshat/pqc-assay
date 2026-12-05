@@ -1,5 +1,5 @@
 theory Noise51
-  imports HQC.HQC_P1 HQC.HQC_P3 HQC.HQC_P5 HQC_RS51.RMNoise
+  imports HQC.HQC_P1 HQC.HQC_P3 HQC.HQC_P5 HQC_RS51.RMNoise HQC_RS51.Dec51M
 begin
 
 text \<open>The noise identity in GF(2)[x]. With u = r1 + h r2 and v = Truncate(Enc + s r2 + e), s = x + h y,
@@ -170,11 +170,11 @@ theorem decrypt51_hqc1:
     and V: "Pl (L v) = (Pl (L (rmEncode51`{46,3} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
     and nb: "card {i. i < 46 \<and> 96 \<le> bw 3 En i} \<le> 15"
   shows "seq_to_list (rsDecode`{46,16,15} (rmDecode51`{46,3}
-           (coerce_seq_len (logic_class.xor v (take'`{276,1,[64]} (coerce_seq_len (KM1.vmul y u))))))) = drop 30 (seq_to_list cs)"
+           (coerce_seq_len (logic_class.xor v (take'`{276,277 - 276,[64]} (coerce_seq_len (KM1.vmul y u))))))) = drop 30 (seq_to_list cs)"
 proof -
-  define r where "r = logic_class.xor v (take'`{276,1,[64]} (coerce_seq_len (KM1.vmul y u)) :: (276, (64, bool) seq) seq)"
+  define r where "r = logic_class.xor v (take'`{276,277 - 276,[64]} (coerce_seq_len (KM1.vmul y u)) :: (276, (64, bool) seq) seq)"
   have vm: "Pl (L (KM1.vmul y u)) = (Pl (L y) * Pl (L u)) mod Nm" unfolding Nm_def by (rule HQC_P1.vmul_correct[OF dy du])
-  have tk: "Pl (L (take'`{276,1,[64]} (coerce_seq_len (KM1.vmul y u)) :: (276, (64, bool) seq) seq)) = Pl (L (KM1.vmul y u)) mod Tm"
+  have tk: "Pl (L (take'`{276,277 - 276,[64]} (coerce_seq_len (KM1.vmul y u)) :: (276, (64, bool) seq) seq)) = Pl (L (KM1.vmul y u)) mod Tm"
     unfolding Tm_def L_take by (subst Pl_take_mod) (simp_all add: L_coerce)
   have pr: "Pl (L r) = Pl (L v) + ((Pl (L y) * Pl (L u)) mod Nm) mod Tm"
     unfolding r_def L_xor using tk vm by (subst Pl_xor) simp_all
@@ -204,11 +204,11 @@ theorem decrypt51_hqc3:
     and V: "Pl (L v) = (Pl (L (rmEncode51`{56,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
     and nb: "card {i. i < 56 \<and> 160 \<le> bw 5 En i} \<le> 16"
   shows "seq_to_list (rsDecode`{56,24,16} (rmDecode51`{56,5}
-           (coerce_seq_len (logic_class.xor v (take'`{560,1,[64]} (coerce_seq_len (KM3.vmul y u))))))) = drop 32 (seq_to_list cs)"
+           (coerce_seq_len (logic_class.xor v (take'`{560,561 - 560,[64]} (coerce_seq_len (KM3.vmul y u))))))) = drop 32 (seq_to_list cs)"
 proof -
-  define r where "r = logic_class.xor v (take'`{560,1,[64]} (coerce_seq_len (KM3.vmul y u)) :: (560, (64, bool) seq) seq)"
+  define r where "r = logic_class.xor v (take'`{560,561 - 560,[64]} (coerce_seq_len (KM3.vmul y u)) :: (560, (64, bool) seq) seq)"
   have vm: "Pl (L (KM3.vmul y u)) = (Pl (L y) * Pl (L u)) mod Nm" unfolding Nm_def by (rule HQC_P3.vmul_correct[OF dy du])
-  have tk: "Pl (L (take'`{560,1,[64]} (coerce_seq_len (KM3.vmul y u)) :: (560, (64, bool) seq) seq)) = Pl (L (KM3.vmul y u)) mod Tm"
+  have tk: "Pl (L (take'`{560,561 - 560,[64]} (coerce_seq_len (KM3.vmul y u)) :: (560, (64, bool) seq) seq)) = Pl (L (KM3.vmul y u)) mod Tm"
     unfolding Tm_def L_take by (subst Pl_take_mod) (simp_all add: L_coerce)
   have pr: "Pl (L r) = Pl (L v) + ((Pl (L y) * Pl (L u)) mod Nm) mod Tm"
     unfolding r_def L_xor using tk vm by (subst Pl_xor) simp_all
@@ -238,11 +238,11 @@ theorem decrypt51_hqc5:
     and V: "Pl (L v) = (Pl (L (rmEncode51`{90,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
     and nb: "card {i. i < 90 \<and> 160 \<le> bw 5 En i} \<le> 29"
   shows "seq_to_list (rsDecode`{90,32,29} (rmDecode51`{90,5}
-           (coerce_seq_len (logic_class.xor v (take'`{900,1,[64]} (coerce_seq_len (KM5.vmul y u))))))) = drop 58 (seq_to_list cs)"
+           (coerce_seq_len (logic_class.xor v (take'`{900,901 - 900,[64]} (coerce_seq_len (KM5.vmul y u))))))) = drop 58 (seq_to_list cs)"
 proof -
-  define r where "r = logic_class.xor v (take'`{900,1,[64]} (coerce_seq_len (KM5.vmul y u)) :: (900, (64, bool) seq) seq)"
+  define r where "r = logic_class.xor v (take'`{900,901 - 900,[64]} (coerce_seq_len (KM5.vmul y u)) :: (900, (64, bool) seq) seq)"
   have vm: "Pl (L (KM5.vmul y u)) = (Pl (L y) * Pl (L u)) mod Nm" unfolding Nm_def by (rule HQC_P5.vmul_correct[OF dy du])
-  have tk: "Pl (L (take'`{900,1,[64]} (coerce_seq_len (KM5.vmul y u)) :: (900, (64, bool) seq) seq)) = Pl (L (KM5.vmul y u)) mod Tm"
+  have tk: "Pl (L (take'`{900,901 - 900,[64]} (coerce_seq_len (KM5.vmul y u)) :: (900, (64, bool) seq) seq)) = Pl (L (KM5.vmul y u)) mod Tm"
     unfolding Tm_def L_take by (subst Pl_take_mod) (simp_all add: L_coerce)
   have pr: "Pl (L r) = Pl (L v) + ((Pl (L y) * Pl (L u)) mod Nm) mod Tm"
     unfolding r_def L_xor using tk vm by (subst Pl_xor) simp_all
@@ -257,6 +257,59 @@ proof -
     by (rule decode51_poly[OF _ _ _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
   show ?thesis unfolding r_def[symmetric] using d by (simp add: len_of_alt_def)
 qed
+
+end
+
+
+context includes cryptol_syntax begin
+
+text \<open>The same, stated on pkeDec51 (Dec51M.cry, lifted), the definition decrypt51_1.saw instantiates with the
+  same components.\<close>
+corollary decrypt51_pke_hqc1:
+  fixes y u :: "(277, (64, bool) seq) seq" and v :: "(276, (64, bool) seq) seq"
+    and cs :: "(46, (8, bool) seq) seq" and R1 R2 H X E :: "gf2 poly"
+  defines "Nm \<equiv> monom (1 :: gf2) 17669 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 276)"
+  defines "En \<equiv> ((X * R2 + R1 * Pl (L y) + E) mod Nm) mod Tm"
+  assumes dy: "degree (Pl (L y)) < 17669" and du: "degree (Pl (L u)) < 17669"
+    and rs: "isRS`{46,15} cs"
+    and U: "Pl (L u) = (R1 + H * R2) mod Nm"
+    and V: "Pl (L v) = (Pl (L (rmEncode51`{46,3} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
+    and nb: "card {i. i < 46 \<and> 96 \<le> bw 3 En i} \<le> 15"
+  shows "seq_to_list (pkeDec51`{276,277,16} (\<lambda>r. rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r))) KM1.vmul y u v)
+       = drop 30 (seq_to_list cs)"
+  unfolding pkeDec51_def using decrypt51_hqc1[OF dy[unfolded Nm_def] du[unfolded Nm_def] rs U[unfolded Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]] by simp
+
+text \<open>The same, stated on pkeDec51 (Dec51M.cry, lifted), the definition decrypt51_3.saw instantiates with the
+  same components.\<close>
+corollary decrypt51_pke_hqc3:
+  fixes y u :: "(561, (64, bool) seq) seq" and v :: "(560, (64, bool) seq) seq"
+    and cs :: "(56, (8, bool) seq) seq" and R1 R2 H X E :: "gf2 poly"
+  defines "Nm \<equiv> monom (1 :: gf2) 35851 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 560)"
+  defines "En \<equiv> ((X * R2 + R1 * Pl (L y) + E) mod Nm) mod Tm"
+  assumes dy: "degree (Pl (L y)) < 35851" and du: "degree (Pl (L u)) < 35851"
+    and rs: "isRS`{56,16} cs"
+    and U: "Pl (L u) = (R1 + H * R2) mod Nm"
+    and V: "Pl (L v) = (Pl (L (rmEncode51`{56,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
+    and nb: "card {i. i < 56 \<and> 160 \<le> bw 5 En i} \<le> 16"
+  shows "seq_to_list (pkeDec51`{560,561,24} (\<lambda>r. rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r))) KM3.vmul y u v)
+       = drop 32 (seq_to_list cs)"
+  unfolding pkeDec51_def using decrypt51_hqc3[OF dy[unfolded Nm_def] du[unfolded Nm_def] rs U[unfolded Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]] by simp
+
+text \<open>The same, stated on pkeDec51 (Dec51M.cry, lifted), the definition decrypt51_5.saw instantiates with the
+  same components.\<close>
+corollary decrypt51_pke_hqc5:
+  fixes y u :: "(901, (64, bool) seq) seq" and v :: "(900, (64, bool) seq) seq"
+    and cs :: "(90, (8, bool) seq) seq" and R1 R2 H X E :: "gf2 poly"
+  defines "Nm \<equiv> monom (1 :: gf2) 57637 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 900)"
+  defines "En \<equiv> ((X * R2 + R1 * Pl (L y) + E) mod Nm) mod Tm"
+  assumes dy: "degree (Pl (L y)) < 57637" and du: "degree (Pl (L u)) < 57637"
+    and rs: "isRS`{90,29} cs"
+    and U: "Pl (L u) = (R1 + H * R2) mod Nm"
+    and V: "Pl (L v) = (Pl (L (rmEncode51`{90,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
+    and nb: "card {i. i < 90 \<and> 160 \<le> bw 5 En i} \<le> 29"
+  shows "seq_to_list (pkeDec51`{900,901,32} (\<lambda>r. rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r))) KM5.vmul y u v)
+       = drop 58 (seq_to_list cs)"
+  unfolding pkeDec51_def using decrypt51_hqc5[OF dy[unfolded Nm_def] du[unfolded Nm_def] rs U[unfolded Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]] by simp
 
 end
 

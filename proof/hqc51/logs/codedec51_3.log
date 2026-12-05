@@ -1,0 +1,3494 @@
+SCRIPT proof/hqc51/codedec51_3.saw
+BITCODE ../../build/hqc51/codedec51_3.bc sha256 02734a200be0d5a5515dd7764d58cfae39acbe0ca8975d2f84f168d22bb041ba
+SAW 1.5.1 (1f227d9 (release tag v1.5.1))
+DATE 2026-12-05T08:36:48Z
+Loading file "codedec51_3.saw"
+----------Counterexample----------
+  a: 173
+  b: 103
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   codedec51_3.saw:23:98-23:100 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:23:8-23:100 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:23:1-23:100 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 49321
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   codedec51_3.saw:36:93-36:95 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:36:8-36:95 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:36:1-36:95 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: 189
+  b: 214
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   codedec51_3.saw:38:114-38:116 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:38:8-38:116 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:38:1-38:116 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 94
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   codedec51_3.saw:40:111-40:113 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:40:8-40:113 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:40:1-40:113 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 171
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   codedec51_3.saw:42:105-42:107 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:42:8-42:107 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:42:1-42:107 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  s0: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  cdw: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:91:69-91:77 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:91:8-91:77 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:91:1-91:77 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  poly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  pw: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:101:74-101:82 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:101:8-101:82 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:101:1-101:82 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   codedec51_3.saw:112:55-112:84 in pos_tac
+   codedec51_3.saw:114:80-114:87 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:114:8-114:87 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:114:1-114:87 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   codedec51_3.saw:123:62-123:99 in bi_tac
+   codedec51_3.saw:125:72-125:78 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:125:8-125:78 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:125:1-125:78 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  cdw: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+215,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  syn: [2224,
+116,
+64866,
+32589,
+1396,
+48284,
+7,
+64352,
+20510,
+64205,
+65284,
+1,
+6168,
+217,
+4,
+159,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  sigma: [0,
+30506,
+53033,
+753,
+32936,
+63538,
+17253,
+49020,
+1218,
+45051,
+354,
+79,
+65281,
+59209,
+65440,
+65441,
+65535]
+  pos: [18, 4, 0, 2, 2, 2, 2, 2, 3, 0, 2, 2, 2, 2, 2, 128, 1, 0, 8, 16, 128, 16, 8, 2]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   codedec51_3.saw:139:69-139:113 in ce_tac
+   codedec51_3.saw:141:79-141:85 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:141:8-141:85 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:141:1-141:85 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:161:64-161:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:161:8-161:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:161:1-161:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:162:64-162:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:162:8-162:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:162:1-162:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:163:64-163:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:163:8-163:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:163:1-163:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:164:64-164:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:164:8-164:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:164:1-164:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:165:64-165:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:165:8-165:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:165:1-165:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:166:64-166:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:166:8-166:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:166:1-166:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:167:64-167:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:167:8-167:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:167:1-167:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:168:64-168:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:168:8-168:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:168:1-168:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:169:64-169:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:169:8-169:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:169:1-169:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:170:64-170:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:170:8-170:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:170:1-170:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:171:65-171:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:171:8-171:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:171:1-171:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:172:65-172:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:172:8-172:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:172:1-172:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:173:65-173:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:173:8-173:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:173:1-173:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:174:65-174:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:174:8-174:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:174:1-174:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:175:65-175:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:175:8-175:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:175:1-175:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:176:65-176:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:176:8-176:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:176:1-176:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:177:65-177:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:177:8-177:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:177:1-177:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:178:65-178:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:178:8-178:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:178:1-178:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:179:65-179:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:179:8-179:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:179:1-179:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:180:65-180:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:180:8-180:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:180:1-180:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:181:65-181:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:181:8-181:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:181:1-181:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:182:65-182:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:182:8-182:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:182:1-182:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:183:65-183:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:183:8-183:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:183:1-183:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:184:65-184:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:184:8-184:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:184:1-184:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:185:65-185:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:185:8-185:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:185:1-185:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:186:65-186:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:186:8-186:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:186:1-186:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:187:65-187:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:187:8-187:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:187:1-187:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:188:65-188:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:188:8-188:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:188:1-188:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:189:65-189:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:189:8-189:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:189:1-189:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:190:65-190:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:190:8-190:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:190:1-190:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:191:65-191:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:191:8-191:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:191:1-191:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  sigma_mu: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  x_sigma_rho: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  st: [0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:192:65-192:73 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:192:8-192:73 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:192:1-192:73 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  syn: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   codedec51_3.saw:202:47-202:69 in bm_tac
+   codedec51_3.saw:204:88-204:94 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:204:8-204:94 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:204:1-204:94 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  cdw: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   codedec51_3.saw:219:47-219:68 in dec_tac
+   codedec51_3.saw:221:95-221:102 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:221:8-221:102 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:221:1-221:102 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  msg: [255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255,
+255]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:241:74-241:82 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:241:8-241:82 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:241:1-241:82 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  s: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:253:73-253:81 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:253:8-253:81 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:253:1-253:81 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: [65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535,
+65535]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:266:64-266:72 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:266:8-266:72 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:266:1-266:72 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  t: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:277:68-277:76 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:277:8-277:76 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:277:1-277:76 (at top level)
+Proof failed.
+
+codedec51_3.saw:280:5-280:13: Warning: Redeclaration of dec_spec
+codedec51_3.saw:208:5-208:13: Warning: Previous declaration was here
+----------Counterexample----------
+  c: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   codedec51_3.saw:290:84-290:92 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:290:8-290:92 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:290:1-290:92 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  em: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   codedec51_3.saw:307:45-307:65 in cd_tac
+   codedec51_3.saw:309:76-309:82 in (callback)
+   (builtin) in llvm_verify
+   codedec51_3.saw:309:8-309:82 in (callback)
+   (builtin) in fails
+   codedec51_3.saw:309:1-309:82 (at top level)
+Proof failed.
+
+saw-guard: exit 0, peak 6244 MB
+saw exit 0

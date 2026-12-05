@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Run one SAW script and keep the evidence: proof/<dir>/logs/<script>.log records the SHA-256 of the
+# bitcode the script loads, the SAW version and the full output, then scripts/saw_evidence.py checks
+# that every `fails` line was rejected with a counterexample. Runs that use another run's result
+# (decrypt51 assumes the vect_mul spec vmul51 proves) can be matched by the bitcode hash in both logs.
+#
+# Usage: scripts/run_saw_logged.sh proof/hqc51/decrypt51_1.saw [CRYPTOLPATH]
+# If ~/Documents/assay-private/tools/saw-guard.sh exists it is used (20 GB cap, one job at a time).
+set -uo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+script="$1"
+cpath="${2:-$ROOT/model/cryptol/hqc51:$ROOT/model/cryptol/hqc}"
+dir="$(dirname "$script")"; name="$(basename "$script" .saw)"
+mkdir -p "$dir/logs"
+log="$dir/logs/$name.log"
+bc_rel="$(sed -n 's/^m <- llvm_load_module "\(.*\)";/\1/p' "$script" | head -1)"
+bc="$(cd "$dir" && cd "$(dirname "$bc_rel")" && pwd)/$(basename "$bc_rel")"
+{
+  echo "SCRIPT $script"
+  echo "BITCODE $bc_rel sha256 $(shasum -a 256 "$bc" | cut -d' ' -f1)"
+  echo "SAW $("$ROOT/.tools/bin/saw" --version 2>&1 | head -1)"
+  echo "DATE $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} > "$log"
+guard="$HOME/Documents/assay-private/tools/saw-guard.sh"
+if [ -x "$guard" ]; then run=("$guard" -m 20); else run=(); fi
+(cd "$dir" && CRYPTOLPATH="$cpath" "${run[@]}" "$ROOT/.tools/bin/saw" -v 3 "$(basename "$script")") >> "$log" 2>&1
+rc=$?
+echo "saw exit $rc" >> "$log"
+[ "$rc" -eq 0 ] || { echo "FAILED: $script (exit $rc), see $log"; exit 1; }
+python3 scripts/saw_evidence.py "$script" "$log"

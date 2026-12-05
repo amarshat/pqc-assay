@@ -1,0 +1,11 @@
+/* HQC v5.1.0 PKE decryption as the composition the decrypt51_<p>.saw proofs show the C computes:
+   decode (v xor the first W words of mul y u), with decode = rsDecode after rmDecode51 and mul the
+   multiplier (vect_mul is proved equal to KM<p>.vmul). The three components are parameters so that
+   this file lifts with no imports; the SAW spec and the Isabelle theorem instantiate the same
+   definition with the same components. */
+module Dec51M where
+
+pkeDec51 : {w, nw, k} (fin w, fin nw, nw >= w) =>
+           ([w][64] -> [k][8]) -> ([nw][64] -> [nw][64] -> [nw][64]) ->
+           [nw][64] -> [nw][64] -> [w][64] -> [k][8]
+pkeDec51 decode mul y u v = decode (v ^ take`{w} (mul y u))

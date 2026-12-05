@@ -7,6 +7,7 @@ session HQC_RS51 = HQC_RS +
     GF256B
     RS51
     RSDec51
+    Dec51M
     GF_Bridge
     GF8_Pow
     BM_Word
