@@ -1887,45 +1887,80 @@ Faults: A-HQC-DEC51-F.
 v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 decoder results
 (A-HQC items 19 and 20) stand for v5.0.0.
 
-Current status (2026-12-05; this block supersedes any "not yet" in the dated items below).
-- Proved, C to model (SAW, hqc-1/3/5): `hqc_pke_decrypt_split` writes
-  `pkeDec51 (rsDecode . rmDecode51) vmul (dkToY dk) u v` (`model/cryptol/hqc51/Dec51M.cry`), with
-  `code_decode_split`, `reed_muller_decode`, every Reed-Solomon decoding step, `reed_solomon_encode`
-  (`isRS`, message in the top k bytes) and `vect_mul` (`vmul51_<p>.saw`, assumed in the decrypt run
-  by its spec) proved. Each run's log, with the SHA-256 of the bitcode it loaded, is in
-  `proof/hqc51/logs/`, and `scripts/saw_evidence.py` checks that every `fails` line was rejected with
-  a counterexample at that line (`scripts/run_saw_logged.sh`).
-- Proved, model to mathematics (Isabelle, sessions `HQC_RS51` and `HQC_FINAL`): `rsDecode51`,
-  `code_decode51_correct_full`, `decode51_noise`, `noise_poly`, `decrypt51_hqc1/3/5` and
-  `decrypt51_pke_hqc1/3/5`. The last state the conclusion on `pkeDec51`, the same lifted definition
-  the SAW decrypt spec uses, instantiated with the same components (`rsDecode`, `rmDecode51`, `vmul`);
-  `Dec51M.thy` is lift-checked. Gates `RS51_Gate` and `Final_Gate` check oracles, proof holes and
-  non-definitional axioms; `scripts/isabelle_gate_negtest.py` plants a hole in five lemmas (in a copy
-  of the sessions) and requires each gate failure, with a control build that passes.
-- Assumed: the y sampler `hqc_dk_pke_from_string` (spec assumed, output an uninterpreted function);
-  `is_zero` and `make_nonzero_mask` as shipped (empty inline asm; proved on the asm-free build).
-- Tested, not proved: that the split forms (`bm_iter` and the renamed callers in
-  `proof/hqc51/*split*.c`) equal the vendored functions (`rs_split51_test.c`, 4000 cases per set).
-- Proved, encryption C to model (SAW, `proof/hqc51/encrypt51_<p>.saw`, 2026-12-05): `hqc_pke_encrypt`
-  writes `pkeEnc51 vmul (rmEncode51 (rsEnc51 g msg)) r1 r2 e h s` (`Dec51M.cry`), where r2, e, r1 are
-  the three `vect_sample_fixed_weight2` outputs threaded through the XOF state from `xof_init(theta)`,
-  h = `randVec (xofInit (seed of ek))` and s the key bytes after the seed. ASSUMED there (SHAKE256):
-  `xof_init`, `vect_sample_fixed_weight2` (spec requires a zero output buffer: the C ORs into it, and
-  every caller passes zero) and `vect_set_random`, as `Dec51.cry` primitives; `vect_mul` as proved by
-  `vmul51_<p>.saw` on the same bitcode (hashes in the logs agree). `reed_solomon_encode` is proved twice
-  on the C: equal to `rsEnc51 g` (`model/cryptol/hqc51/RSEnc51.cry`, the C's LFSR) and writing a
-  codeword with roots 3^1 .. 3^2t and the message in its top k bytes. That `rsEnc51 g msg` itself has
-  that property is the combination of those two proofs (same function, same precondition), done by
-  hand; SAW did not finish proving it directly of the model in an hour (rme).
-- End to end at the model level (`PKE51.pke51_hqc1/3/5`): for any codeword cs with `isRS cs` and the
-  message in its top k bytes (cs = `rsEnc51 g msg` by the above), decrypting `pkeEnc51 vmul
-  (rmEncode51 cs) r1 r2 e h s` with the y of the keygen identity gives the message back, under the
-  hypotheses below.
-- Hypotheses of the final theorem, not verified: keygen (s = x + h y mod x^n - 1; `hqc_pke_keygen` is
-  not verified), deg y, r1, r2, h, e < n, and the noise bound (at most t
-  Reed-Muller blocks of Truncate(x r2 + r1 y + e) of weight 32 n2 / 128 or more). The bound is a
-  sufficient condition: the Reed-Muller decoder often succeeds beyond it, so it is not the
-  decryption-failure event, and its probability is not addressed.
+Current status (2026-12-06; this block supersedes any "not yet" in the dated items below).
+
+Main theorem (`PKE51.pke51_kg_hqc1/3/5`, session `HQC_FINAL`, with the SAW results below): for the C
+`hqc_pke_keygen`, `hqc_pke_encrypt` and `hqc_pke_decrypt` (split form), decryption returns the message
+when (H1) x, y, h, r1, r2, e have degree below n, and (H2) for the received word w with
+Pl(w) = Pl(RM(cs)) + Truncate(x r2 + r1 y + e) (cs the Reed-Solomon codeword of the message), at most t
+bytes of `rmDecode51 w` differ from cs, i.e. at most t Reed-Muller block decoding errors. (H2) is the
+event HQC's decryption-failure analysis bounds; its probability is not addressed here.
+
+Correction (2026-12-06). Until this date the theorems used a stronger hypothesis: at most t
+Reed-Muller blocks of the noise have weight 32 mult or more (the unique-decoding radius). That
+hypothesis is almost never true for honest HQC ciphertexts: the noise has density about 0.34 (hqc-1)
+to 0.37 (hqc-5), so the expected block weight (132, 232, 239) is above the threshold (96, 160, 160) in
+nearly every block. The statements were correct but applied to almost no real decryption. The
+unique-decoding result is kept as a lemma (`Noise51.heavy_imp_sym`: the old hypothesis implies (H2));
+the theorems now take (H2).
+
+- Proved, C to model (SAW, hqc-1/3/5, logs in `proof/hqc51/logs/` with the SHA-256 of the bitcode
+  each run loaded; `scripts/saw_evidence.py` checks every `fails` line was rejected with a
+  counterexample at that line):
+  - `decrypt51_<p>.saw`: `hqc_pke_decrypt_split` writes
+    `pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v` (`Dec51M.cry`), with
+    `code_decode_split`, `reed_muller_decode`, every Reed-Solomon decoding step and
+    `hqc_dk_pke_from_string` proved (the last from the assumed `xof_init` and
+    `vect_sample_fixed_weight1`: `dkToY w dk = sampleW1 (xofInit dk) w`, `Dec51.cry`). 52/54/80
+    mutants, peak 4.0/5.9/10.3 GB.
+  - `encrypt51_<p>.saw`: `hqc_pke_encrypt` writes `pkeEnc51 vmul (rmEncode51 (rsEnc51 g msg)) r1 r2 e
+    h s`, r2, e, r1 the three `vect_sample_fixed_weight2` draws from `xof_init(theta)`, h =
+    `randVec (xofInit (take 32 ek))`, s = `bytesToWords (drop 32 ek)`. 14/14/14 mutants.
+  - `keygen51_<p>.saw`: `hqc_pke_keygen` writes `keyGen51 vmul omega seed` (`Dec51.cry`): dk =
+    seed_dk, ek = seed_ek followed by the first nb bytes of s = x ^ vmul y h, where (seed_dk, seed_ek)
+    = `hashI seed`, y and then x are the two weight-omega draws from `xofInit seed_dk` (y is the same
+    term `dkToY` gives decryption), h = `randVec (xofInit seed_ek)`. Also the byte lemma:
+    `bytesToWords (take nb (wordsToBytes s)) == s` for every s with no bits at or above 8 nb. 4/4/4
+    mutants, peak 0.2/0.3/0.4 GB.
+  - `vect_mul` (`vmul51_<p>.saw`) is proved in its own run and assumed by its spec in the decrypt,
+    encrypt and keygen runs on the same bitcode; the hashes in the logs agree (compared by reading,
+    not by a script).
+- ASSUMED, not verified (SHAKE256), as uninterpreted `Dec51.cry` primitives: `hash_i` (reads the
+  32-byte seed, writes 64 bytes), `xof_init`, `vect_sample_fixed_weight1` and
+  `vect_sample_fixed_weight2` (specs require a zero output buffer: the C ORs the support into it, and
+  every caller passes zero, which SAW checks at each call), and `vect_set_random`. The theorem holds
+  for any functions in their place; (H1) is a hypothesis about their outputs (the C masks h and the
+  samplers write supports below n, but this is not proved).
+- Proved, model to mathematics (Isabelle, sessions `HQC_RS51`, `HQC_FINAL`): `rsDecode51`,
+  `code_decode51_correct_full`, `decode51_noise`, `noise_poly`, `Noise51.decode51_sym` (Reed-Solomon
+  decoding from at most t Reed-Muller symbol errors), `heavy_imp_sym`, `decrypt51_hqc1/3/5`,
+  `decrypt51_pke_hqc1/3/5`, `pke51_hqc1/3/5`, `kg51_hqc1/3/5` (from s = x ^ vmul y h and deg x, y,
+  h < n: Pl(s) = (x + h y) mod (x^n - 1) and deg s < n) and `pke51_kg_hqc1/3/5`. Gates `RS51_Gate`
+  and `Final_Gate` reject oracles, proof holes and non-definitional axioms;
+  `scripts/isabelle_gate_negtest.py` plants a hole in eight lemmas in a copy of the sessions and
+  requires each gate failure, with a control build that passes.
+- Composed by hand (matching terms, not checked by a tool):
+  1. `rsEnc51 g msg` has the codeword property (`isRS`, message in the top k bytes): from the two SAW
+     specs of `reed_solomon_encode` with the same precondition (`encrypt51` functional,
+     `rsenc51` property). Proving it of the model directly did not finish in an hour (rme).
+  2. The Isabelle theorems take x, y, h, r1, r2, e, cs as variables; that they are instantiated with
+     the SAW terms (`keyGen51`, `encSample51`, `dkToY`, `rsEnc51`) is read off, since `Dec51.cry` is
+     not lifted. In particular s = x ^ vmul y h (`keyGen51`) matches the hypothesis of `kg51_hqc<p>`.
+  3. The byte lemma's hypothesis (no bits of s at or above 8 nb) follows from deg s < n
+     (`kg51_hqc<p>`(2)), n <= 8 nb; the two forms are matched by reading.
+  4. The buffers one C call writes are the ones the next reads (ek from keygen to encrypt, dk to
+     decrypt, u and v from encrypt to decrypt): there is no verified harness calling the three in
+     sequence.
+- Assumed (asm): `is_zero` and `make_nonzero_mask` as shipped (empty inline asm; proved on the
+  asm-free build).
+- Tested, not proved: that the split forms equal the vendored functions. `rs_split51_test.c` compares
+  `compute_error_locator_polynomial_split` and `reed_solomon_decode_split` with the originals (2000 +
+  2000 cases per set); `code_decode_split` and `hqc_pke_decrypt_split` are covered only by the
+  generator's check that every line other than the marked glue is cut verbatim from the vendored file.
+- Bitcode: the decrypt/encrypt/keygen unit (`build/hqc51/decrypt51_<p>.bc`) is compiled by Homebrew
+  clang 22 for x86_64 at -O0 (`DEC_CC`); the decoder-only runs (`rsdec51`, `rmdec51`, `rsenc51`,
+  `codedec51`) use the default `CLANG` (Apple clang, host arm64). The main chain does not depend on
+  the latter: `decrypt51` and `encrypt51` re-prove the decoder and encoder on the x86_64 unit.
 - Not checked against the HQC specification document: the field (0x11B, alpha = 3), the bit order and
   the parameters are taken from the vendored C (`gf.h`, `parameters.h`).
 
@@ -2152,11 +2187,9 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
        20 GB guard. vmul51 exit 0 at hqc-1/3/5, every mutant rejected (14, 16, 16), peak 10.7/10.6/18.2 GB
        on the logged re-run and 19.9 GB at hqc-5 on the first run (hqc-5
        is within 0.1 GB of the guard).
-     - ASSUMED, not verified: `hqc_dk_pke_from_string` (SHAKE256 and fixed-weight sampling of y from
-       the 32-byte key). Its spec says it writes `dkToY dk`, where `dkToY` is a Cryptol `primitive`
-       with no definition (`model/cryptol/hqc51/Dec51.cry`) and stays uninterpreted in every proof, so
-       the result holds for whatever function the sampler computes. Nothing about y (weight, support)
-       is used.
+     - (2026-12-05, superseded 2026-12-06: `hqc_dk_pke_from_string` is now proved from the assumed
+       `xof_init` and `vect_sample_fixed_weight1`; see the current-status block.) Was ASSUMED: its spec
+       said it writes `dkToY dk`, a Cryptol `primitive` with no definition.
      - The SAW postcondition is an inline Cryptol term composing lifted functions (`rsDecode`,
        `rmDecode51`, `vmul`); it is not itself a lifted definition, because `vmul` lives in the `HQC`
        session and the decoder models in `HQC_RS51`. The Isabelle theorems state the same term; that

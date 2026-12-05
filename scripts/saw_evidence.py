@@ -3,6 +3,7 @@
 with a counterexample, each exactly once, and nothing else may have failed.
 
 SAW prints a mutant's counterexample, then "== Anticipated failure message ==", then a stack trace
+(for prove_print on a Cryptol property the counterexample comes after the trace, as "Invalid: [...]")
 whose last frame is the script line ("<script>:<line>:<col>-... (at top level)"). For each such
 marker this script requires a counterexample between it and the previous marker and a top-level
 frame on a line of the script that starts with `fails (`. A `fails` that passes because of a type
@@ -27,8 +28,11 @@ def main():
     seen = []
     for k in range(1, len(parts)):
         before, after = parts[k - 1], parts[k]
-        if '----------Counterexample----------' not in before[before.rfind('Proof failed.') if k > 1 else 0:]:
-            errors.append(f'failure {k}: no counterexample before the marker')
+        cex_llvm = '----------Counterexample----------' in before[before.rfind('Proof failed.') if k > 1 else 0:]
+        # prove_print on a Cryptol property reports its counterexample after the trace: "Invalid: [x = ...]".
+        cex_prove = '(builtin) in prove_print' in after[:2000] and re.search(r'^Invalid: \[', after, re.M) is not None
+        if not (cex_llvm or cex_prove):
+            errors.append(f'failure {k}: no counterexample for this failure')
         m = re.search(re.escape(name) + r':(\d+):\d+-\d+:\d+ \(at top level\)', after[:2000])
         if not m:
             errors.append(f'failure {k}: no top-level frame in {name}')

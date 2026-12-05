@@ -3,10 +3,11 @@ theory PKE51
 begin
 
 text \<open>HQC v5.1.0 PKE correctness at the model level: decrypting what pkeEnc51 (the definition
-  encrypt51_<p>.saw proves hqc_pke_encrypt computes) produces gives the message back, when the
-  codeword cs satisfies isRS and carries the message in its top k bytes (what encrypt51_<p>.saw proves of the codeword reed_solomon_encode writes), the public key satisfies the
-  keygen identity s = x + h y (keygen is not verified), the vectors have degree below n, and at most
-  t Reed-Muller blocks of Truncate(x r2 + r1 y + e) have weight 32 n2 / 128 or more.\<close>
+  encrypt51_<p>.saw proves hqc_pke_encrypt computes) produces gives the message back, when the codeword
+  cs satisfies isRS and carries the message in its top k bytes, the vectors have degree below n, and at
+  most t Reed-Muller blocks of the received word decode wrongly. pke51_hqc<p> takes the keygen identity
+  s = x + h y as a hypothesis; pke51_kg_hqc<p> derives it from s = x ^ vmul y h, which keygen51_<p>.saw
+  proves hqc_pke_keygen computes.\<close>
 
 lemma Pl_lt_n: "degree P < n \<Longrightarrow> (P :: gf2 poly) mod (monom 1 n - 1) = P"
 proof (cases "P = 0")
@@ -49,7 +50,8 @@ theorem pke51_hqc1:
     and dy: "degree (Pl (L y)) < 17669" and dr1: "degree (Pl (L r1)) < 17669"
     and dr2: "degree (Pl (L r2)) < 17669" and dh: "degree (Pl (L h)) < 17669"
     and de: "degree (Pl (L e)) < 17669"
-    and nb: "card {i. i < 46 \<and> 96 \<le> bw 3 En i} \<le> 15"
+    and nb: "\<forall>w :: (46 * (2 * 3), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{46,3} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{46,3} w)) (seq_to_list cs)) \<le> 15"
   shows "seq_to_list (pkeDec51`{276,277,16} (\<lambda>r. rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r)))
             KM1.vmul y (fst uv) (snd uv)) = seq_to_list msg"
 proof -
@@ -113,7 +115,8 @@ theorem pke51_hqc3:
     and dy: "degree (Pl (L y)) < 35851" and dr1: "degree (Pl (L r1)) < 35851"
     and dr2: "degree (Pl (L r2)) < 35851" and dh: "degree (Pl (L h)) < 35851"
     and de: "degree (Pl (L e)) < 35851"
-    and nb: "card {i. i < 56 \<and> 160 \<le> bw 5 En i} \<le> 16"
+    and nb: "\<forall>w :: (56 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{56,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{56,5} w)) (seq_to_list cs)) \<le> 16"
   shows "seq_to_list (pkeDec51`{560,561,24} (\<lambda>r. rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r)))
             KM3.vmul y (fst uv) (snd uv)) = seq_to_list msg"
 proof -
@@ -177,7 +180,8 @@ theorem pke51_hqc5:
     and dy: "degree (Pl (L y)) < 57637" and dr1: "degree (Pl (L r1)) < 57637"
     and dr2: "degree (Pl (L r2)) < 57637" and dh: "degree (Pl (L h)) < 57637"
     and de: "degree (Pl (L e)) < 57637"
-    and nb: "card {i. i < 90 \<and> 160 \<le> bw 5 En i} \<le> 29"
+    and nb: "\<forall>w :: (90 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{90,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{90,5} w)) (seq_to_list cs)) \<le> 29"
   shows "seq_to_list (pkeDec51`{900,901,32} (\<lambda>r. rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r)))
             KM5.vmul y (fst uv) (snd uv)) = seq_to_list msg"
 proof -
@@ -229,6 +233,123 @@ proof -
             KM5.vmul y (fst uv) (snd uv)) = drop 58 (seq_to_list cs)"
     by (rule decrypt51_pke_hqc5[OF dy du rs U[unfolded R1_def H_def R2_def Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]])
   show ?thesis using d top by simp
+qed
+
+text \<open>Keygen (keygen51_1.saw proves hqc_pke_keygen writes s = x + vmul y h): the keygen identity and the
+  degree bound of s follow from deg x, y, h < n.\<close>
+
+theorem kg51_hqc1:
+  fixes h x y :: "(277, (64, bool) seq) seq"
+  defines "s \<equiv> map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b')) (zip_seq x (KM1.vmul y h))"
+  assumes dx: "degree (Pl (L x)) < 17669" and dy: "degree (Pl (L y)) < 17669" and dh: "degree (Pl (L h)) < 17669"
+  shows "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 17669 - 1)" and "degree (Pl (L s)) < 17669"
+proof -
+  have Ls: "L s = map2 (XOR) (L x) (L (KM1.vmul y h))" unfolding s_def by (rule L_xor_ms)
+  have "Pl (L s) = Pl (L x) + Pl (L (KM1.vmul y h))" unfolding Ls by (subst Pl_xor) simp_all
+  also have "\<dots> = Pl (L x) + (Pl (L y) * Pl (L h)) mod (monom 1 17669 - 1)" by (simp add: HQC_P1.vmul_correct[OF dy dh])
+  also have "\<dots> = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 17669 - 1)"
+    by (simp add: poly_mod_add_left Pl_lt_n[OF dx] mult.commute)
+  finally show kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 17669 - 1)" .
+  show "degree (Pl (L s)) < 17669" using deg_mod_lt[of 17669 "Pl (L x) + Pl (L h) * Pl (L y)"] kg by auto
+qed
+
+theorem pke51_kg_hqc1:
+  fixes r1 r2 e h x y :: "(277, (64, bool) seq) seq" and cs :: "(46, (8, bool) seq) seq" and msg :: "(16, (8, bool) seq) seq"
+  defines "s \<equiv> map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b')) (zip_seq x (KM1.vmul y h))"
+  defines "uv \<equiv> pkeEnc51`{276,277} KM1.vmul (coerce_seq_len (rmEncode51`{46,3} cs)) r1 r2 e h s"
+  defines "Nm \<equiv> monom (1 :: gf2) 17669 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 276)"
+  defines "En \<equiv> ((Pl (L x) * Pl (L r2) + Pl (L r1) * Pl (L y) + Pl (L e)) mod Nm) mod Tm"
+  assumes rs: "isRS`{46,15} cs" and top: "drop 30 (seq_to_list cs) = seq_to_list msg"
+    and dx: "degree (Pl (L x)) < 17669"
+    and dy: "degree (Pl (L y)) < 17669" and dr1: "degree (Pl (L r1)) < 17669"
+    and dr2: "degree (Pl (L r2)) < 17669" and dh: "degree (Pl (L h)) < 17669"
+    and de: "degree (Pl (L e)) < 17669"
+    and nb: "\<forall>w :: (46 * (2 * 3), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{46,3} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{46,3} w)) (seq_to_list cs)) \<le> 15"
+  shows "seq_to_list (pkeDec51`{276,277,16} (\<lambda>r. rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r)))
+            KM1.vmul y (fst uv) (snd uv)) = seq_to_list msg"
+proof -
+  have kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 17669 - 1)"
+    unfolding s_def by (rule kg51_hqc1(1)[OF dx dy dh])
+  show ?thesis using rs top kg dy dr1 dr2 dh de nb unfolding uv_def Nm_def Tm_def En_def by (rule pke51_hqc1)
+qed
+
+text \<open>Keygen (keygen51_3.saw proves hqc_pke_keygen writes s = x + vmul y h): the keygen identity and the
+  degree bound of s follow from deg x, y, h < n.\<close>
+
+theorem kg51_hqc3:
+  fixes h x y :: "(561, (64, bool) seq) seq"
+  defines "s \<equiv> map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b')) (zip_seq x (KM3.vmul y h))"
+  assumes dx: "degree (Pl (L x)) < 35851" and dy: "degree (Pl (L y)) < 35851" and dh: "degree (Pl (L h)) < 35851"
+  shows "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 35851 - 1)" and "degree (Pl (L s)) < 35851"
+proof -
+  have Ls: "L s = map2 (XOR) (L x) (L (KM3.vmul y h))" unfolding s_def by (rule L_xor_ms)
+  have "Pl (L s) = Pl (L x) + Pl (L (KM3.vmul y h))" unfolding Ls by (subst Pl_xor) simp_all
+  also have "\<dots> = Pl (L x) + (Pl (L y) * Pl (L h)) mod (monom 1 35851 - 1)" by (simp add: HQC_P3.vmul_correct[OF dy dh])
+  also have "\<dots> = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 35851 - 1)"
+    by (simp add: poly_mod_add_left Pl_lt_n[OF dx] mult.commute)
+  finally show kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 35851 - 1)" .
+  show "degree (Pl (L s)) < 35851" using deg_mod_lt[of 35851 "Pl (L x) + Pl (L h) * Pl (L y)"] kg by auto
+qed
+
+theorem pke51_kg_hqc3:
+  fixes r1 r2 e h x y :: "(561, (64, bool) seq) seq" and cs :: "(56, (8, bool) seq) seq" and msg :: "(24, (8, bool) seq) seq"
+  defines "s \<equiv> map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b')) (zip_seq x (KM3.vmul y h))"
+  defines "uv \<equiv> pkeEnc51`{560,561} KM3.vmul (coerce_seq_len (rmEncode51`{56,5} cs)) r1 r2 e h s"
+  defines "Nm \<equiv> monom (1 :: gf2) 35851 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 560)"
+  defines "En \<equiv> ((Pl (L x) * Pl (L r2) + Pl (L r1) * Pl (L y) + Pl (L e)) mod Nm) mod Tm"
+  assumes rs: "isRS`{56,16} cs" and top: "drop 32 (seq_to_list cs) = seq_to_list msg"
+    and dx: "degree (Pl (L x)) < 35851"
+    and dy: "degree (Pl (L y)) < 35851" and dr1: "degree (Pl (L r1)) < 35851"
+    and dr2: "degree (Pl (L r2)) < 35851" and dh: "degree (Pl (L h)) < 35851"
+    and de: "degree (Pl (L e)) < 35851"
+    and nb: "\<forall>w :: (56 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{56,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{56,5} w)) (seq_to_list cs)) \<le> 16"
+  shows "seq_to_list (pkeDec51`{560,561,24} (\<lambda>r. rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r)))
+            KM3.vmul y (fst uv) (snd uv)) = seq_to_list msg"
+proof -
+  have kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 35851 - 1)"
+    unfolding s_def by (rule kg51_hqc3(1)[OF dx dy dh])
+  show ?thesis using rs top kg dy dr1 dr2 dh de nb unfolding uv_def Nm_def Tm_def En_def by (rule pke51_hqc3)
+qed
+
+text \<open>Keygen (keygen51_5.saw proves hqc_pke_keygen writes s = x + vmul y h): the keygen identity and the
+  degree bound of s follow from deg x, y, h < n.\<close>
+
+theorem kg51_hqc5:
+  fixes h x y :: "(901, (64, bool) seq) seq"
+  defines "s \<equiv> map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b')) (zip_seq x (KM5.vmul y h))"
+  assumes dx: "degree (Pl (L x)) < 57637" and dy: "degree (Pl (L y)) < 57637" and dh: "degree (Pl (L h)) < 57637"
+  shows "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 57637 - 1)" and "degree (Pl (L s)) < 57637"
+proof -
+  have Ls: "L s = map2 (XOR) (L x) (L (KM5.vmul y h))" unfolding s_def by (rule L_xor_ms)
+  have "Pl (L s) = Pl (L x) + Pl (L (KM5.vmul y h))" unfolding Ls by (subst Pl_xor) simp_all
+  also have "\<dots> = Pl (L x) + (Pl (L y) * Pl (L h)) mod (monom 1 57637 - 1)" by (simp add: HQC_P5.vmul_correct[OF dy dh])
+  also have "\<dots> = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 57637 - 1)"
+    by (simp add: poly_mod_add_left Pl_lt_n[OF dx] mult.commute)
+  finally show kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 57637 - 1)" .
+  show "degree (Pl (L s)) < 57637" using deg_mod_lt[of 57637 "Pl (L x) + Pl (L h) * Pl (L y)"] kg by auto
+qed
+
+theorem pke51_kg_hqc5:
+  fixes r1 r2 e h x y :: "(901, (64, bool) seq) seq" and cs :: "(90, (8, bool) seq) seq" and msg :: "(32, (8, bool) seq) seq"
+  defines "s \<equiv> map_seq (\<lambda>(a', b'). map_seq (\<lambda>(a', b'). a' = (\<not> b')) (zip_seq a' b')) (zip_seq x (KM5.vmul y h))"
+  defines "uv \<equiv> pkeEnc51`{900,901} KM5.vmul (coerce_seq_len (rmEncode51`{90,5} cs)) r1 r2 e h s"
+  defines "Nm \<equiv> monom (1 :: gf2) 57637 - 1" and "Tm \<equiv> monom (1 :: gf2) (64 * 900)"
+  defines "En \<equiv> ((Pl (L x) * Pl (L r2) + Pl (L r1) * Pl (L y) + Pl (L e)) mod Nm) mod Tm"
+  assumes rs: "isRS`{90,29} cs" and top: "drop 58 (seq_to_list cs) = seq_to_list msg"
+    and dx: "degree (Pl (L x)) < 57637"
+    and dy: "degree (Pl (L y)) < 57637" and dr1: "degree (Pl (L r1)) < 57637"
+    and dr2: "degree (Pl (L r2)) < 57637" and dh: "degree (Pl (L h)) < 57637"
+    and de: "degree (Pl (L e)) < 57637"
+    and nb: "\<forall>w :: (90 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{90,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{90,5} w)) (seq_to_list cs)) \<le> 29"
+  shows "seq_to_list (pkeDec51`{900,901,32} (\<lambda>r. rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r)))
+            KM5.vmul y (fst uv) (snd uv)) = seq_to_list msg"
+proof -
+  have kg: "Pl (L s) = (Pl (L x) + Pl (L h) * Pl (L y)) mod (monom 1 57637 - 1)"
+    unfolding s_def by (rule kg51_hqc5(1)[OF dx dy dh])
+  show ?thesis using rs top kg dy dr1 dr2 dh de nb unfolding uv_def Nm_def Tm_def En_def by (rule pke51_hqc5)
 qed
 
 end

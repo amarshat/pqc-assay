@@ -84,18 +84,63 @@ qed
 context includes cryptol_syntax begin
 
 text \<open>Decoding a received word r whose polynomial is the encoded codeword plus a noise polynomial En:
-  if at most t Reed-Muller blocks of En have weight 32 * mult or more, the message comes back.\<close>
+  if at most t bytes of the Reed-Muller decoding of that word are wrong, the message comes back
+  (decode51_poly, below).\<close>
 
-theorem decode51_poly:
-  fixes cs :: "('n1::len, (8, bool) seq) seq" and r :: "('n1 * (2 * 'mult::len), (64, bool) seq) seq"
-    and En :: "gf2 poly"
-  assumes M1: "1 \<le> LEN('mult)" and M2: "LEN('mult) \<le> 16"
-    and N: "LEN('n1) \<le> 255" and K: "LEN('k::len) \<le> LEN('n1)" and T: "LEN('t::len) \<le> 32"
+text \<open>Reed-Solomon decoding from Reed-Muller symbol errors: if at most t bytes of rmDecode51 w differ
+  from the codeword cs, rsDecode returns the top k bytes of cs. This is the event HQC's failure-rate
+  analysis bounds (Reed-Muller block decoding errors); it does not need the noise to be within the
+  Reed-Muller unique-decoding radius.\<close>
+
+theorem decode51_sym:
+  fixes cs :: "('n1::len, (8, bool) seq) seq" and w :: "('n1 * (2 * 'mult::len), (64, bool) seq) seq"
+  assumes N: "LEN('n1) \<le> 255" and K: "LEN('k::len) \<le> LEN('n1)" and T: "LEN('t::len) \<le> 32"
     and rs: "isRS`{'n1,'t} cs"
-    and hP: "Pl (L r) = Pl (L (rmEncode51`{'n1,'mult} cs)) + En"
-    and nb: "card {i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> bw LEN('mult) En i} \<le> LEN('t)"
-  shows "seq_to_list (rsDecode`{'n1,'k,'t} (rmDecode51`{'n1,'mult} r)) = drop (LEN('n1) - LEN('k)) (seq_to_list cs)"
+    and nb: "card (wrong (seq_to_list (rmDecode51`{'n1,'mult} w)) (seq_to_list cs)) \<le> LEN('t)"
+  shows "seq_to_list (rsDecode`{'n1,'k,'t} (rmDecode51`{'n1,'mult} w)) = drop (LEN('n1) - LEN('k)) (seq_to_list cs)"
 proof -
+  define c where "c = seq_to_list cs"
+  define r where "r = rmDecode51`{'n1,'mult} w"
+  define cv where "cv = map (Abs_gf8 \<circ> seq_to_word) c"
+  have lc: "length c = LEN('n1)" by (simp add: c_def)
+  have lcv: "length cv = LEN('n1)" using lc by (simp add: cv_def)
+  have es: "errset (rsv r) cv = wrong (seq_to_list r) c"
+  proof -
+    have "\<And>j. j < LEN('n1) \<Longrightarrow> (rsv r ! j \<noteq> cv ! j) = (seq_to_list r ! j \<noteq> c ! j)"
+      using lc by (auto simp: rsv_def cv_def dest: Abs_s2w_inj)
+    then show ?thesis using lc by (auto simp: errset_def wrong_def rsv_def cv_def)
+  qed
+  have nu: "card (errset (rsv r) cv) \<le> LEN('t)" unfolding es using nb by (simp add: r_def c_def)
+  have code': "\<And>i. i < 2 * LEN('t) \<Longrightarrow> poly (Poly cv) (alpha ^ (i + 1)) = 0"
+    using isRS_roots[OF T rs] by (simp add: cv_def c_def)
+  show ?thesis
+  proof (rule nth_equalityI)
+    show "length (seq_to_list (rsDecode`{'n1,'k,'t} (rmDecode51`{'n1,'mult} w))) = length (drop (LEN('n1) - LEN('k)) (seq_to_list cs))"
+      using K by simp
+    fix i assume "i < length (seq_to_list (rsDecode`{'n1,'k,'t} (rmDecode51`{'n1,'mult} w)))"
+    then have i: "i < LEN('k)" by simp
+    have "Abs_gf8 (seq_to_word (seq_to_list (rsDecode`{'n1,'k,'t} r) ! i)) = cv ! (i + LEN('n1) - LEN('k))"
+      using rsDecode51[OF N K T lcv code' nu i refl] by (simp add: len_of_alt_def)
+    also have "\<dots> = Abs_gf8 (seq_to_word (drop (LEN('n1) - LEN('k)) (seq_to_list cs) ! i))"
+      using i K lc by (simp add: cv_def c_def add.commute)
+    finally show "seq_to_list (rsDecode`{'n1,'k,'t} (rmDecode51`{'n1,'mult} w)) ! i = drop (LEN('n1) - LEN('k)) (seq_to_list cs) ! i"
+      unfolding r_def by (rule Abs_s2w_inj)
+  qed
+qed
+
+text \<open>The unique-decoding sufficient condition (at most t blocks of the noise with weight 32 mult or more)
+  implies the symbol-error condition. In HQC the noise has density about 0.35, above the radius in
+  almost every block, so this lemma is not the useful hypothesis; decode51_sym is.\<close>
+
+lemma heavy_imp_sym:
+  fixes cs :: "('n1::len, (8, bool) seq) seq" and En :: "gf2 poly"
+  assumes M1: "1 \<le> LEN('mult::len)" and M2: "LEN('mult) \<le> 16"
+    and nb: "card {i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> bw LEN('mult) En i} \<le> LEN('t::len)"
+  shows "\<forall>w :: ('n1 * (2 * 'mult), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{'n1,'mult} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{'n1,'mult} w)) (seq_to_list cs)) \<le> LEN('t)"
+proof (intro allI impI)
+  fix r :: "('n1 * (2 * 'mult), (64, bool) seq) seq"
+  assume hP: "Pl (L r) = Pl (L (rmEncode51`{'n1,'mult} cs)) + En"
   define ew where "ew = map2 Bit_Operations.xor (L r) (L (rmEncode51`{'n1,'mult} cs))"
   define e :: "w64s list" where "e = map word_to_seq ew"
   have me: "map seq_to_word e = ew" by (simp add: e_def comp_def)
@@ -112,11 +157,23 @@ proof -
   have nw: "{i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> nwt LEN('mult) e i}
           = {i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> bw LEN('mult) En i}"
     using nwt_bw[OF _ le] Pe by auto
-  show ?thesis
-    apply (rule decode51_noise[OF M1 M2 N K T rs le])
-     apply (rule hw, simp add: len_of_alt_def)
-    using nb nw by (simp add: len_of_alt_def)
+  have lw: "length (seq_to_list r) = LEN('n1) * (2 * LEN('mult))" by simp
+  have bad: "bad51 LEN('mult) (seq_to_list r) (seq_to_list cs) = {i. i < LEN('n1) \<and> 32 * int LEN('mult) \<le> nwt LEN('mult) e i}"
+    by (rule bad51_noise[OF lw le]) (use hw in \<open>simp add: len_of_alt_def\<close>)
+  show "card (wrong (seq_to_list (rmDecode51`{'n1,'mult} r)) (seq_to_list cs)) \<le> LEN('t)"
+    using rm51_wrong_card[OF M1 M2, of "seq_to_list cs" r] nb nw bad by simp
 qed
+
+theorem decode51_poly:
+  fixes cs :: "('n1::len, (8, bool) seq) seq" and r :: "('n1 * (2 * 'mult::len), (64, bool) seq) seq"
+    and En :: "gf2 poly"
+  assumes N: "LEN('n1) \<le> 255" and K: "LEN('k::len) \<le> LEN('n1)" and T: "LEN('t::len) \<le> 32"
+    and rs: "isRS`{'n1,'t} cs"
+    and hP: "Pl (L r) = Pl (L (rmEncode51`{'n1,'mult} cs)) + En"
+    and nb: "\<forall>w :: ('n1 * (2 * 'mult), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{'n1,'mult} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{'n1,'mult} w)) (seq_to_list cs)) \<le> LEN('t)"
+  shows "seq_to_list (rsDecode`{'n1,'k,'t} (rmDecode51`{'n1,'mult} r)) = drop (LEN('n1) - LEN('k)) (seq_to_list cs)"
+  by (rule decode51_sym[OF N K T rs]) (use nb hP in blast)
 
 end
 
@@ -168,7 +225,8 @@ theorem decrypt51_hqc1:
     and rs: "isRS`{46,15} cs"
     and U: "Pl (L u) = (R1 + H * R2) mod Nm"
     and V: "Pl (L v) = (Pl (L (rmEncode51`{46,3} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
-    and nb: "card {i. i < 46 \<and> 96 \<le> bw 3 En i} \<le> 15"
+    and nb: "\<forall>w :: (46 * (2 * 3), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{46,3} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{46,3} w)) (seq_to_list cs)) \<le> 15"
   shows "seq_to_list (rsDecode`{46,16,15} (rmDecode51`{46,3}
            (coerce_seq_len (logic_class.xor v (take'`{276,277 - 276,[64]} (coerce_seq_len (KM1.vmul y u))))))) = drop 30 (seq_to_list cs)"
 proof -
@@ -186,7 +244,7 @@ proof -
     show ?thesis unfolding Lc pr En_def by (rule noise_poly[OF U V dEnc])
   qed
   have d: "seq_to_list (rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r))) = drop (LEN(46) - LEN(16)) (seq_to_list cs)"
-    by (rule decode51_poly[OF _ _ _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
+    by (rule decode51_poly[OF _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
   show ?thesis unfolding r_def[symmetric] using d by (simp add: len_of_alt_def)
 qed
 
@@ -202,7 +260,8 @@ theorem decrypt51_hqc3:
     and rs: "isRS`{56,16} cs"
     and U: "Pl (L u) = (R1 + H * R2) mod Nm"
     and V: "Pl (L v) = (Pl (L (rmEncode51`{56,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
-    and nb: "card {i. i < 56 \<and> 160 \<le> bw 5 En i} \<le> 16"
+    and nb: "\<forall>w :: (56 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{56,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{56,5} w)) (seq_to_list cs)) \<le> 16"
   shows "seq_to_list (rsDecode`{56,24,16} (rmDecode51`{56,5}
            (coerce_seq_len (logic_class.xor v (take'`{560,561 - 560,[64]} (coerce_seq_len (KM3.vmul y u))))))) = drop 32 (seq_to_list cs)"
 proof -
@@ -220,7 +279,7 @@ proof -
     show ?thesis unfolding Lc pr En_def by (rule noise_poly[OF U V dEnc])
   qed
   have d: "seq_to_list (rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r))) = drop (LEN(56) - LEN(24)) (seq_to_list cs)"
-    by (rule decode51_poly[OF _ _ _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
+    by (rule decode51_poly[OF _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
   show ?thesis unfolding r_def[symmetric] using d by (simp add: len_of_alt_def)
 qed
 
@@ -236,7 +295,8 @@ theorem decrypt51_hqc5:
     and rs: "isRS`{90,29} cs"
     and U: "Pl (L u) = (R1 + H * R2) mod Nm"
     and V: "Pl (L v) = (Pl (L (rmEncode51`{90,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
-    and nb: "card {i. i < 90 \<and> 160 \<le> bw 5 En i} \<le> 29"
+    and nb: "\<forall>w :: (90 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{90,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{90,5} w)) (seq_to_list cs)) \<le> 29"
   shows "seq_to_list (rsDecode`{90,32,29} (rmDecode51`{90,5}
            (coerce_seq_len (logic_class.xor v (take'`{900,901 - 900,[64]} (coerce_seq_len (KM5.vmul y u))))))) = drop 58 (seq_to_list cs)"
 proof -
@@ -254,7 +314,7 @@ proof -
     show ?thesis unfolding Lc pr En_def by (rule noise_poly[OF U V dEnc])
   qed
   have d: "seq_to_list (rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r))) = drop (LEN(90) - LEN(32)) (seq_to_list cs)"
-    by (rule decode51_poly[OF _ _ _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
+    by (rule decode51_poly[OF _ _ _ rs hP]) (use nb in \<open>simp_all add: len_of_alt_def\<close>)
   show ?thesis unfolding r_def[symmetric] using d by (simp add: len_of_alt_def)
 qed
 
@@ -274,7 +334,8 @@ corollary decrypt51_pke_hqc1:
     and rs: "isRS`{46,15} cs"
     and U: "Pl (L u) = (R1 + H * R2) mod Nm"
     and V: "Pl (L v) = (Pl (L (rmEncode51`{46,3} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
-    and nb: "card {i. i < 46 \<and> 96 \<le> bw 3 En i} \<le> 15"
+    and nb: "\<forall>w :: (46 * (2 * 3), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{46,3} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{46,3} w)) (seq_to_list cs)) \<le> 15"
   shows "seq_to_list (pkeDec51`{276,277,16} (\<lambda>r. rsDecode`{46,16,15} (rmDecode51`{46,3} (coerce_seq_len r))) KM1.vmul y u v)
        = drop 30 (seq_to_list cs)"
   unfolding pkeDec51_def using decrypt51_hqc1[OF dy[unfolded Nm_def] du[unfolded Nm_def] rs U[unfolded Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]] by simp
@@ -290,7 +351,8 @@ corollary decrypt51_pke_hqc3:
     and rs: "isRS`{56,16} cs"
     and U: "Pl (L u) = (R1 + H * R2) mod Nm"
     and V: "Pl (L v) = (Pl (L (rmEncode51`{56,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
-    and nb: "card {i. i < 56 \<and> 160 \<le> bw 5 En i} \<le> 16"
+    and nb: "\<forall>w :: (56 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{56,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{56,5} w)) (seq_to_list cs)) \<le> 16"
   shows "seq_to_list (pkeDec51`{560,561,24} (\<lambda>r. rsDecode`{56,24,16} (rmDecode51`{56,5} (coerce_seq_len r))) KM3.vmul y u v)
        = drop 32 (seq_to_list cs)"
   unfolding pkeDec51_def using decrypt51_hqc3[OF dy[unfolded Nm_def] du[unfolded Nm_def] rs U[unfolded Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]] by simp
@@ -306,7 +368,8 @@ corollary decrypt51_pke_hqc5:
     and rs: "isRS`{90,29} cs"
     and U: "Pl (L u) = (R1 + H * R2) mod Nm"
     and V: "Pl (L v) = (Pl (L (rmEncode51`{90,5} cs)) + ((X + H * Pl (L y)) mod Nm * R2 + E) mod Nm) mod Tm"
-    and nb: "card {i. i < 90 \<and> 160 \<le> bw 5 En i} \<le> 29"
+    and nb: "\<forall>w :: (90 * (2 * 5), (64, bool) seq) seq. Pl (L w) = Pl (L (rmEncode51`{90,5} cs)) + En \<longrightarrow>
+      card (wrong (seq_to_list (rmDecode51`{90,5} w)) (seq_to_list cs)) \<le> 29"
   shows "seq_to_list (pkeDec51`{900,901,32} (\<lambda>r. rsDecode`{90,32,29} (rmDecode51`{90,5} (coerce_seq_len r))) KM5.vmul y u v)
        = drop 58 (seq_to_list cs)"
   unfolding pkeDec51_def using decrypt51_hqc5[OF dy[unfolded Nm_def] du[unfolded Nm_def] rs U[unfolded Nm_def] V[unfolded Nm_def Tm_def] nb[unfolded En_def Nm_def Tm_def]] by simp

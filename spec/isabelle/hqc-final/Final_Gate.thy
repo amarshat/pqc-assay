@@ -14,6 +14,8 @@ ML \<open>
                       commas (map (fn ((n, _), _) => n) os) ^ "]"))
   in
     check "Noise51.noise_poly" @{thm Noise51.noise_poly};
+    check "Noise51.decode51_sym" @{thm Noise51.decode51_sym};
+    check "Noise51.heavy_imp_sym" @{thm Noise51.heavy_imp_sym};
     check "Noise51.decode51_poly" @{thm Noise51.decode51_poly};
     check "Noise51.decrypt51_hqc1" @{thm Noise51.decrypt51_hqc1};
     check "Noise51.decrypt51_hqc3" @{thm Noise51.decrypt51_hqc3};
@@ -23,7 +25,16 @@ ML \<open>
     check "Noise51.decrypt51_pke_hqc5" @{thm Noise51.decrypt51_pke_hqc5};
     check "PKE51.pke51_hqc1" @{thm PKE51.pke51_hqc1};
     check "PKE51.pke51_hqc3" @{thm PKE51.pke51_hqc3};
-    check "PKE51.pke51_hqc5" @{thm PKE51.pke51_hqc5}
+    check "PKE51.pke51_hqc5" @{thm PKE51.pke51_hqc5};
+    check "PKE51.kg51_hqc1(1)" @{thm PKE51.kg51_hqc1(1)};
+    check "PKE51.kg51_hqc1(2)" @{thm PKE51.kg51_hqc1(2)};
+    check "PKE51.kg51_hqc3(1)" @{thm PKE51.kg51_hqc3(1)};
+    check "PKE51.kg51_hqc3(2)" @{thm PKE51.kg51_hqc3(2)};
+    check "PKE51.kg51_hqc5(1)" @{thm PKE51.kg51_hqc5(1)};
+    check "PKE51.kg51_hqc5(2)" @{thm PKE51.kg51_hqc5(2)};
+    check "PKE51.pke51_kg_hqc1" @{thm PKE51.pke51_kg_hqc1};
+    check "PKE51.pke51_kg_hqc3" @{thm PKE51.pke51_kg_hqc3};
+    check "PKE51.pke51_kg_hqc5" @{thm PKE51.pke51_kg_hqc5}
   end
 \<close>
 

@@ -194,10 +194,11 @@ reusable pipeline beat one deep). Same repo, same pinned commit as the ML-DSA ta
   reads bit `bit ^ 7`); the Reed-Solomon decoder evaluates sigma directly at the k message
   positions instead of the additive FFT (`fft.c` is gone), computes error values by Forney's
   formula with one batch inversion, and corrects only the message bytes. `code.c` is unchanged.
-  Not yet verified.
+  Verified: see docs/ASSUMPTIONS.md, A-HQC51-CODE.
 - The v5.1.0 multiplier sources (`src/ref/gf2x.c`, `gf2x.h`, and `src/x86_64/common/hqc-<p>/gf2x.c`
   with `gf2x.h`) are byte-identical to the v5.0.0 files in `target/hqc/` and `target/hqc/avx2/`.
 - Decryption (vendored 2026-12-05, same commit), byte for byte: `src/ref/hqc.c` as
   `target/hqc-5.1/kem/hqc.c` (`hqc_pke_keygen`, `hqc_pke_encrypt`, `hqc_pke_decrypt`), and
   `src/ref/gf2x.c`, `gf2x.h` as `target/hqc-5.1/code/` (identical to `target/hqc/gf2x.c`, `gf2x.h`).
-  SHA-256 pinned in `scripts/check_target_identity.sh`. Not yet verified.
+  SHA-256 pinned in `scripts/check_target_identity.sh`. Verified (keygen, encryption, decryption): see
+  docs/ASSUMPTIONS.md, A-HQC51-CODE.

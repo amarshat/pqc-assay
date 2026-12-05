@@ -1,7 +1,7 @@
 SCRIPT proof/hqc51/decrypt51_1.saw
 BITCODE ../../build/hqc51/decrypt51_1.bc sha256 045820819c4f94d7dda1a6fb69dcdc6359f8d1afde36ae9bc901afd482474b33
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-05T09:22:17Z
+DATE 2026-12-05T22:45:17Z
 Loading file "decrypt51_1.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -340,19 +340,19 @@ Proof failed.
 0,
 0,
 0]
-  syn: [20703,
-32968,
-3070,
-65411,
-203,
-59163,
-10591,
-65292,
-9712,
-65454,
-3522,
-3040,
-60,
+  syn: [36,
+8428,
+6119,
+65465,
+85,
+59070,
+18880,
+65428,
+51382,
+65284,
+4066,
+3943,
+87,
 65376,
 255,
 0,
@@ -371,22 +371,22 @@ Proof failed.
 0,
 0]
   sigma: [0,
-44950,
-31965,
-61463,
-203,
+62352,
+53343,
+59487,
+58,
 65517,
-6274,
-55029,
-229,
-49174,
-204,
-62029,
-20640,
-65440,
-151,
-65463]
-  pos: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+6268,
+46650,
+240,
+14123,
+234,
+61680,
+8201,
+65311,
+185,
+65407]
+  pos: [0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0]
 ----------------------------------
 == Anticipated failure message ==
 Stack trace:
@@ -2813,6 +2813,51 @@ Stack trace:
 Proof failed.
 
 ----------Counterexample----------
+  dk: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   decrypt51_1.saw:376:74-376:123 in dk_tac
+   decrypt51_1.saw:378:81-378:87 in (callback)
+   (builtin) in llvm_verify
+   decrypt51_1.saw:378:8-378:87 in (callback)
+   (builtin) in fails
+   decrypt51_1.saw:378:1-378:87 (at top level)
+Proof failed.
+
+----------Counterexample----------
   v: [0,
 0,
 0,
@@ -3094,11 +3139,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   decrypt51_1.saw:361:62-361:64 in (callback)
+   decrypt51_1.saw:388:62-388:64 in (callback)
    (builtin) in llvm_verify
-   decrypt51_1.saw:361:8-361:64 in (callback)
+   decrypt51_1.saw:388:8-388:64 in (callback)
    (builtin) in fails
-   decrypt51_1.saw:361:1-361:64 (at top level)
+   decrypt51_1.saw:388:1-388:64 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -3659,11 +3704,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   decrypt51_1.saw:375:58-375:60 in (callback)
+   decrypt51_1.saw:402:58-402:60 in (callback)
    (builtin) in llvm_verify
-   decrypt51_1.saw:375:8-375:60 in (callback)
+   decrypt51_1.saw:402:8-402:60 in (callback)
    (builtin) in fails
-   decrypt51_1.saw:375:1-375:60 (at top level)
+   decrypt51_1.saw:402:1-402:60 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -4256,13 +4301,13 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   decrypt51_1.saw:395:55-395:80 in dec_pke_tac
-   decrypt51_1.saw:397:98-397:109 in (callback)
+   decrypt51_1.saw:422:55-422:80 in dec_pke_tac
+   decrypt51_1.saw:424:99-424:110 in (callback)
    (builtin) in llvm_verify
-   decrypt51_1.saw:397:8-397:109 in (callback)
+   decrypt51_1.saw:424:8-424:110 in (callback)
    (builtin) in fails
-   decrypt51_1.saw:397:1-397:109 (at top level)
+   decrypt51_1.saw:424:1-424:110 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 4038 MB
+saw-guard: exit 0, peak 4370 MB
 saw exit 0

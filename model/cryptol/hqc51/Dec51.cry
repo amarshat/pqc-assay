@@ -3,8 +3,8 @@
    The XOF state is the 26-word shake256incctx. */
 module Dec51 where
 
-// hqc_dk_pke_from_string: the secret vector y from the 32-byte decryption key.
-primitive dkToY : {s, w} (fin s, fin w) => [s][8] -> [w][64]
+// hash_i: the 64-byte keypair seed (seed_dk, then seed_ek) from the 32-byte PKE seed.
+primitive hashI : [32][8] -> [64][8]
 
 // xof_init: the state after absorbing the seed.
 primitive xofInit : {s} (fin s) => [s][8] -> [26][64]
@@ -12,6 +12,9 @@ primitive xofInit : {s} (fin s) => [s][8] -> [26][64]
 // and the weight.
 primitive sampleW2 : {w} (fin w) => [26][64] -> [16] -> [w][64]
 primitive xofAfterW2 : [26][64] -> [16] -> [26][64]
+// vect_sample_fixed_weight1 (keygen and hqc_dk_pke_from_string): as for weight2.
+primitive sampleW1 : {w} (fin w) => [26][64] -> [16] -> [w][64]
+primitive xofAfterW1 : [26][64] -> [16] -> [26][64]
 // vect_set_random: the vector it writes, and the state after it.
 primitive randVec : {w} (fin w) => [26][64] -> [w][64]
 primitive xofAfterRand : [26][64] -> [26][64]
@@ -24,3 +27,29 @@ encSample51 theta wr we = (sampleW2 c2 wr, sampleW2 c0 wr, sampleW2 c1 we)
     c0 = xofInit theta
     c1 = xofAfterW2 c0 wr
     c2 = xofAfterW2 c1 we
+
+// hqc_dk_pke_from_string: y from the 32-byte decryption key (xof_init, then one weight-omega draw).
+// A definition over the primitives above; keygen51_<p>.saw proves the C computes it.
+dkToY : {w} (fin w) => [16] -> [32][8] -> [w][64]
+dkToY wt dk = sampleW1 (xofInit dk) wt
+
+// hqc_pke_keygen: (ek, dk). y and x are drawn in that order from xof_init(seed_dk); h from
+// xof_init(seed_ek); ek = seed_ek followed by the first nb bytes of s = x + y h (little-endian words).
+keyGen51 : {nw, nb} (fin nw, fin nb, nw * 8 >= nb) => ([nw][64] -> [nw][64] -> [nw][64]) -> [16] -> [32][8] -> ([32 + nb][8], [32][8])
+keyGen51 mul wt seed = (se # take`{nb} (wordsToBytes s), sd)
+  where
+    ks = hashI seed
+    sd = take`{32} ks
+    se = drop`{32} ks
+    c0 = xofInit sd
+    y = sampleW1 c0 wt
+    x = sampleW1 (xofAfterW1 c0 wt) wt
+    h = randVec`{nw} (xofInit se)
+    s = x ^ mul y h
+
+// memcpy of uint64 words to bytes (little-endian), and back with zero padding.
+wordsToBytes : {nw} (fin nw) => [nw][64] -> [nw * 8][8]
+wordsToBytes ws = join [ reverse (split`{8} w) | w <- ws ]
+
+bytesToWords : {nw, nb} (fin nw, fin nb, nw * 8 >= nb) => [nb][8] -> [nw][64]
+bytesToWords bs = [ join (reverse b) | b <- split`{nw} (bs # (zero : [nw * 8 - nb][8])) ]
