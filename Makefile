@@ -112,6 +112,12 @@ hqc51-gf:
 	@$(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-1 -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/gf_1.bc target/hqc-5.1/code/gf.c
 	@scripts/run_saw_logged.sh proof/hqc51/gf.saw && echo "VERIFIED: HQC v5.1.0 gf.c multiply, square, reduce, inverse == GF256B (0x11B) (saw exit 0: every llvm_verify passed, every mutant rejected)"
 
+## hqc51-spec: the v5.1.0 C constants (field, alpha, parameters, generator polynomials) against the HQC
+## specification of 2026-10-12 and against prod (X - alpha^i) recomputed (scripts/hqc51_spec_conformance.py).
+hqc51-spec:
+	@python3 scripts/hqc51_spec_conformance.py | tail -1
+	@python3 scripts/hqc51_spec_conformance.py >/dev/null
+
 ## hqc51-rsdec: the v5.1.0 Reed-Solomon decoder == RSDec51.cry, every step and reed_solomon_decode, at
 ## hqc-1/3/5. compute_error_locator_polynomial is proved one iteration at a time through the split form
 ## of proof/hqc51/rs_split51.c (generated from reed_solomon.c by gen_hqc51.py; equal to the original on

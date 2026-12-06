@@ -1962,10 +1962,18 @@ the theorems now take (H2).
   clang 22 for x86_64 at -O0 (`DEC_CC`); the decoder-only runs (`rsdec51`, `rmdec51`, `rsenc51`,
   `codedec51`) use the default `CLANG` (Apple clang, host arm64). The main chain does not depend on
   the latter: `decrypt51` and `encrypt51` re-prove the decoder and encoder on the x86_64 unit.
-- Not checked against the HQC specification document: the field (0x11B, alpha = 3), the bit order and
-  the parameters are taken from the vendored C (`gf.h`, `parameters.h`). The theorem is
-  self-consistency (decryption inverts encryption for the code the C defines); a C with a wrong
-  constant used consistently by encoder and decoder would satisfy it. KAT conformance is not covered.
+- Constants against the HQC specification of 2026-10-12 (the version matching v5.1.0's parameters and
+  field), `scripts/hqc51_spec_conformance.py` (`make hqc51-spec`, 2026-12-06, 59 checks, exit 0; a
+  planted wrong coefficient and a planted wrong omega both fail it): field polynomial 0x11B and alpha =
+  3 (order 255 recomputed), n, n1, n2, k, d, t, omega, omega_r, omega_e, rm_multiplicity per set, n a
+  primitive prime, and the generator polynomials in the spec and in `RS_POLY_COEFS` both equal to
+  prod_(i=1..2t) (X - alpha^i) recomputed in Python. By reading: the Reed-Muller tie rule (spec:
+  "the decoded_byte corresponding to the smallest position is returned"; `find_peaks` replaces the
+  peak only on a strictly larger absolute value, so it keeps the first) and the byte order (spec: b0
+  least significant, little-endian arrays; the models use little-endian 64-bit words). The main
+  theorem itself is self-consistency (decryption inverts encryption for the code the C defines); the
+  constants check is what ties that code to the specification. Known-answer tests and the
+  serialization of the KEM are not covered.
 - SAW 1.5.1's bitcode reader prints 9 "Invalid record size" warnings (debug metadata records) on every
   clang-22 bitcode log (vmul51, decrypt51, encrypt51, keygen51); the proofs complete and the mutants
   fail as expected. Same as noted for the decapsulation unit.
