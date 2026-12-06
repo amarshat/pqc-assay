@@ -1912,7 +1912,7 @@ the theorems now take (H2).
     `code_decode_split`, `reed_muller_decode`, every Reed-Solomon decoding step and
     `hqc_dk_pke_from_string` proved (the last from the assumed `xof_init` and
     `vect_sample_fixed_weight1`: `dkToY w dk = sampleW1 (xofInit dk) w`, `Dec51.cry`). 52/54/80
-    mutants, peak 4.0/5.9/10.3 GB.
+    mutants, peak 4.4/6.4/10.3 GB.
   - `encrypt51_<p>.saw`: `hqc_pke_encrypt` writes `pkeEnc51 vmul (rmEncode51 (rsEnc51 g msg)) r1 r2 e
     h s`, r2, e, r1 the three `vect_sample_fixed_weight2` draws from `xof_init(theta)`, h =
     `randVec (xofInit (take 32 ek))`, s = `bytesToWords (drop 32 ek)`. 14/14/14 mutants.
@@ -1933,7 +1933,8 @@ the theorems now take (H2).
   samplers write supports below n, but this is not proved).
 - Proved, model to mathematics (Isabelle, sessions `HQC_RS51`, `HQC_FINAL`): `rsDecode51`,
   `code_decode51_correct_full`, `decode51_noise`, `noise_poly`, `Noise51.decode51_sym` (Reed-Solomon
-  decoding from at most t Reed-Muller symbol errors), `heavy_imp_sym`, `decrypt51_hqc1/3/5`,
+  decoding from at most t Reed-Muller symbol errors), `heavy_imp_sym`, `received_unique` (the received word in (H2) is the only word vector with that
+  polynomial), `decrypt51_hqc1/3/5`,
   `decrypt51_pke_hqc1/3/5`, `pke51_hqc1/3/5`, `kg51_hqc1/3/5` (from s = x ^ vmul y h and deg x, y,
   h < n: Pl(s) = (x + h y) mod (x^n - 1) and deg s < n) and `pke51_kg_hqc1/3/5`. Gates `RS51_Gate`
   and `Final_Gate` reject oracles, proof holes and non-definitional axioms;

@@ -87,6 +87,39 @@ text \<open>Decoding a received word r whose polynomial is the encoded codeword 
   if at most t bytes of the Reed-Muller decoding of that word are wrong, the message comes back
   (decode51_poly, below).\<close>
 
+text \<open>A word vector is determined by its polynomial: so the received word in decode51_poly (the one
+  whose polynomial is the encoded codeword plus the noise) is unique, and its hypothesis is a condition
+  on that one word.\<close>
+
+lemma Pl_inj: "length ws = length vs \<Longrightarrow> Pl ws = Pl vs \<Longrightarrow> ws = vs"
+proof (rule nth_equalityI)
+  assume l: "length ws = length vs" and P: "Pl ws = Pl vs"
+  show "length ws = length vs" by (rule l)
+  fix i assume i: "i < length ws"
+  show "ws ! i = vs ! i"
+  proof (rule bit_word_eqI)
+    fix b assume b: "b < LENGTH(64)"
+    have dm: "(64 * i + b) div 64 = i" "(64 * i + b) mod 64 = b" using b by simp_all
+    have "coeff (Pl ws) (64 * i + b) = coeff (Pl vs) (64 * i + b)" using P by simp
+    then have "bitsof ws (64 * i + b) = bitsof vs (64 * i + b)"
+      by (cases "bitsof ws (64 * i + b)"; cases "bitsof vs (64 * i + b)") (simp_all add: coeff_Pl)
+    then show "bit (ws ! i) b \<longleftrightarrow> bit (vs ! i) b" using i l b by (simp add: bitsof_def dm)
+  qed
+qed
+
+lemma L_inj: "L (x :: ('n, (64, bool) seq) seq) = L y \<Longrightarrow> x = y"
+proof -
+  assume h: "L x = L y"
+  have inj: "inj (seq_to_word :: (64, bool) seq \<Rightarrow> 64 word)"
+    by (rule inj_on_inverseI[where g = word_to_seq]) simp
+  have "seq_to_list x = seq_to_list y" using h inj unfolding L_def by (simp add: inj_map_eq_map)
+  then show "x = y" by (simp add: seq_to_list_inject)
+qed
+
+theorem received_unique:
+  "Pl (L (w1 :: ('n, (64, bool) seq) seq)) = Pl (L w2) \<Longrightarrow> w1 = w2"
+  by (rule L_inj, rule Pl_inj) simp_all
+
 text \<open>Reed-Solomon decoding from Reed-Muller symbol errors: if at most t bytes of rmDecode51 w differ
   from the codeword cs, rsDecode returns the top k bytes of cs. This is the event HQC's failure-rate
   analysis bounds (Reed-Muller block decoding errors); it does not need the noise to be within the

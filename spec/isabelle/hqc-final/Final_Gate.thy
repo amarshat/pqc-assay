@@ -14,6 +14,7 @@ ML \<open>
                       commas (map (fn ((n, _), _) => n) os) ^ "]"))
   in
     check "Noise51.noise_poly" @{thm Noise51.noise_poly};
+    check "Noise51.received_unique" @{thm Noise51.received_unique};
     check "Noise51.decode51_sym" @{thm Noise51.decode51_sym};
     check "Noise51.heavy_imp_sym" @{thm Noise51.heavy_imp_sym};
     check "Noise51.decode51_poly" @{thm Noise51.decode51_poly};
