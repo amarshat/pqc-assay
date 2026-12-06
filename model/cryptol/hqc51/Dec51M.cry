@@ -17,3 +17,24 @@ pkeEnc51 : {w, nw} (fin w, fin nw, nw >= w) =>
            ([nw][64] -> [nw][64] -> [nw][64]) -> [w][64] ->
            [nw][64] -> [nw][64] -> [nw][64] -> [nw][64] -> [nw][64] -> ([nw][64], [w][64])
 pkeEnc51 mul enc r1 r2 e h s = (r1 ^ mul r2 h, enc ^ take`{w} (mul r2 s ^ e))
+
+/* The PKE round trip from y, h, r1, r2, e and the s that encryption reads: encryption of enc with
+   (r1, r2, e, h, s), then decryption with y. roundtrip51_<p>.saw proves the C keygen, encrypt and
+   decrypt called in sequence compute rtS51 with s = serS51 (x ^ mul y h), keygen's s after the byte
+   round trip through ek; PKE51.rt51_hqc<p> proves that returns the message. */
+rtS51 : {w, nw, k} (fin w, fin nw, nw >= w) =>
+        ([w][64] -> [k][8]) -> ([nw][64] -> [nw][64] -> [nw][64]) -> [w][64] ->
+        [nw][64] -> [nw][64] -> [nw][64] -> [nw][64] -> [nw][64] -> [nw][64] -> [k][8]
+rtS51 decode mul enc y h r1 r2 e s = pkeDec51 decode mul y uv.0 uv.1
+  where uv = pkeEnc51`{w, nw} mul enc r1 r2 e h s
+
+/* s written as its first nb little-endian bytes (keygen's memcpy into ek) and read back as words with
+   zero padding (hqc_ek_pke_from_string). roundtrip51_<p>.saw proves serS51 s == s under hiZero51 s. */
+serS51 : {nw, nb} (fin nw, fin nb, nw * 8 >= nb) => [nw][64] -> [nw][64]
+serS51 s = [ join (reverse b) | b <- split`{nw} (take`{nb} bs # (zero : [nw * 8 - nb][8])) ]
+  where bs = join [ reverse (split`{8} w) | w <- s ] : [nw * 8][8]
+
+/* The bits of the last word of s at or above r are zero (r = n - 64 (nw - 1)): s has degree below n.
+   Under it, encryption reads keygen's s back unchanged from the bytes of ek. */
+hiZero51 : {nw, r} (fin nw, nw >= 1, fin r, 64 >= r) => [nw][64] -> Bit
+hiZero51 s = (last s >> `r) == zero

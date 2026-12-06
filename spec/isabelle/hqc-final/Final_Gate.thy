@@ -35,7 +35,13 @@ ML \<open>
     check "PKE51.kg51_hqc5(2)" @{thm PKE51.kg51_hqc5(2)};
     check "PKE51.pke51_kg_hqc1" @{thm PKE51.pke51_kg_hqc1};
     check "PKE51.pke51_kg_hqc3" @{thm PKE51.pke51_kg_hqc3};
-    check "PKE51.pke51_kg_hqc5" @{thm PKE51.pke51_kg_hqc5}
+    check "PKE51.pke51_kg_hqc5" @{thm PKE51.pke51_kg_hqc5};
+    check "PKE51.hi51_hqc1" @{thm PKE51.hi51_hqc1};
+    check "PKE51.hi51_hqc3" @{thm PKE51.hi51_hqc3};
+    check "PKE51.hi51_hqc5" @{thm PKE51.hi51_hqc5};
+    check "PKE51.rt51_hqc1" @{thm PKE51.rt51_hqc1};
+    check "PKE51.rt51_hqc3" @{thm PKE51.rt51_hqc3};
+    check "PKE51.rt51_hqc5" @{thm PKE51.rt51_hqc5}
   end
 \<close>
 

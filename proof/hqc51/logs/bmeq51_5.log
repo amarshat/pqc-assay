@@ -1,0 +1,723 @@
+SCRIPT proof/hqc51/bmeq51_5.saw
+BITCODE ../../build/hqc51/bmeq51_5.bc sha256 753e54bd19ac3dd405393a95e3db239627af8ebb2e13d90890080f2b7121eb84
+SAW 1.5.1 (1f227d9 (release tag v1.5.1))
+DATE 2026-12-06T06:37:40Z
+Loading file "bmeq51_5.saw"
+Encountered the following warnings during parsing:
+    Invalid record size: 23
+    Expected size between 14 and 22
+    from:
+    	METADATA_COMPILE_UNIT
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+Are you sure you're using a supported version of LLVM/Clang?
+Check here: https://github.com/GaloisInc/llvm-pretty-bc-parser
+----------Counterexample----------
+  a: 173
+  b: 103
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   bmeq51_5.saw:21:98-21:100 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:21:8-21:100 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:21:1-21:100 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 49321
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   bmeq51_5.saw:34:93-34:95 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:34:8-34:95 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:34:1-34:95 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: 189
+  b: 214
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   bmeq51_5.saw:36:114-36:116 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:36:8-36:116 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:36:1-36:116 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 94
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   bmeq51_5.saw:38:111-38:113 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:38:8-38:113 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:38:1-38:113 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 171
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   bmeq51_5.saw:40:105-40:107 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:40:8-40:107 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:40:1-40:107 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  s0: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  cdw: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   bmeq51_5.saw:89:69-89:77 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:89:8-89:77 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:89:1-89:77 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  poly: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  pw: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in bitwuzla
+   bmeq51_5.saw:99:74-99:82 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:99:8-99:82 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:99:1-99:82 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  sigma: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   bmeq51_5.saw:110:55-110:84 in pos_tac
+   bmeq51_5.saw:112:80-112:87 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:112:8-112:87 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:112:1-112:87 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   bmeq51_5.saw:121:62-121:99 in bi_tac
+   bmeq51_5.saw:123:72-123:78 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:123:8-123:78 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:123:1-123:78 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  cdw: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+200,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  syn: [1152,
+15745,
+136,
+10944,
+43202,
+35200,
+3137,
+46736,
+22408,
+43118,
+22530,
+28533,
+32848,
+39680,
+2057,
+24866,
+49814,
+44938,
+33512,
+61696,
+57272,
+41932,
+1216,
+65485,
+160,
+61264,
+98,
+30200,
+191,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  sigma: [0,
+31297,
+49193,
+40812,
+21813,
+18253,
+17934,
+54225,
+2309,
+43174,
+22303,
+8827,
+37037,
+32657,
+8237,
+63385,
+5125,
+15685,
+20507,
+32075,
+1153,
+8193,
+1047,
+47418,
+19,
+55175,
+41,
+49000,
+2183,
+65319]
+  pos: [20,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+1,
+1,
+1,
+1,
+1,
+0,
+0,
+1,
+1,
+32,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   bmeq51_5.saw:137:69-137:113 in ce_tac
+   bmeq51_5.saw:139:79-139:85 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:139:8-139:85 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:139:1-139:85 (at top level)
+Proof failed.
+
+----------Counterexample----------
+<<All settings of the symbolic variables constitute a counterexample>>
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   bmeq51_5.saw:159:55-159:85 in eq_tac
+   bmeq51_5.saw:161:65-161:71 in (callback)
+   (builtin) in llvm_verify
+   bmeq51_5.saw:161:8-161:71 in (callback)
+   (builtin) in fails
+   bmeq51_5.saw:161:1-161:71 (at top level)
+Proof failed.
+
+saw-guard: exit 0, peak 1380 MB
+saw exit 0

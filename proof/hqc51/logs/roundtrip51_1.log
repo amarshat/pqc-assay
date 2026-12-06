@@ -1,0 +1,465 @@
+SCRIPT proof/hqc51/roundtrip51_1.saw
+BITCODE ../../build/hqc51/decrypt51_1.bc sha256 066e51271d2697c2a5255656400de9b6a1e5b682344fda5733ec2ffb5c7e07d8
+SAW 1.5.1 (1f227d9 (release tag v1.5.1))
+DATE 2026-12-06T06:56:17Z
+Loading file "roundtrip51_1.saw"
+Encountered the following warnings during parsing:
+    Invalid record size: 23
+    Expected size between 14 and 22
+    from:
+    	METADATA_COMPILE_UNIT
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+    Invalid record size: 9
+    Expected size between 6 and 8
+    from:
+    	METADATA_BASIC_TYPE
+    	METADATA_BLOCK
+    	METADATA_BLOCK_ID
+    	value symbol table
+    	MODULE_BLOCK
+    	Bitstream
+    
+Are you sure you're using a supported version of LLVM/Clang?
+Check here: https://github.com/GaloisInc/llvm-pretty-bc-parser
+----------Counterexample----------
+  seed: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  theta: [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0]
+  msg: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in w4_unint_z3
+   roundtrip51_1.saw:110:45-110:65 in rt_tac
+   roundtrip51_1.saw:112:75-112:81 in (callback)
+   (builtin) in llvm_verify
+   roundtrip51_1.saw:112:8-112:81 in (callback)
+   (builtin) in fails
+   roundtrip51_1.saw:112:1-112:81 (at top level)
+Proof failed.
+
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   roundtrip51_1.saw:117:20-117:22 in (callback)
+   (builtin) in prove_print
+   roundtrip51_1.saw:117:8-117:31 in (callback)
+   (builtin) in fails
+   roundtrip51_1.saw:117:1-117:31 (at top level)
+prove: 1 unsolved subgoal(s)
+Invalid: [s = [0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+18446744073708502784]]
+
+saw-guard: exit 0, peak 448 MB
+saw exit 0

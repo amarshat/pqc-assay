@@ -1889,8 +1889,8 @@ v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 de
 
 Current status (2026-12-06; this block supersedes any "not yet" in the dated items below).
 
-Main theorem (`PKE51.pke51_kg_hqc1/3/5`, session `HQC_FINAL`, with the SAW results below): for the C
-`hqc_pke_keygen`, `hqc_pke_encrypt` and `hqc_pke_decrypt` (split form), decryption returns the message
+Main theorem (`PKE51.rt51_hqc1/3/5`, session `HQC_FINAL`, with `roundtrip51_<p>.saw`): for the vendored C
+`hqc_pke_keygen`, `hqc_pke_encrypt` and `hqc_pke_decrypt` called in sequence, decryption returns the message
 when (H1) x, y, h, r1, r2, e have degree below n, and (H2) for the received word w with
 Pl(w) = Pl(RM(cs)) + Truncate(x r2 + r1 y + e) (cs the Reed-Solomon codeword of the message), at most t
 bytes of `rmDecode51 w` differ from cs, i.e. at most t Reed-Muller block decoding errors. (H2) is the
@@ -1907,12 +1907,22 @@ the theorems now take (H2).
 - Proved, C to model (SAW, hqc-1/3/5, logs in `proof/hqc51/logs/` with the SHA-256 of the bitcode
   each run loaded; `scripts/saw_evidence.py` checks every `fails` line was rejected with a
   counterexample at that line):
-  - `decrypt51_<p>.saw`: `hqc_pke_decrypt_split` writes
+  - `decrypt51_<p>.saw`: `hqc_pke_decrypt_split` and the vendored `hqc_pke_decrypt` write
     `pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v` (`Dec51M.cry`), with
     `code_decode_split`, `reed_muller_decode`, every Reed-Solomon decoding step and
     `hqc_dk_pke_from_string` proved (the last from the assumed `xof_init` and
     `vect_sample_fixed_weight1`: `dkToY w dk = sampleW1 (xofInit dk) w`, `Dec51.cry`). 52/54/80
-    mutants, peak 4.4/6.4/10.3 GB.
+    The vendored `reed_solomon_decode`, `code_decode` and `hqc_pke_decrypt` are proved with the same
+    specs as the split copies, with the vendored `compute_error_locator_polynomial` ASSUMED to meet the
+    split form's spec (`bm_spec`); `bmeq51_<p>.saw` proves the two equal (below). 55/57/83 mutants,
+    peak 4.3/6.1/8.8 GB (2026-12-06).
+  - `bmeq51_<p>.saw` (harness `bmeq51.c`, compiled like the decrypt unit): the vendored
+    `compute_error_locator_polynomial` and `compute_error_locator_polynomial_split` write the same
+    sigma for every syndrome vector and initial sigma, C against C, with `gf_mul` and `gf_inverse`
+    replaced by their proved specs and the field operations uninterpreted in the solver. 11/11/11
+    mutants, peak 0.5/0.7/1.4 GB. With `split == bm_spec` (proved on the decrypt unit) this gives the
+    vendored function's spec by transitivity; the two facts are on different compilation units of the
+    same source by the same compiler.
   - `encrypt51_<p>.saw`: `hqc_pke_encrypt` writes `pkeEnc51 vmul (rmEncode51 (rsEnc51 g msg)) r1 r2 e
     h s`, r2, e, r1 the three `vect_sample_fixed_weight2` draws from `xof_init(theta)`, h =
     `randVec (xofInit (take 32 ek))`, s = `bytesToWords (drop 32 ek)`. 14/14/14 mutants.
@@ -1922,9 +1932,10 @@ the theorems now take (H2).
     term `dkToY` gives decryption), h = `randVec (xofInit seed_ek)`. Also the byte lemma:
     `bytesToWords (take nb (wordsToBytes s)) == s` for every s with no bits at or above 8 nb. 4/4/4
     mutants, peak 0.2/0.3/0.4 GB.
+  - `vmul51_<p>.saw` peaks 10.7/10.6/19.7 GB on the 2026-12-06 unit (hqc-5 within 0.3 GB of the guard).
   - `vect_mul` (`vmul51_<p>.saw`) is proved in its own run and assumed by its spec in the decrypt,
-    encrypt and keygen runs on the same bitcode; the hashes in the logs agree (compared by reading,
-    not by a script).
+    encrypt, keygen and roundtrip runs on the same bitcode; `scripts/hqc51_hash_check.py` checks the
+    logs record one hash per set (run by `make hqc51-decrypt`).
 - ASSUMED, not verified (SHAKE256), as uninterpreted `Dec51.cry` primitives: `hash_i` (reads the
   32-byte seed, writes 64 bytes), `xof_init`, `vect_sample_fixed_weight1` and
   `vect_sample_fixed_weight2` (specs require a zero output buffer: the C ORs the support into it, and
@@ -1940,24 +1951,34 @@ the theorems now take (H2).
   and `Final_Gate` reject oracles, proof holes and non-definitional axioms;
   `scripts/isabelle_gate_negtest.py` plants a hole in eight lemmas in a copy of the sessions and
   requires each gate failure, with a control build that passes.
+- Round trip (2026-12-06): `roundtrip51` (glue in `decrypt_split51.c`: the vendored `hqc_pke_keygen`,
+  `hqc_pke_encrypt`, `hqc_pke_decrypt` in sequence) is proved by `roundtrip51_<p>.saw` to write
+  `rtS51 (rsDecode . rmDecode51) vmul (rmEncode51 (rsEnc51 g msg)) y h r1 r2 e (serS51 (x ^ vmul y h))`
+  (`Dec51M.cry`, lifted), with x, y, h, r1, r2, e the SHAKE256 terms and the three callee specs those
+  proved by keygen51/encrypt51/decrypt51_<p>.saw on the same bitcode (assumed in this run;
+  `scripts/hqc51_hash_check.py` checks the five logs per set record one bitcode hash). The same script
+  proves the byte lemma `hiZero51 s ==> serS51 s == s`. 2/2/2 mutants, peak 0.5/0.3/0.8 GB. Isabelle:
+  `PKE51.hi51_hqc<p>` (deg x, y, h < n gives `hiZero51 (x ^ vmul y h)`) and `PKE51.rt51_hqc<p>`
+  (`rtS51 ... (serS51 (x ^ vmul y h))` returns the message under the main hypotheses, taking the byte
+  lemma as hypothesis `ser`). 2/2/2 mutants, peak 0.4/0.3/0.9 GB. SAW and Isabelle state these on the same lifted definitions
+  (`rtS51`, `serS51`, `hiZero51`), lift-checked.
 - Composed by hand (matching terms, not checked by a tool):
   1. `rsEnc51 g msg` has the codeword property (`isRS`, message in the top k bytes): from the two SAW
      specs of `reed_solomon_encode` with the same precondition (`encrypt51` functional,
      `rsenc51` property). Proving it of the model directly did not finish in an hour (rme).
-  2. The Isabelle theorems take x, y, h, r1, r2, e, cs as variables; that they are instantiated with
-     the SAW terms (`keyGen51`, `encSample51`, `dkToY`, `rsEnc51`) is read off, since `Dec51.cry` is
-     not lifted. In particular s = x ^ vmul y h (`keyGen51`) matches the hypothesis of `kg51_hqc<p>`.
-  3. The byte lemma's hypothesis (no bits of s at or above 8 nb) follows from deg s < n
-     (`kg51_hqc<p>`(2)), n <= 8 nb; the two forms are matched by reading.
-  4. The buffers one C call writes are the ones the next reads (ek from keygen to encrypt, dk to
-     decrypt, u and v from encrypt to decrypt): there is no verified harness calling the three in
-     sequence.
+  2. The vendored `compute_error_locator_polynomial` meets `bm_spec`: transitivity of `bmeq51` (vendored
+     == split) and the split form's proof, on two compilation units of the same source.
+  3. The SAW byte lemma discharges hypothesis `ser` of `rt51_hqc<p>`, and the SAW postcondition's
+     decoder `\r -> rsDecode (rmDecode51 r)` is the Isabelle `\<lambda>r. rsDecode (rmDecode51
+     (coerce_seq_len r))` (identity coercion): the same lifted definitions, matched by reading.
+  (Superseded 2026-12-06 by the round trip: the instantiation of the Isabelle variables with the
+  SHAKE256 terms, the byte-lemma hypothesis from the degree bound, and the buffer passing between the
+  three calls, which `roundtrip51` now covers.)
 - Assumed (asm): `is_zero` and `make_nonzero_mask` as shipped (empty inline asm; proved on the
   asm-free build).
-- Tested, not proved: that the split forms equal the vendored functions. `rs_split51_test.c` compares
-  `compute_error_locator_polynomial_split` and `reed_solomon_decode_split` with the originals (2000 +
-  2000 cases per set); `code_decode_split` and `hqc_pke_decrypt_split` are covered only by the
-  generator's check that every line other than the marked glue is cut verbatim from the vendored file.
+- Split forms (2026-12-06): no longer in the main chain. The vendored decoder functions are proved
+  (`decrypt51`, using `bmeq51`); the split copies remain as the route by which the Berlekamp-Massey loop
+  is proved one iteration at a time. `rs_split51_test.c` (2000 + 2000 cases per set) still runs.
 - Bitcode: the decrypt/encrypt/keygen unit (`build/hqc51/decrypt51_<p>.bc`) is compiled by Homebrew
   clang 22 for x86_64 at -O0 (`DEC_CC`); the decoder-only runs (`rsdec51`, `rmdec51`, `rsenc51`,
   `codedec51`) use the default `CLANG` (Apple clang, host arm64). The main chain does not depend on

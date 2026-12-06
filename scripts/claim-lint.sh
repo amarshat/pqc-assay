@@ -62,7 +62,7 @@ note "== 2b. every mutant guard names a function that exists =="
 for f in proof/saw/*.saw proof/hqc/*.saw proof/hqc51/*.saw proof/hqc-fft/*.saw qseal/proof/*.saw cve-anchor/proof/*.saw esim-eid/proof/*.saw; do
   [ -e "$f" ] || continue
   for fn in $(grep -E '^fails' "$f" | grep -oE 'llvm_verify[[:space:]]+[A-Za-z0-9_]+[[:space:]]+"[^"]+"' | sed 's/.*"\(.*\)"/\1/'); do
-    if grep -rqE "\b$fn[[:space:]]*\(" qseal/ref cve-anchor/ref esim-eid/ref target/pqclean target/pqclean-mlkem target/hqc target/hqc-fft target/hqc-5.1 proof/hqc/rs_split.c proof/hqc51/rs_split51.c proof/hqc51/code_split51.c proof/hqc51/decrypt_split51.c 2>/dev/null; then
+    if grep -rqE "\b$fn[[:space:]]*\(" qseal/ref cve-anchor/ref esim-eid/ref target/pqclean target/pqclean-mlkem target/hqc target/hqc-fft target/hqc-5.1 proof/hqc/rs_split.c proof/hqc51/rs_split51.c proof/hqc51/code_split51.c proof/hqc51/decrypt_split51.c proof/hqc51/bmeq51.c 2>/dev/null; then
       printf '  %-46s exists\n' "$fn"
     else
       bad "$f guards '$fn', which is not defined in any reference C file: the guard passes on the error, not on a rejected mutant"

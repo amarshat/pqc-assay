@@ -259,6 +259,12 @@ let dec_steps = ["syndromes", "bm", "errorPositions", "correctErrors"];
 let dec_tac = do { goal_eval_unint dec_steps; w4_unint_z3 dec_steps; };
 ords <- llvm_verify m "reed_solomon_decode_split" [osyn, obm, opos, oce] false (dec_spec false) dec_tac;
 fails (llvm_verify m "reed_solomon_decode_split" [osyn, obm, opos, oce] false (dec_spec true) dec_tac);
+// The vendored compute_error_locator_polynomial: ASSUMED to meet bm_spec (bmeq51_<p>.saw: equal to the
+// split form, which obm proves meets bm_spec). Then the vendored reed_solomon_decode, code_decode and
+// hqc_pke_decrypt are proved with the same specs as the split copies.
+obm0 <- llvm_unsafe_assume_spec m "compute_error_locator_polynomial" (bm_spec false);
+ords0 <- llvm_verify m "reed_solomon_decode" [osyn, obm0, opos, oce] false (dec_spec false) dec_tac;
+fails (llvm_verify m "reed_solomon_decode" [osyn, obm0, opos, oce] false (dec_spec true) dec_tac);
 print "VERIFIED: hqc-5 reed_solomon_decode_split == rsDecode`{90,32,29}";
 print "NON-VACUOUS: hqc-5 every mutant above was rejected";
 
@@ -347,6 +353,8 @@ let cd_steps = ["rmDecode51", "rsDecode"];
 let cd_tac = do { goal_eval_unint cd_steps; w4_unint_z3 cd_steps; };
 ocd <- llvm_verify m "code_decode_split" [ormd, ords] false (cd_spec false) cd_tac;
 fails (llvm_verify m "code_decode_split" [ormd, ords] false (cd_spec true) cd_tac);
+ocd0 <- llvm_verify m "code_decode" [ormd, ords0] false (cd_spec false) cd_tac;
+fails (llvm_verify m "code_decode" [ormd, ords0] false (cd_spec true) cd_tac);
 print "VERIFIED: hqc-5 code_decode_split == rsDecode`{90,32,29} (rmDecode51`{90, 5} em)";
 print "NON-VACUOUS: hqc-5 the composed mutant was rejected";
 
@@ -450,4 +458,6 @@ let dec_pke_steps = ["rmDecode51", "rsDecode", "vmul", "dkToY"];
 let dec_pke_tac = do { goal_eval_unint dec_pke_steps; w4_unint_z3 dec_pke_steps; };
 llvm_verify m "hqc_pke_decrypt_split" [ody, ovm, otr, oadd, ocd] false (dec_pke_spec false) dec_pke_tac;
 fails (llvm_verify m "hqc_pke_decrypt_split" [ody, ovm, otr, oadd, ocd] false (dec_pke_spec true) dec_pke_tac);
+llvm_verify m "hqc_pke_decrypt" [ody, ovm, otr, oadd, ocd0] false (dec_pke_spec false) dec_pke_tac;
+fails (llvm_verify m "hqc_pke_decrypt" [ody, ovm, otr, oadd, ocd0] false (dec_pke_spec true) dec_pke_tac);
 print "VERIFIED: hqc-5 hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v";

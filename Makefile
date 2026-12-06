@@ -168,7 +168,16 @@ hqc51-decrypt:
 	@mkdir -p build/hqc51
 	@python3 proof/hqc51/gen_hqc51.py --check
 	@for p in 1 3 5; do $(DEC_CC) -c -emit-llvm -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/decrypt51_$$p.bc proof/hqc51/decrypt_split51.c || exit 1; done
-	@for p in 1 3 5; do for f in vmul51 decrypt51 encrypt51 keygen51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+	@for p in 1 3 5; do for f in vmul51 decrypt51 encrypt51 keygen51 roundtrip51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
+	@python3 scripts/hqc51_hash_check.py
+
+## hqc51-bmeq: the vendored compute_error_locator_polynomial equals the split form (C against C, proof/hqc51/bmeq51.c
+## harness, compiled like the decrypt unit). With the split form's proof, the decrypt51 run assumes the vendored
+## function meets the same spec and proves the vendored reed_solomon_decode, code_decode, hqc_pke_decrypt.
+hqc51-bmeq:
+	@python3 proof/hqc51/gen_hqc51.py --check
+	@for p in 1 3 5; do $(DEC_CC) -c -emit-llvm -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/bmeq51_$$p.bc proof/hqc51/bmeq51.c || exit 1; done
+	@for p in 1 3 5; do scripts/run_saw_logged.sh proof/hqc51/bmeq51_$$p.saw || exit 1; done
 
 ## hqc51-final-isabelle: HQC v5.1.0 decryption theorems (session HQC_FINAL on HQC_RS51 and HQC): the noise
 ## identity in GF(2)[x] and decrypt51_hqc1/3/5 on the term decrypt51_<p>.saw proves the C equal to.
