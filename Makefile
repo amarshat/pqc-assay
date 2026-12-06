@@ -110,7 +110,7 @@ hqc51-gf:
 	@out=$$(CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(CRYPTOL) -b proof/hqc51/lemmas.icry 2>&1); echo "$$out" | grep -v '^Loading'; \
 	  n=$$(echo "$$out" | grep -c '^Q.E.D.'); [ "$$n" = 4 ] || { echo "FAILED: $$n of 4 GF256B lemmas proved"; exit 1; }
 	@$(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-1 -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/gf_1.bc target/hqc-5.1/code/gf.c
-	cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 gf.saw && echo "VERIFIED: HQC v5.1.0 gf.c multiply, square, reduce, inverse == GF256B (0x11B) (saw exit 0: every llvm_verify passed, every mutant rejected)"
+	@scripts/run_saw_logged.sh proof/hqc51/gf.saw && echo "VERIFIED: HQC v5.1.0 gf.c multiply, square, reduce, inverse == GF256B (0x11B) (saw exit 0: every llvm_verify passed, every mutant rejected)"
 
 ## hqc51-rsdec: the v5.1.0 Reed-Solomon decoder == RSDec51.cry, every step and reed_solomon_decode, at
 ## hqc-1/3/5. compute_error_locator_polynomial is proved one iteration at a time through the split form
@@ -122,7 +122,7 @@ hqc51-rsdec: hqc51-gf
 	@python3 proof/hqc51/gen_hqc51.py --check
 	@printf '#include "gf.c"\n#include "crypto_memset.c"\n#include "reed_solomon.c"\n' > build/hqc51/_ct.c
 	@$(CLANG) -c -emit-llvm -O0 -g -U__GNUC__ -U__clang__ -I target/hqc-5.1/hqc-1 -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/ct_fallback.bc build/hqc51/_ct.c 2>/dev/null
-	cd proof/hqc51 && CRYPTOLPATH=$(CURDIR)/model/cryptol/hqc51 $(SAW) -v 3 ct_helpers.saw
+	@scripts/run_saw_logged.sh proof/hqc51/ct_helpers.saw
 	@for p in 1 3 5; do $(CLANG) -c -emit-llvm -O0 -g -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/rsdec51_$$p.bc proof/hqc51/rs_split51.c || exit 1; done
 	@for p in 1 3 5; do echo ">> C: hqc-$$p split locator and decode == the originals on test inputs"; $(CLANG) -O0 -w -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/rs_split51_test_$$p proof/hqc51/rs_split51_test.c && build/hqc51/rs_split51_test_$$p || exit 1; done
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p Reed-Solomon decoder == RSDec51.cry"; scripts/run_saw_logged.sh proof/hqc51/rsdec51_$$p.saw || exit 1; echo "VERIFIED: v5.1.0 hqc-$$p reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
@@ -171,7 +171,7 @@ hqc51-final-isabelle:
 	$(ISABELLE) build -b -d spec/isabelle/hqc -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -d spec/isabelle/hqc-rs51 -d spec/isabelle/hqc-final -v HQC_FINAL
 
 ## hqc51-gate-negtest: the HQC v5.1.0 Isabelle gates can fail. In a temporary copy of the sessions, plant
-## a hole (local quick_and_dirty + sorry) in five lemmas and require each build to fail with the gate
+## a hole (local quick_and_dirty + sorry) in eight lemmas and require each build to fail with the gate
 ## naming the expected theorem; a control copy with nothing planted must build. The tree is not changed.
 hqc51-gate-negtest:
 	python3 scripts/isabelle_gate_negtest.py

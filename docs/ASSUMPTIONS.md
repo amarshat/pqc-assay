@@ -1963,7 +1963,19 @@ the theorems now take (H2).
   `codedec51`) use the default `CLANG` (Apple clang, host arm64). The main chain does not depend on
   the latter: `decrypt51` and `encrypt51` re-prove the decoder and encoder on the x86_64 unit.
 - Not checked against the HQC specification document: the field (0x11B, alpha = 3), the bit order and
-  the parameters are taken from the vendored C (`gf.h`, `parameters.h`).
+  the parameters are taken from the vendored C (`gf.h`, `parameters.h`). The theorem is
+  self-consistency (decryption inverts encryption for the code the C defines); a C with a wrong
+  constant used consistently by encoder and decoder would satisfy it. KAT conformance is not covered.
+- SAW 1.5.1's bitcode reader prints 9 "Invalid record size" warnings (debug metadata records) on every
+  clang-22 bitcode log (vmul51, decrypt51, encrypt51, keygen51); the proofs complete and the mutants
+  fail as expected. Same as noted for the decapsulation unit.
+- Machines and compilers: host bitcode by Apple clang 14.0.3 (arm64), the composed unit by Homebrew
+  clang 22.1.8 (x86_64); peak memory measured on an Apple M2 Max. `gf.saw` and `ct_helpers.saw` run
+  through `scripts/run_saw_logged.sh` (logs committed, 2026-12-06).
+- Simulation, not proof (`proof/hqc51/sim/noise_sim.c`, uniform samplers, the C's Reed-Muller decoder
+  re-implemented): 20000 ciphertexts per set, seed 7: noise density 0.345 / 0.364 / 0.375, mean block
+  weight 132.5 / 232.7 / 240.0; at most 2 / 1 / 2 blocks decoded wrongly per ciphertext (t = 15 / 16 /
+  29), so every simulated ciphertext met (H2); none met the old unique-decoding condition.
 
 How the Isabelle gates are tested (2026-12-04). Each gate (`RM_Gate`, `Decode51_Gate`, `RS_Gate`) fails
 the build if a listed theorem depends on a proof hole or an oracle. To check that a gate can fail, one proof

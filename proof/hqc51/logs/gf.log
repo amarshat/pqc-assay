@@ -1,0 +1,74 @@
+SCRIPT proof/hqc51/gf.saw
+BITCODE ../../build/hqc51/gf_1.bc sha256 5f3ff1e1376620625af4842e9090c95f980e73936a473c4f3bcad79ef9488f14
+SAW 1.5.1 (1f227d9 (release tag v1.5.1))
+DATE 2026-12-06T00:17:11Z
+Loading file "gf.saw"
+----------Counterexample----------
+  a: 173
+  b: 103
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   gf.saw:18:98-18:100 in (callback)
+   (builtin) in llvm_verify
+   gf.saw:18:8-18:100 in (callback)
+   (builtin) in fails
+   gf.saw:18:1-18:100 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 49321
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   gf.saw:27:99-27:101 in (callback)
+   (builtin) in llvm_verify
+   gf.saw:27:8-27:101 in (callback)
+   (builtin) in fails
+   gf.saw:27:1-27:101 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: 189
+  b: 214
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   gf.saw:39:83-39:85 in (callback)
+   (builtin) in llvm_verify
+   gf.saw:38:8-39:85 in (callback)
+   (builtin) in fails
+   gf.saw:38:1-39:85 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: 94
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   gf.saw:47:121-47:123 in (callback)
+   (builtin) in llvm_verify
+   gf.saw:47:8-47:123 in (callback)
+   (builtin) in fails
+   gf.saw:47:1-47:123 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  a: 171
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   gf.saw:56:117-56:119 in (callback)
+   (builtin) in llvm_verify
+   gf.saw:56:8-56:119 in (callback)
+   (builtin) in fails
+   gf.saw:56:1-56:119 (at top level)
+Proof failed.
+
+saw-guard: exit 0, peak 181 MB
+saw exit 0

@@ -1,0 +1,33 @@
+SCRIPT proof/hqc51/ct_helpers.saw
+BITCODE ../../build/hqc51/ct_fallback.bc sha256 0ad9462dd206ee2bccd0717bddd5cb2faaa56e51926e1604ab48749b1e9b1aad
+SAW 1.5.1 (1f227d9 (release tag v1.5.1))
+DATE 2026-12-06T00:17:13Z
+Loading file "ct_helpers.saw"
+----------Counterexample----------
+  x: 1
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   ct_helpers.saw:18:77-18:79 in (callback)
+   (builtin) in llvm_verify
+   ct_helpers.saw:18:8-18:79 in (callback)
+   (builtin) in fails
+   ct_helpers.saw:18:1-18:79 (at top level)
+Proof failed.
+
+----------Counterexample----------
+  x: 32768
+----------------------------------
+== Anticipated failure message ==
+Stack trace:
+   (builtin) in z3
+   ct_helpers.saw:20:111-20:113 in (callback)
+   (builtin) in llvm_verify
+   ct_helpers.saw:20:8-20:113 in (callback)
+   (builtin) in fails
+   ct_helpers.saw:20:1-20:113 (at top level)
+Proof failed.
+
+saw-guard: exit 0, peak 0 MB
+saw exit 0
