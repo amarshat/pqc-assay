@@ -7,4 +7,6 @@ session HQC_FINAL = HQC_RS51 +
   theories
     Noise51
     PKE51
+    Ser51
+    Ser51_Close
     Final_Gate

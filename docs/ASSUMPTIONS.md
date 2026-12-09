@@ -1968,7 +1968,9 @@ the theorems now take (H2).
      `rsenc51` property). Proving it of the model directly did not finish in an hour (rme).
   2. The vendored `compute_error_locator_polynomial` meets `bm_spec`: transitivity of `bmeq51` (vendored
      == split) and the split form's proof, on two compilation units of the same source.
-  3. The SAW byte lemma discharges hypothesis `ser` of `rt51_hqc<p>`, and the SAW postcondition's
+  3. The SAW byte lemma discharges hypothesis `ser` of `rt51_hqc<p>` (since 2026-12-09 also proved in
+     Isabelle: `Ser51.ser277/ser561/ser901`; `Ser51_Close.rt51_hqc<p>_closed` has no `ser`
+     hypothesis), and the SAW postcondition's
      decoder `\r -> rsDecode (rmDecode51 r)` is the Isabelle `\<lambda>r. rsDecode (rmDecode51
      (coerce_seq_len r))` (identity coercion): the same lifted definitions, matched by reading.
   (Superseded 2026-12-06 by the round trip: the instantiation of the Isabelle variables with the
