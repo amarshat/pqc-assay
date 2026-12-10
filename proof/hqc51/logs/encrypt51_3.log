@@ -1,7 +1,7 @@
 SCRIPT proof/hqc51/encrypt51_3.saw
 BITCODE ../../build/hqc51/decrypt51_3.bc sha256 f1f370165da45e28f29c784396f11fdf1f4f7606e9b3bb9079e21732191c0b08
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T09:23:07Z
+DATE 2026-12-10T20:45:21Z
 Loading file "encrypt51_3.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -103,11 +103,11 @@ Check here: https://github.com/GaloisInc/llvm-pretty-bc-parser
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:31:98-31:100 in (callback)
+   encrypt51_3.saw:32:98-32:100 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:31:8-31:100 in (callback)
+   encrypt51_3.saw:32:8-32:100 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:31:1-31:100 (at top level)
+   encrypt51_3.saw:32:1-32:100 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -116,11 +116,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:44:93-44:95 in (callback)
+   encrypt51_3.saw:45:93-45:95 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:44:8-44:95 in (callback)
+   encrypt51_3.saw:45:8-45:95 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:44:1-44:95 (at top level)
+   encrypt51_3.saw:45:1-45:95 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -130,11 +130,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:46:114-46:116 in (callback)
+   encrypt51_3.saw:47:114-47:116 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:46:8-46:116 in (callback)
+   encrypt51_3.saw:47:8-47:116 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:46:1-46:116 (at top level)
+   encrypt51_3.saw:47:1-47:116 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -143,11 +143,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:48:111-48:113 in (callback)
+   encrypt51_3.saw:49:111-49:113 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:48:8-48:113 in (callback)
+   encrypt51_3.saw:49:8-49:113 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:48:1-48:113 (at top level)
+   encrypt51_3.saw:49:1-49:113 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -156,11 +156,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:50:105-50:107 in (callback)
+   encrypt51_3.saw:51:105-51:107 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:50:8-50:107 in (callback)
+   encrypt51_3.saw:51:8-51:107 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:50:1-50:107 (at top level)
+   encrypt51_3.saw:51:1-51:107 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -169,11 +169,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in rme
-   encrypt51_3.saw:71:76-71:79 in (callback)
+   encrypt51_3.saw:72:76-72:79 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:71:8-71:79 in (callback)
+   encrypt51_3.saw:72:8-72:79 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:71:1-71:79 (at top level)
+   encrypt51_3.saw:72:1-72:79 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -182,11 +182,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in abc
-   encrypt51_3.saw:93:67-93:70 in (callback)
+   encrypt51_3.saw:94:67-94:70 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:93:8-93:70 in (callback)
+   encrypt51_3.saw:94:8-94:70 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:93:1-93:70 (at top level)
+   encrypt51_3.saw:94:1-94:70 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -250,11 +250,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in bitwuzla
-   encrypt51_3.saw:104:74-104:82 in (callback)
+   encrypt51_3.saw:105:74-105:82 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:104:8-104:82 in (callback)
+   encrypt51_3.saw:105:8-105:82 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:104:1-104:82 (at top level)
+   encrypt51_3.saw:105:1-105:82 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -263,11 +263,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   encrypt51_3.saw:118:119-118:156 in (callback)
+   encrypt51_3.saw:119:119-119:156 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:118:8-118:159 in (callback)
+   encrypt51_3.saw:119:8-119:159 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:118:1-118:159 (at top level)
+   encrypt51_3.saw:119:1-119:159 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -4789,11 +4789,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   encrypt51_3.saw:181:143-181:193 in (callback)
+   encrypt51_3.saw:182:143-182:193 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:181:8-181:196 in (callback)
+   encrypt51_3.saw:182:8-182:196 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:181:1-181:196 (at top level)
+   encrypt51_3.saw:182:1-182:196 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -5923,11 +5923,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:195:59-195:61 in (callback)
+   encrypt51_3.saw:196:59-196:61 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:195:8-195:61 in (callback)
+   encrypt51_3.saw:196:8-196:61 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:195:1-195:61 (at top level)
+   encrypt51_3.saw:196:1-196:61 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -7056,11 +7056,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:207:59-207:61 in (callback)
+   encrypt51_3.saw:208:59-208:61 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:207:8-207:61 in (callback)
+   encrypt51_3.saw:208:8-208:61 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:207:1-207:61 (at top level)
+   encrypt51_3.saw:208:1-208:61 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -7629,11 +7629,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   encrypt51_3.saw:216:62-216:64 in (callback)
+   encrypt51_3.saw:217:62-217:64 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:216:8-216:64 in (callback)
+   encrypt51_3.saw:217:8-217:64 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:216:1-216:64 (at top level)
+   encrypt51_3.saw:217:1-217:64 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -12187,13 +12187,13 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   encrypt51_3.saw:240:47-240:68 in enc_tac
-   encrypt51_3.saw:242:110-242:117 in (callback)
+   encrypt51_3.saw:241:47-241:68 in enc_tac
+   encrypt51_3.saw:243:110-243:117 in (callback)
    (builtin) in llvm_verify
-   encrypt51_3.saw:242:8-242:117 in (callback)
+   encrypt51_3.saw:243:8-243:117 in (callback)
    (builtin) in fails
-   encrypt51_3.saw:242:1-242:117 (at top level)
+   encrypt51_3.saw:243:1-243:117 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 1135 MB
+saw-guard: exit 0, peak 1044 MB
 saw exit 0

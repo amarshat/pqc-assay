@@ -1,7 +1,7 @@
 SCRIPT proof/hqc51/decrypt51_5.saw
 BITCODE ../../build/hqc51/decrypt51_5.bc sha256 94963d79ae345b66159986180b0ea02050a878374f1c6df11c8744d923638482
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T09:50:23Z
+DATE 2026-12-10T21:54:35Z
 Loading file "decrypt51_5.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -10459,11 +10459,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in bitwuzla
-   decrypt51_5.saw:309:74-309:82 in (callback)
+   decrypt51_5.saw:310:74-310:82 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:309:8-309:82 in (callback)
+   decrypt51_5.saw:310:8-310:82 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:309:1-309:82 (at top level)
+   decrypt51_5.saw:310:1-310:82 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -10472,11 +10472,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in bitwuzla
-   decrypt51_5.saw:321:73-321:81 in (callback)
+   decrypt51_5.saw:322:73-322:81 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:321:8-321:81 in (callback)
+   decrypt51_5.saw:322:8-322:81 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:321:1-321:81 (at top level)
+   decrypt51_5.saw:322:1-322:81 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -10612,11 +10612,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in bitwuzla
-   decrypt51_5.saw:334:64-334:72 in (callback)
+   decrypt51_5.saw:335:64-335:72 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:334:8-334:72 in (callback)
+   decrypt51_5.saw:335:8-335:72 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:334:1-334:72 (at top level)
+   decrypt51_5.saw:335:1-335:72 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -10752,14 +10752,14 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in bitwuzla
-   decrypt51_5.saw:345:68-345:76 in (callback)
+   decrypt51_5.saw:346:68-346:76 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:345:8-345:76 in (callback)
+   decrypt51_5.saw:346:8-346:76 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:345:1-345:76 (at top level)
+   decrypt51_5.saw:346:1-346:76 (at top level)
 Proof failed.
 
-decrypt51_5.saw:348:5-348:13: Warning: Redeclaration of dec_spec
+decrypt51_5.saw:349:5-349:13: Warning: Redeclaration of dec_spec
 decrypt51_5.saw:248:5-248:13: Warning: Previous declaration was here
 ----------Counterexample----------
   c: [0,
@@ -11666,11 +11666,11 @@ decrypt51_5.saw:248:5-248:13: Warning: Previous declaration was here
 == Anticipated failure message ==
 Stack trace:
    (builtin) in bitwuzla
-   decrypt51_5.saw:358:84-358:92 in (callback)
+   decrypt51_5.saw:359:84-359:92 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:358:8-358:92 in (callback)
+   decrypt51_5.saw:359:8-359:92 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:358:1-358:92 (at top level)
+   decrypt51_5.saw:359:1-359:92 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -12578,12 +12578,12 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   decrypt51_5.saw:375:45-375:65 in cd_tac
-   decrypt51_5.saw:377:76-377:82 in (callback)
+   decrypt51_5.saw:376:45-376:65 in cd_tac
+   decrypt51_5.saw:378:76-378:82 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:377:8-377:82 in (callback)
+   decrypt51_5.saw:378:8-378:82 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:377:1-377:82 (at top level)
+   decrypt51_5.saw:378:1-378:82 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -13491,12 +13491,12 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   decrypt51_5.saw:375:45-375:65 in cd_tac
-   decrypt51_5.saw:379:71-379:77 in (callback)
+   decrypt51_5.saw:376:45-376:65 in cd_tac
+   decrypt51_5.saw:380:71-380:77 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:379:8-379:77 in (callback)
+   decrypt51_5.saw:380:8-380:77 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:379:1-379:77 (at top level)
+   decrypt51_5.saw:380:1-380:77 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -13536,12 +13536,12 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   decrypt51_5.saw:434:74-434:123 in dk_tac
-   decrypt51_5.saw:436:81-436:87 in (callback)
+   decrypt51_5.saw:435:74-435:123 in dk_tac
+   decrypt51_5.saw:437:81-437:87 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:436:8-436:87 in (callback)
+   decrypt51_5.saw:437:8-437:87 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:436:1-436:87 (at top level)
+   decrypt51_5.saw:437:1-437:87 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -14450,11 +14450,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   decrypt51_5.saw:446:62-446:64 in (callback)
+   decrypt51_5.saw:447:62-447:64 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:446:8-446:64 in (callback)
+   decrypt51_5.saw:447:8-447:64 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:446:1-446:64 (at top level)
+   decrypt51_5.saw:447:1-447:64 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -16263,11 +16263,11 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   decrypt51_5.saw:460:58-460:60 in (callback)
+   decrypt51_5.saw:461:58-461:60 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:460:8-460:60 in (callback)
+   decrypt51_5.saw:461:8-461:60 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:460:1-460:60 (at top level)
+   decrypt51_5.saw:461:1-461:60 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -18108,12 +18108,12 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   decrypt51_5.saw:480:55-480:80 in dec_pke_tac
-   decrypt51_5.saw:482:99-482:110 in (callback)
+   decrypt51_5.saw:481:55-481:80 in dec_pke_tac
+   decrypt51_5.saw:483:99-483:110 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:482:8-482:110 in (callback)
+   decrypt51_5.saw:483:8-483:110 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:482:1-482:110 (at top level)
+   decrypt51_5.saw:483:1-483:110 (at top level)
 Proof failed.
 
 ----------Counterexample----------
@@ -19954,13 +19954,13 @@ Proof failed.
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   decrypt51_5.saw:480:55-480:80 in dec_pke_tac
-   decrypt51_5.saw:484:94-484:105 in (callback)
+   decrypt51_5.saw:481:55-481:80 in dec_pke_tac
+   decrypt51_5.saw:485:94-485:105 in (callback)
    (builtin) in llvm_verify
-   decrypt51_5.saw:484:8-484:105 in (callback)
+   decrypt51_5.saw:485:8-485:105 in (callback)
    (builtin) in fails
-   decrypt51_5.saw:484:1-484:105 (at top level)
+   decrypt51_5.saw:485:1-485:105 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 10369 MB
+saw-guard: exit 0, peak 9391 MB
 saw exit 0

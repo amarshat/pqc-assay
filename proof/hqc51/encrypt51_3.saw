@@ -18,6 +18,7 @@ import "GF2X.cry";
 import "PMult.cry";
 import "Fold.cry";
 import "KM3.cry";
+import "Inst51.cry";
 
 let clmul8_spec post = do {
     cp <- llvm_alloc (llvm_array 2 (llvm_int 8));
@@ -65,7 +66,7 @@ let rsenc_eq_spec mut = do {
     msg <- llvm_fresh_var "msg" (llvm_array 24 (llvm_int 8));
     llvm_points_to_at_type mp (llvm_array 24 (llvm_int 8)) (llvm_term msg);
     llvm_execute_func [cp, mp];
-    llvm_points_to_at_type cp (llvm_array 56 (llvm_int 8)) (llvm_term {{ rsEnc51`{56,24} (rsGen51_3) msg ^ (if mut then [1] # zero else zero) }});
+    llvm_points_to_at_type cp (llvm_array 56 (llvm_int 8)) (llvm_term {{ cw51_3 msg ^ (if mut then [1] # zero else zero) }});
 };
 oenc <- llvm_verify m "reed_solomon_encode" [gm] false (rsenc_eq_spec false) rme;
 fails (llvm_verify m "reed_solomon_encode" [gm] false (rsenc_eq_spec true) rme);
@@ -112,7 +113,7 @@ let ce_spec mut = do {
     zeroize;
     llvm_execute_func [ep, mp];
     zeroize_post;
-    llvm_points_to ep (llvm_term {{ rmEncode51`{56, 5} (rsEnc51`{56,24} (rsGen51_3) msg) ^ (if mut then [1] # zero else zero) }});
+    llvm_points_to ep (llvm_term {{ enc51_3 msg ^ (if mut then [1] # zero else zero) }});
 };
 oce <- llvm_verify m "code_encode" [oenc, orme] false (ce_spec false) (do { goal_eval_unint ["rsEnc51", "rmEncode51"]; w4_unint_z3 ["rsEnc51", "rmEncode51"]; });
 fails (llvm_verify m "code_encode" [oenc, orme] false (ce_spec true) (do { goal_eval_unint ["rsEnc51", "rmEncode51"]; w4_unint_z3 ["rsEnc51", "rmEncode51"]; }));
@@ -232,7 +233,7 @@ let encp_spec mut = do {
     llvm_execute_func [up, vp, ep, mp, tp];
     zeroize_post;
     let r = {{ encSample51`{561} th (114 : [16]) (114 : [16]) }};
-    let uv = {{ pkeEnc51`{560,561} vmul (rmEncode51`{56, 5} (rsEnc51`{56,24} (rsGen51_3) msg)) r.0 r.1 r.2 (randVec`{561} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{561} (drop`{32} ek # (zero : [6][8])) ] }};
+    let uv = {{ pkeEnc51`{560,561} vmul (enc51_3 msg) r.0 r.1 r.2 (randVec`{561} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{561} (drop`{32} ek # (zero : [6][8])) ] }};
     llvm_points_to up (llvm_term {{ uv.0 }});
     llvm_points_to vp (llvm_term {{ uv.1 ^ (if mut then [1] # zero else zero) }});
 };

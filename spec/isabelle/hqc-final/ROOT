@@ -9,4 +9,6 @@ session HQC_FINAL = HQC_RS51 +
     PKE51
     Ser51
     Ser51_Close
+    Inst51
+    Inst51_Close
     Final_Gate

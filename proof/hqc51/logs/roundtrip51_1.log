@@ -1,7 +1,7 @@
 SCRIPT proof/hqc51/roundtrip51_1.saw
 BITCODE ../../build/hqc51/decrypt51_1.bc sha256 9ef6d4cf08fa808db8240d919ec4326e7dd0ab24c9260c8c50ffff6be6932337
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T08:57:50Z
+DATE 2026-12-10T20:32:19Z
 Loading file "roundtrip51_1.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -166,22 +166,22 @@ Check here: https://github.com/GaloisInc/llvm-pretty-bc-parser
 == Anticipated failure message ==
 Stack trace:
    (builtin) in w4_unint_z3
-   roundtrip51_1.saw:110:45-110:65 in rt_tac
-   roundtrip51_1.saw:112:75-112:81 in (callback)
+   roundtrip51_1.saw:111:45-111:65 in rt_tac
+   roundtrip51_1.saw:113:75-113:81 in (callback)
    (builtin) in llvm_verify
-   roundtrip51_1.saw:112:8-112:81 in (callback)
+   roundtrip51_1.saw:113:8-113:81 in (callback)
    (builtin) in fails
-   roundtrip51_1.saw:112:1-112:81 (at top level)
+   roundtrip51_1.saw:113:1-113:81 (at top level)
 Proof failed.
 
 == Anticipated failure message ==
 Stack trace:
    (builtin) in z3
-   roundtrip51_1.saw:117:20-117:22 in (callback)
+   roundtrip51_1.saw:118:20-118:22 in (callback)
    (builtin) in prove_print
-   roundtrip51_1.saw:117:8-117:31 in (callback)
+   roundtrip51_1.saw:118:8-118:31 in (callback)
    (builtin) in fails
-   roundtrip51_1.saw:117:1-117:31 (at top level)
+   roundtrip51_1.saw:118:1-118:31 (at top level)
 prove: 1 unsolved subgoal(s)
 Invalid: [s = [0,
 0,
@@ -461,5 +461,5 @@ Invalid: [s = [0,
 0,
 18446744073708502784]]
 
-saw-guard: exit 0, peak 252 MB
+saw-guard: exit 0, peak 328 MB
 saw exit 0

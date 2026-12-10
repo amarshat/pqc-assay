@@ -120,18 +120,18 @@ of their inputs (A-SIGN). Seven wrong compositions must fail and do.
 
 ## HQC v5.1.0
 
-The HQC v5.1.0 round trip (`Ser51_Close.rt51_enc_hqc1/3/5`) has its own ledger in
+The HQC v5.1.0 round trip (`Inst51_Close.rt51_inst_hqc1/3/5`) has its own ledger in
 `docs/ASSUMPTIONS.md` (A-HQC51-CODE, "Composed by hand"). Composition proved by a tool: `roundtrip51`
 runs the vendored keygen, encryption and decryption in sequence and SAW proves it equal to the lifted
-round-trip model; the encoder's codeword property and the byte lemma are Isabelle theorems. Composition
-matched by reading: (1) the vendored `compute_error_locator_polynomial` is entered with `bm_spec`
+round-trip model; the encoder's codeword property and the byte lemma are Isabelle theorems; and the
+Isabelle conclusion is the SAW postcondition's term, because both use the named instantiations of
+`Inst51.cry` (`dec51_<p>`, `cw51_<p>`, `enc51_<p>`; the size coercions Cryptol does by normalising
+types sit inside the lifted definitions, and `Inst51_Close` unfolds them). Composition matched by
+reading: the vendored `compute_error_locator_polynomial` is entered with `bm_spec`
 after two proofs in the same `decrypt51_<p>.saw` run on the same bitcode, that it writes what the split
 form writes (`bm_equiv51`) and that the split form meets `bm_spec`; SAW has no rule that composes them.
-(2) The decoder term of the SAW postcondition, `\r -> rsDecode (rmDecode51 r)`, is the Isabelle
-`\<lambda>r. rsDecode (rmDecode51 (coerce_seq_len r))` with an identity coercion, and the
-encoder's generator argument `rsGen51_<p>` is the Isabelle `coerce_seq_len rsGen51_<p>` the same way
-(the Cryptol type `[n1 - k + 1][8]` normalises to the constant's length; Isabelle keeps the two type
-expressions apart).
+(Until 2026-12-10 the SAW and Isabelle terms differed by identity `coerce_seq_len` coercions,
+matched by reading; `Inst51` removed that step.)
 
 ## Trusted links under every row
 

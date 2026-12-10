@@ -270,6 +270,7 @@ print "NON-VACUOUS: hqc-3 every mutant above was rejected";
 import "RM.cry";
 import "RMDec.cry";
 import "RM51.cry";
+import "Inst51.cry";
 
 let enc_spec mut = do {
     cp <- llvm_alloc (llvm_array 560 (llvm_int 64));
@@ -447,7 +448,7 @@ let dec_pke_spec mut = do {
     zeroize;
     llvm_execute_func [mp, dp, up, vp];
     zeroize_post;
-    llvm_points_to_at_type mp (llvm_array 24 (llvm_int 8)) (llvm_term {{ (pkeDec51`{560,561,24} (\r -> rsDecode`{56,24,16} (rmDecode51`{56, 5} r)) vmul (dkToY`{561} (101 : [16]) dk) u v) ^ (if mut then [1] # zero else zero) }});
+    llvm_points_to_at_type mp (llvm_array 24 (llvm_int 8)) (llvm_term {{ (pkeDec51`{560,561,24} dec51_3 vmul (dkToY`{561} (101 : [16]) dk) u v) ^ (if mut then [1] # zero else zero) }});
     llvm_return (llvm_term {{ 0 : [8] }});
 };
 let dec_pke_steps = ["rmDecode51", "rsDecode", "vmul", "dkToY"];

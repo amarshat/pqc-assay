@@ -184,6 +184,7 @@ hqc51-bmeq:
 ## identity in GF(2)[x], decrypt51_hqc1/3/5 on the term decrypt51_<p>.saw proves the C equal to, the round
 ## trip rt51_hqc<p>, the byte lemma Ser51.ser*, and Ser51_Close.rt51_enc_hqc<p> (round trip with the encoder's
 ## codeword property from RSEnc51_Correct, session HQC_RS51, and the byte lemma discharged).
+## Inst51_Close.rt51_inst_hqc<p> states it on Inst51.cry's dec51_<p>/enc51_<p>, the terms the SAW scripts use.
 ## Final_Gate fails the build on a proof hole or oracle.
 hqc51-final-isabelle:
 	$(ISABELLE) build -b -d spec/isabelle/hqc -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -d spec/isabelle/hqc-rs51 -d spec/isabelle/hqc-final -v HQC_FINAL

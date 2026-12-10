@@ -1,5 +1,5 @@
 theory Final_Gate
-  imports PKE51 Ser51 Ser51_Close
+  imports Inst51_Close PKE51 Ser51 Ser51_Close
 begin
 
 text \<open>Build-time gate: the HQC v5.1.0 decryption theorems depend on no oracle and no proof hole.\<close>
@@ -50,7 +50,10 @@ ML \<open>
     check "Ser51_Close.rt51_hqc5_closed" @{thm Ser51_Close.rt51_hqc5_closed};
     check "Ser51_Close.rt51_enc_hqc1" @{thm Ser51_Close.rt51_enc_hqc1};
     check "Ser51_Close.rt51_enc_hqc3" @{thm Ser51_Close.rt51_enc_hqc3};
-    check "Ser51_Close.rt51_enc_hqc5" @{thm Ser51_Close.rt51_enc_hqc5}
+    check "Ser51_Close.rt51_enc_hqc5" @{thm Ser51_Close.rt51_enc_hqc5};
+    check "Inst51_Close.rt51_inst_hqc1" @{thm Inst51_Close.rt51_inst_hqc1};
+    check "Inst51_Close.rt51_inst_hqc3" @{thm Inst51_Close.rt51_inst_hqc3};
+    check "Inst51_Close.rt51_inst_hqc5" @{thm Inst51_Close.rt51_inst_hqc5}
   end
 \<close>
 

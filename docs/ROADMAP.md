@@ -35,11 +35,11 @@ products is correct) and `fold_correct`. Next, in order:
 glue function running keygen, encryption and decryption in sequence equal to the lifted round-trip
 model; SHAKE256 and the samplers are uninterpreted (A-HQC51-CODE). Isabelle proves the decoders correct
 up to t errors, the encoder writes a codeword, and the byte lemma, giving
-`Ser51_Close.rt51_enc_hqc1/3/5`: the round trip returns every message when the sampled vectors have
-degree below n and at most t Reed-Muller blocks decode wrongly. Two steps are matched by reading: the
-vendored Berlekamp-Massey spec is entered after its equality to the split form and the split form's
-spec are proved in one SAW run on one bitcode file, and an identity `coerce_seq_len` between the SAW
-postcondition and the Isabelle term. Not done: the probability of the decoding condition, the KEM
+`Inst51_Close.rt51_inst_hqc1/3/5`: the round trip returns every message when the sampled vectors have
+degree below n and at most t Reed-Muller blocks decode wrongly, stated on the same named Cryptol
+definitions (`Inst51.cry`) the SAW postcondition uses. One step is matched by reading: the vendored
+Berlekamp-Massey spec is entered after its equality to the split form and the split form's spec are
+proved in one SAW run on one bitcode file. Not done: the probability of the decoding condition, the KEM
 around the PKE, v5.0.0 Reed-Solomon correctness. `make hqc51-decrypt` and `make hqc51-final-isabelle`
 are out of band (hqc-5 `vect_mul` up to 20 GB).
 
