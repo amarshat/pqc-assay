@@ -118,6 +118,21 @@ of their inputs (A-SIGN). Seven wrong compositions must fail and do.
 | `\|A\| < 9q` | SOURCE: `poly.c:324` |
 | `f_i` exists | PROVED for the same `u` by `acc_mult_ring_ex`; not restated as an existential form of `ver_row_ring` |
 
+## HQC v5.1.0
+
+The HQC v5.1.0 round trip (`Ser51_Close.rt51_enc_hqc1/3/5`) has its own ledger in
+`docs/ASSUMPTIONS.md` (A-HQC51-CODE, "Composed by hand"). Composition proved by a tool: `roundtrip51`
+runs the vendored keygen, encryption and decryption in sequence and SAW proves it equal to the lifted
+round-trip model; the encoder's codeword property and the byte lemma are Isabelle theorems. Composition
+matched by reading: (1) the vendored `compute_error_locator_polynomial` is entered with `bm_spec`
+after two proofs in the same `decrypt51_<p>.saw` run on the same bitcode, that it writes what the split
+form writes (`bm_equiv51`) and that the split form meets `bm_spec`; SAW has no rule that composes them.
+(2) The decoder term of the SAW postcondition, `\r -> rsDecode (rmDecode51 r)`, is the Isabelle
+`\<lambda>r. rsDecode (rmDecode51 (coerce_seq_len r))` with an identity coercion, and the
+encoder's generator argument `rsGen51_<p>` is the Isabelle `coerce_seq_len rsGen51_<p>` the same way
+(the Cryptol type `[n1 - k + 1][8]` normalises to the constant's length; Isabelle keeps the two type
+expressions apart).
+
 ## Trusted links under every row
 
 - The Cryptol-to-Isabelle step: `cryptol-to-isabelle` is trusted. `make lift-check` regenerates the

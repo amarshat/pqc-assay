@@ -1,7 +1,7 @@
 SCRIPT proof/hqc51/vmul51_3.saw
-BITCODE ../../build/hqc51/decrypt51_3.bc sha256 f263afc9f2a4b2df968bf6f4795ce4532ddcb789dc8b92bced460bdf0063a511
+BITCODE ../../build/hqc51/decrypt51_3.bc sha256 f1f370165da45e28f29c784396f11fdf1f4f7606e9b3bb9079e21732191c0b08
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-06T07:22:47Z
+DATE 2026-12-10T08:58:03Z
 Loading file "vmul51_3.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -4715,5 +4715,5 @@ Stack trace:
    vmul51_3.saw:449:1-449:90 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 10584 MB
+saw-guard: exit 0, peak 10498 MB
 saw exit 0

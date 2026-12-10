@@ -2,7 +2,8 @@
 
    hqc_pke_decrypt with its one call to code_decode renamed to code_decode_split (see
    code_split51.c). Every other line is hqc.c's hqc_pke_decrypt. roundtrip51 (glue, not from hqc.c)
-   calls the vendored keygen, encryption and decryption in sequence, for roundtrip51_<p>.saw. */
+   calls the vendored keygen, encryption and decryption in sequence, for roundtrip51_<p>.saw;
+   bm_equiv51 (glue) runs the vendored and split Berlekamp-Massey side by side, for decrypt51_<p>.saw. */
 #include "code_split51.c"
 #include "gf2x.c"
 #include "vector.c"
@@ -57,4 +58,11 @@ void roundtrip51(uint64_t *m_out, uint8_t *seed, const uint8_t *theta, const uin
     hqc_pke_keygen(ek, dk, seed);
     hqc_pke_encrypt(u, v, ek, m, theta);
     hqc_pke_decrypt(m_out, dk, u, v);
+}
+
+/* glue: the vendored compute_error_locator_polynomial and the split form on the same syndromes,
+   into two buffers with the same initial contents, for decrypt51_<p>.saw (bm_equiv51). */
+void bm_equiv51(uint16_t *s1, uint16_t *s2, const uint16_t *syndromes) {
+    compute_error_locator_polynomial(s1, syndromes);
+    compute_error_locator_polynomial_split(s2, syndromes);
 }

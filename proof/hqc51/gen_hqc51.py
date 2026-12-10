@@ -491,7 +491,8 @@ def decrypt_split51_c():
             '',
             '   hqc_pke_decrypt with its one call to code_decode renamed to code_decode_split (see',
             '   code_split51.c). Every other line is hqc.c\'s hqc_pke_decrypt. roundtrip51 (glue, not from hqc.c)',
-            '   calls the vendored keygen, encryption and decryption in sequence, for roundtrip51_<p>.saw. */',
+            '   calls the vendored keygen, encryption and decryption in sequence, for roundtrip51_<p>.saw;',
+            '   bm_equiv51 (glue) runs the vendored and split Berlekamp-Massey side by side, for decrypt51_<p>.saw. */',
             '#include "code_split51.c"',
             '#include "gf2x.c"',
             '#include "vector.c"',
@@ -507,6 +508,13 @@ def decrypt_split51_c():
                '    hqc_pke_keygen(ek, dk, seed);',
                '    hqc_pke_encrypt(u, v, ek, m, theta);',
                '    hqc_pke_decrypt(m_out, dk, u, v);',
+               '}',
+               '',
+               '/* glue: the vendored compute_error_locator_polynomial and the split form on the same syndromes,',
+               '   into two buffers with the same initial contents, for decrypt51_<p>.saw (bm_equiv51). */',
+               'void bm_equiv51(uint16_t *s1, uint16_t *s2, const uint16_t *syndromes) {',
+               '    compute_error_locator_polynomial(s1, syndromes);',
+               '    compute_error_locator_polynomial_split(s2, syndromes);',
                '}']
     return '\n'.join(head + dec + harness) + '\n'
 
@@ -583,15 +591,37 @@ def decrypt51_saw(p):
            'fails (llvm_verify m "hqc_pke_decrypt_split" [ody, ovm, otr, oadd, ocd] false (dec_pke_spec true) dec_pke_tac);',
            f'print "VERIFIED: hqc-{p} hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v";']
     # The vendored decoder chain, proved with the same specs as the split copies. The vendored
-    # compute_error_locator_polynomial is ASSUMED to meet bm_spec: bmeq51_<p>.saw proves it equal to the split
-    # form (C against C) and obm above proves the split form meets bm_spec.
+    # compute_error_locator_polynomial is entered with bm_spec after two proofs on this module: equal to the
+    # split form (bm_equiv51, C against C) and the split form meets bm_spec (obm).
     def after(prefix, new):
         k = next(i for i, l in enumerate(out) if l.startswith(prefix))
         out[k + 1:k + 1] = new
     after('fails (llvm_verify m "reed_solomon_decode_split"', [
-        '// The vendored compute_error_locator_polynomial: ASSUMED to meet bm_spec (bmeq51_<p>.saw: equal to the',
-        '// split form, which obm proves meets bm_spec). Then the vendored reed_solomon_decode, code_decode and',
-        '// hqc_pke_decrypt are proved with the same specs as the split copies.',
+        '// The vendored compute_error_locator_polynomial equals the split form on this unit, C against C',
+        '// (bm_equiv51 glue: both run on the same syndromes into buffers with the same initial sigma; the field',
+        '// operations are the proved gm / gi overrides, uninterpreted in the solver).',
+        'let eq_spec mut = do {',
+        f'    (s1p, sig0) <- fresh16 "sigma" {t + 1} false;',
+        f'    s2p <- llvm_alloc (llvm_array {t + 1} (llvm_int 16));',
+        '    llvm_points_to s2p (llvm_term sig0);',
+        f'    (yp, syn) <- fresh16 "syn" {2 * t} true;',
+        '    zeroize;',
+        '    llvm_execute_func [s1p, s2p, yp];',
+        '    zeroize_post;',
+        f'    a <- llvm_fresh_var "a" (llvm_array {t + 1} (llvm_int 16));',
+        f'    b <- llvm_fresh_var "b" (llvm_array {t + 1} (llvm_int 16));',
+        '    llvm_points_to s1p (llvm_term a);',
+        '    llvm_points_to s2p (llvm_term b);',
+        '    llvm_postcond {{ a == b ^ (if mut then [1] # zero else zero) }};',
+        '};',
+        'let eq_tac = do { goal_eval_unint ["gfMul", "gfPow"]; w4_unint_z3 ["gfMul", "gfPow"]; };',
+        'llvm_verify m "bm_equiv51" [gm, gi] false (eq_spec false) eq_tac;',
+        'fails (llvm_verify m "bm_equiv51" [gm, gi] false (eq_spec true) eq_tac);',
+        f'print "VERIFIED: hqc-{p} compute_error_locator_polynomial (vendored) == compute_error_locator_polynomial_split on this unit";',
+        '// So the vendored function meets bm_spec: it writes what the split form writes (bm_equiv51 above), and',
+        '// the split form writes bm syn sig0 (obm above), both proved in this run on this module. SAW has no',
+        '// rule that composes the two, so the spec is entered with llvm_unsafe_assume_spec. Then the vendored',
+        '// reed_solomon_decode, code_decode and hqc_pke_decrypt are proved with the same specs as the split copies.',
         'obm0 <- llvm_unsafe_assume_spec m "compute_error_locator_polynomial" (bm_spec false);',
         'ords0 <- llvm_verify m "reed_solomon_decode" [osyn, obm0, opos, oce] false (dec_spec false) dec_tac;',
         'fails (llvm_verify m "reed_solomon_decode" [osyn, obm0, opos, oce] false (dec_spec true) dec_tac);'])

@@ -1887,9 +1887,10 @@ Faults: A-HQC-DEC51-F.
 v5.0.0). The end-to-end decryption statement targets this release; the v5.0.0 decoder results
 (A-HQC items 19 and 20) stand for v5.0.0.
 
-Current status (2026-12-06; this block supersedes any "not yet" in the dated items below).
+Current status (2026-12-10; this block supersedes any "not yet" in the dated items below).
 
-Main theorem (`PKE51.rt51_hqc1/3/5`, session `HQC_FINAL`, with `roundtrip51_<p>.saw`): for the vendored C
+Main theorem (`Ser51_Close.rt51_enc_hqc1/3/5`, session `HQC_FINAL`, with `roundtrip51_<p>.saw`; it is
+`PKE51.rt51_hqc<p>` with the codeword, top-bytes and byte-lemma hypotheses discharged): for every message and the vendored C
 `hqc_pke_keygen`, `hqc_pke_encrypt` and `hqc_pke_decrypt` called in sequence, decryption returns the message
 when (H1) x, y, h, r1, r2, e have degree below n, and (H2) for the received word w with
 Pl(w) = Pl(RM(cs)) + Truncate(x r2 + r1 y + e) (cs the Reed-Solomon codeword of the message), at most t
@@ -1911,18 +1912,19 @@ the theorems now take (H2).
     `pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v` (`Dec51M.cry`), with
     `code_decode_split`, `reed_muller_decode`, every Reed-Solomon decoding step and
     `hqc_dk_pke_from_string` proved (the last from the assumed `xof_init` and
-    `vect_sample_fixed_weight1`: `dkToY w dk = sampleW1 (xofInit dk) w`, `Dec51.cry`). 52/54/80
-    The vendored `reed_solomon_decode`, `code_decode` and `hqc_pke_decrypt` are proved with the same
-    specs as the split copies, with the vendored `compute_error_locator_polynomial` ASSUMED to meet the
-    split form's spec (`bm_spec`); `bmeq51_<p>.saw` proves the two equal (below). 55/57/83 mutants,
-    peak 4.3/6.1/8.8 GB (2026-12-06).
+    `vect_sample_fixed_weight1`: `dkToY w dk = sampleW1 (xofInit dk) w`, `Dec51.cry`).
+    The same run proves, on the same bitcode, that the vendored `compute_error_locator_polynomial`
+    writes what `compute_error_locator_polynomial_split` writes (glue `bm_equiv51` in
+    `decrypt_split51.c`, C against C, field operations uninterpreted; since 2026-12-10) and that the
+    split form meets `bm_spec`. SAW cannot compose two specs, so the vendored function's `bm_spec` is
+    then entered with `llvm_unsafe_assume_spec`, and the vendored `reed_solomon_decode`, `code_decode`
+    and `hqc_pke_decrypt` are proved with the same specs as the split copies. 56/58/84 mutants, peak 4.3/6.2/10.4 GB (2026-12-10).
   - `bmeq51_<p>.saw` (harness `bmeq51.c`, compiled like the decrypt unit): the vendored
     `compute_error_locator_polynomial` and `compute_error_locator_polynomial_split` write the same
     sigma for every syndrome vector and initial sigma, C against C, with `gf_mul` and `gf_inverse`
     replaced by their proved specs and the field operations uninterpreted in the solver. 11/11/11
-    mutants, peak 0.5/0.7/1.4 GB. With `split == bm_spec` (proved on the decrypt unit) this gives the
-    vendored function's spec by transitivity; the two facts are on different compilation units of the
-    same source by the same compiler.
+    mutants, peak 0.5/0.7/1.4 GB. The same equality is now also proved inside `decrypt51_<p>.saw` on
+    the decrypt unit (above); this separate run is kept as a smaller check (`make hqc51-bmeq`).
   - `encrypt51_<p>.saw`: `hqc_pke_encrypt` writes `pkeEnc51 vmul (rmEncode51 (rsEnc51 g msg)) r1 r2 e
     h s`, r2, e, r1 the three `vect_sample_fixed_weight2` draws from `xof_init(theta)`, h =
     `randVec (xofInit (take 32 ek))`, s = `bytesToWords (drop 32 ek)`. 14/14/14 mutants.
@@ -1932,7 +1934,8 @@ the theorems now take (H2).
     term `dkToY` gives decryption), h = `randVec (xofInit seed_ek)`. Also the byte lemma:
     `bytesToWords (take nb (wordsToBytes s)) == s` for every s with no bits at or above 8 nb. 4/4/4
     mutants, peak 0.2/0.3/0.4 GB.
-  - `vmul51_<p>.saw` peaks 10.7/10.6/19.7 GB on the 2026-12-06 unit (hqc-5 within 0.3 GB of the guard).
+  - `vmul51_<p>.saw` peaks 10.7/10.6/19.7 GB on the 2026-12-06 unit (hqc-5 within 0.3 GB of the guard) and
+    10.8/10.5/13.3 GB on the 2026-12-10 unit (14/16/16 mutants).
   - `vect_mul` (`vmul51_<p>.saw`) is proved in its own run and assumed by its spec in the decrypt,
     encrypt, keygen and roundtrip runs on the same bitcode; `scripts/hqc51_hash_check.py` checks the
     logs record one hash per set (run by `make hqc51-decrypt`).
@@ -1947,7 +1950,9 @@ the theorems now take (H2).
   decoding from at most t Reed-Muller symbol errors), `heavy_imp_sym`, `received_unique` (the received word in (H2) is the only word vector with that
   polynomial), `decrypt51_hqc1/3/5`,
   `decrypt51_pke_hqc1/3/5`, `pke51_hqc1/3/5`, `kg51_hqc1/3/5` (from s = x ^ vmul y h and deg x, y,
-  h < n: Pl(s) = (x + h y) mod (x^n - 1) and deg s < n) and `pke51_kg_hqc1/3/5`. Gates `RS51_Gate`
+  h < n: Pl(s) = (x + h y) mod (x^n - 1) and deg s < n), `pke51_kg_hqc1/3/5`, `Ser51.ser277/ser561/ser901`
+  (the byte lemma), `RSEnc51_Correct.rsEnc51_hqc1/3/5` (the encoder writes a codeword) and
+  `Ser51_Close.rt51_hqc<p>_closed`, `rt51_enc_hqc<p>`. Gates `RS51_Gate`
   and `Final_Gate` reject oracles, proof holes and non-definitional axioms;
   `scripts/isabelle_gate_negtest.py` plants a hole in eight lemmas in a copy of the sessions and
   requires each gate failure, with a control build that passes.
@@ -1957,13 +1962,14 @@ the theorems now take (H2).
   (`Dec51M.cry`, lifted), with x, y, h, r1, r2, e the SHAKE256 terms and the three callee specs those
   proved by keygen51/encrypt51/decrypt51_<p>.saw on the same bitcode (assumed in this run;
   `scripts/hqc51_hash_check.py` checks the five logs per set record one bitcode hash). The same script
-  proves the byte lemma `hiZero51 s ==> serS51 s == s`. 2/2/2 mutants, peak 0.5/0.3/0.8 GB. Isabelle:
+  proves the byte lemma `hiZero51 s ==> serS51 s == s`. 2/2/2 mutants, peak 0.3/0.4/1.1 GB (2026-12-10). Isabelle:
   `PKE51.hi51_hqc<p>` (deg x, y, h < n gives `hiZero51 (x ^ vmul y h)`) and `PKE51.rt51_hqc<p>`
   (`rtS51 ... (serS51 (x ^ vmul y h))` returns the message under the main hypotheses, taking the byte
-  lemma as hypothesis `ser`). 2/2/2 mutants, peak 0.4/0.3/0.9 GB. SAW and Isabelle state these on the same lifted definitions
+  lemma as hypothesis `ser`, discharged in Isabelle by `Ser51.ser277/ser561/ser901`). SAW and Isabelle state these on the same lifted definitions
   (`rtS51`, `serS51`, `hiZero51`), lift-checked.
-- Composed by hand (matching terms, not checked by a tool):
-  1. `rsEnc51 g msg` has the codeword property (`isRS`, message in the top k bytes): from the two SAW
+- Composed by hand (matching terms, not checked by a tool). Item 1 and the byte lemma of item 3 are
+  closed; what remains is item 2's composition step and the identity coercions of item 3.
+  1. (Closed 2026-12-10.) `rsEnc51 g msg` has the codeword property (`isRS`, message in the top k bytes): from the two SAW
      specs of `reed_solomon_encode` with the same precondition (`encrypt51` functional,
      `rsenc51` property). Proving it of the model directly did not finish in an hour (rme).
      Closed 2026-12-10 in Isabelle: the generators are named Cryptol constants `rsGen51_<p>`
@@ -1973,20 +1979,24 @@ the theorems now take (H2).
      `isRS (rsEnc51 rsGen51_<p> msg)` and the top-k-bytes property for every msg (LFSR step is division
      by g; the 2t roots of g are evaluated in GF(2^8) by simp, no code generator).
      `Ser51_Close.rt51_enc_hqc<p>` is the round trip with these and `ser` discharged.
-  2. The vendored `compute_error_locator_polynomial` meets `bm_spec`: transitivity of `bmeq51` (vendored
-     == split) and the split form's proof, on two compilation units of the same source.
-  3. The SAW byte lemma discharges hypothesis `ser` of `rt51_hqc<p>` (since 2026-12-09 also proved in
-     Isabelle: `Ser51.ser277/ser561/ser901`; `Ser51_Close.rt51_hqc<p>_closed` has no `ser`
-     hypothesis), and the SAW postcondition's
-     decoder `\r -> rsDecode (rmDecode51 r)` is the Isabelle `\<lambda>r. rsDecode (rmDecode51
-     (coerce_seq_len r))` (identity coercion): the same lifted definitions, matched by reading.
+  2. The vendored `compute_error_locator_polynomial` meets `bm_spec`: `bm_equiv51` (vendored == split)
+     and the split form's `bm_spec` are both proved in the same `decrypt51_<p>.saw` run on the same
+     bitcode (since 2026-12-10; before, on two compilation units). The step from the two to the
+     vendored spec is the logical composition SAW does not perform; the glue `bm_equiv51` calls the two
+     functions on separate buffers with the same inputs.
+  3. The SAW byte lemma discharges hypothesis `ser` of `rt51_hqc<p>` (since 2026-12-09 proved in
+     Isabelle instead: `Ser51.ser277/ser561/ser901`, so `Ser51_Close.rt51_hqc<p>_closed` has no `ser`
+     hypothesis). Still matched by reading: the SAW postcondition's decoder `\r -> rsDecode (rmDecode51 r)`
+     is the Isabelle `\<lambda>r. rsDecode (rmDecode51 (coerce_seq_len r))`, and the SAW generator
+     argument `rsGen51_<p>` is the Isabelle `coerce_seq_len rsGen51_<p>` (identity coercions between
+     equal lengths written as different type expressions; the same lifted definitions).
   (Superseded 2026-12-06 by the round trip: the instantiation of the Isabelle variables with the
   SHAKE256 terms, the byte-lemma hypothesis from the degree bound, and the buffer passing between the
   three calls, which `roundtrip51` now covers.)
 - Assumed (asm): `is_zero` and `make_nonzero_mask` as shipped (empty inline asm; proved on the
   asm-free build).
 - Split forms (2026-12-06): no longer in the main chain. The vendored decoder functions are proved
-  (`decrypt51`, using `bmeq51`); the split copies remain as the route by which the Berlekamp-Massey loop
+  (`decrypt51`, with `bm_equiv51` on the same unit); the split copies remain as the route by which the Berlekamp-Massey loop
   is proved one iteration at a time. `rs_split51_test.c` (2000 + 2000 cases per set) still runs.
 - Bitcode: the decrypt/encrypt/keygen unit (`build/hqc51/decrypt51_<p>.bc`) is compiled by Homebrew
   clang 22 for x86_64 at -O0 (`DEC_CC`); the decoder-only runs (`rsdec51`, `rmdec51`, `rsenc51`,
@@ -2051,7 +2061,9 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      `bmIter` uninterpreted. The body uses `sizeof sigma_mu` on a local array; `bm_iter` keeps a local
      array of that name (copied in from the caller's buffer and back out) so the moved `memcpy`
      copies the same number of bytes, and the generator asserts that this is the only `sizeof` in the
-     body. That the split function equals the original is tested, not proved:
+     body. That the split function equals the original is tested here (and for Berlekamp-Massey
+     proved since 2026-12-06 by `bmeq51`, since 2026-12-10 inside `decrypt51`; the vendored decoder is
+     proved directly, see the status block):
      `proof/hqc51/rs_split51_test.c` compares the locator on 2000 syndrome vectors (from codewords
      with 0 to t + 3 byte errors, sparse, zero prefixes and suffixes) and `reed_solomon_decode` with
      its split form on 2000 codewords, per set, with no difference.
@@ -2259,7 +2271,8 @@ this method on 2026-12-04 and each gate failed, naming a theorem that depends on
      32 n2 / 128 or more (`bw`), `rsDecode (rmDecode51 (v ^ take (vmul y u)))` is the top k bytes of
      cs. vmul is taken from the `HQC` session (`vmul_correct`). A planted `sorry` in `Pl_mod_small`
      made the gate fail naming `decrypt51_hqc1`.
-     - What this does not cover: u and v are hypotheses (the encryption C `hqc_pke_encrypt` is not
+     - What this does not cover (as of 2026-12-05; superseded by the status block at the top of this
+       entry: encryption, keygen and the round trip are now proved, and the theorems take (H2)): u and v are hypotheses (the encryption C `hqc_pke_encrypt` is not
        verified), y is whatever the sampler writes (its C is assumed, see above), the noise bound is a
        hypothesis (its probability is not addressed), and the Isabelle term is matched to the SAW
        postcondition by reading (the Isabelle statement writes `take'` with `coerce_seq_len` where the

@@ -161,7 +161,8 @@ hqc51-codedec:
 ## keygen51_<p>.saw proves hqc_pke_keygen == keyGen51 on the same unit.
 ## One unit (proof/hqc51/decrypt_split51.c) for x86_64; vmul51_<p>.saw proves vect_mul on it (karatsuba,
 ## hqc-5 peaks near 20 GB) and decrypt51_<p>.saw reruns the code_decode proofs and assumes that vect_mul
-## spec. encrypt51_<p>.saw proves hqc_pke_encrypt == pkeEnc51 on the same unit (SHAKE256 functions
+## spec; it also proves bm_equiv51 (vendored Berlekamp-Massey == split form, on this unit) before entering
+## the vendored function's spec. roundtrip51_<p>.saw proves keygen, encrypt, decrypt in sequence == rtS51. encrypt51_<p>.saw proves hqc_pke_encrypt == pkeEnc51 on the same unit (SHAKE256 functions
 ## assumed as Dec51.cry primitives; reed_solomon_encode proved functionally (rsEnc51) and by its property).
 ## Each run under the memory guard.
 hqc51-decrypt:
@@ -172,15 +173,17 @@ hqc51-decrypt:
 	@python3 scripts/hqc51_hash_check.py
 
 ## hqc51-bmeq: the vendored compute_error_locator_polynomial equals the split form (C against C, proof/hqc51/bmeq51.c
-## harness, compiled like the decrypt unit). With the split form's proof, the decrypt51 run assumes the vendored
-## function meets the same spec and proves the vendored reed_solomon_decode, code_decode, hqc_pke_decrypt.
+## harness, compiled like the decrypt unit). Since 2026-12-10 decrypt51_<p>.saw proves the same equality on
+## its own unit; this run is kept as a smaller standalone check.
 hqc51-bmeq:
 	@python3 proof/hqc51/gen_hqc51.py --check
 	@for p in 1 3 5; do $(DEC_CC) -c -emit-llvm -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/bmeq51_$$p.bc proof/hqc51/bmeq51.c || exit 1; done
 	@for p in 1 3 5; do scripts/run_saw_logged.sh proof/hqc51/bmeq51_$$p.saw || exit 1; done
 
 ## hqc51-final-isabelle: HQC v5.1.0 decryption theorems (session HQC_FINAL on HQC_RS51 and HQC): the noise
-## identity in GF(2)[x] and decrypt51_hqc1/3/5 on the term decrypt51_<p>.saw proves the C equal to.
+## identity in GF(2)[x], decrypt51_hqc1/3/5 on the term decrypt51_<p>.saw proves the C equal to, the round
+## trip rt51_hqc<p>, the byte lemma Ser51.ser*, and Ser51_Close.rt51_enc_hqc<p> (round trip with the encoder's
+## codeword property from RSEnc51_Correct, session HQC_RS51, and the byte lemma discharged).
 ## Final_Gate fails the build on a proof hole or oracle.
 hqc51-final-isabelle:
 	$(ISABELLE) build -b -d spec/isabelle/hqc -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -d spec/isabelle/hqc-rs51 -d spec/isabelle/hqc-final -v HQC_FINAL
@@ -191,10 +194,12 @@ hqc51-final-isabelle:
 hqc51-gate-negtest:
 	python3 scripts/isabelle_gate_negtest.py
 
-## Isabelle (HQC_DEC): v5.1.0 code_decode at the model level. If at most delta Reed-Muller blocks are at
+## Isabelle (HQC_DEC): v5.1.0 code_decode at the model level. If at most t Reed-Muller blocks are at
 ## distance 32 * mult or more from the v5.1.0 codeword of their byte, the Reed-Solomon decoder sees at most
-## delta wrong bytes, so any decoder correcting delta errors returns the message. Reed-Solomon correctness is
-## a locale assumption until it is proved. Decode51_Gate fails the build on a proof hole, oracle or axiom.
+## t wrong bytes, so any decoder correcting t errors returns the message (the locale assumes such a
+## decoder). HQC_RS51 then proves the lifted rsDecode is one (rsDecode51; Decode51_Full.code_decode51_correct_full
+## needs no locale) and the encoder writes a codeword (RSEnc51_Correct). Decode51_Gate and RS51_Gate fail the
+## build on a proof hole, oracle or axiom.
 hqc51-dec-isabelle:
 	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -v HQC_DEC
 	$(ISABELLE) build -b -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -v HQC_RS

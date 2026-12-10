@@ -1,7 +1,7 @@
 SCRIPT proof/hqc51/roundtrip51_5.saw
-BITCODE ../../build/hqc51/decrypt51_5.bc sha256 8aa5459923d839ca71fc41680a25940ca88f96bb01d40d32a2d2fb964a17455c
+BITCODE ../../build/hqc51/decrypt51_5.bc sha256 94963d79ae345b66159986180b0ea02050a878374f1c6df11c8744d923638482
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T01:30:12Z
+DATE 2026-12-10T11:17:26Z
 Loading file "roundtrip51_5.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -1116,5 +1116,5 @@ Invalid: [s = [0,
 0,
 18446742974197923840]]
 
-saw-guard: exit 0, peak 854 MB
+saw-guard: exit 0, peak 1068 MB
 saw exit 0

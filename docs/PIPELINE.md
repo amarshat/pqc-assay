@@ -29,12 +29,13 @@ code or theories are used.
    where signed add, sub and mul carry LLVM's `nsw` (no signed wrap) flag and SAW must show none
    overflows; `scripts/check_wrapv_diff.sh` checks the two builds differ only in `nsw` and
    `inbounds` flags (it recompiles from source, so it assumes clang is deterministic). Every spec in
-   `proof/saw`, `qseal`, `cve-anchor` and `esim-eid` has a paired mutant that must fail, except
+   `proof/saw`, `proof/hqc`, `proof/hqc51`, `proof/hqc-fft`, `qseal`, `cve-anchor` and `esim-eid` has a paired mutant that must fail, except
    `ntt_nsw.saw` (one 12.5 h run, exempt, see its header) and three scripts outside the pipeline
    (two inverse-NTT probes and the Q-SEAL tactic-collapse demonstration); `make claim-lint` checks this. The Rust MIR proofs are not covered by it.
 3. cryptol-to-isabelle (shipped with saw-script 1.5.1) lifts the Cryptol model into Isabelle.
    `make lift-check` regenerates the lifted theory and diffs it against the committed one, so this
-   step is not maintained by eye.
+   step is not maintained by eye; `scripts/lift_check_all.sh` does the same for every lifted theory
+   (the HQC ones included) against the manifest in that script.
 4. Isabelle proves the lifted models against a spec written from FIPS 204:
    - `Assay_Equivalence.thy`: the `reduce.c` contracts and forward-NTT overflow freedom;
    - `tier2/work`, `invwork`, `signwork`, `invsignwork`: forward and inverse NTT ≡ the FIPS 204

@@ -26,7 +26,8 @@ compose those functions. Apple's `corecrypto` proofs already cover ML-DSA signin
 Apple's code: their loop proof covers every iteration up to a counter bound, and they verify Keccak
 and the samplers, which are assumed here. So this repo's ML-DSA work is an independent check of a
 different code base, not a first. The second target, and the current main line, is HQC (selected by
-NIST in 2025), starting with its reference polynomial multiplication. Writeup on the ML-DSA side:
+NIST in 2025): the polynomial multipliers (reference, AVX2, additive FFT) and, for v5.1.0, the decoders,
+decryption and the PKE round trip, conditional on the decoding-failure event and with SHAKE256 assumed. Writeup on the ML-DSA side:
 [The ML-DSA reference NTT multiplies polynomials: C functions to models, models to the ring](https://amarshat.github.io/pqc-assay/writeup/ml-dsa-ntt-multiplies.html).
 
 > **Where the proofs stop.** Each C function is proved equal to its model, and Isabelle proves that
@@ -62,8 +63,10 @@ Each row means a pinned tool exited 0 on the stated property, in `make verify` u
 
 ## Proved (HQC)
 
-Target: `target/hqc/`, the official HQC v5.0.0 reference `gf2x.c`, unmodified, for hqc-1, hqc-3 and
-hqc-5. Every SAW spec has a mutant that must fail; all 69 are rejected. Out of band, `make hqc-c-mutants`
+Targets: `target/hqc/`, the official HQC v5.0.0 reference `gf2x.c`, and `target/hqc-5.1/`, the v5.1.0
+reference (current release), both unmodified, for hqc-1, hqc-3 and hqc-5. Every SAW spec has a mutant that
+must fail; the 69 of the v5.0.0 multiplier rows are all rejected, and each v5.1.0 run logs its own count
+(`proof/hqc51/logs/`, checked by `scripts/run_saw_logged.sh`). Out of band, `make hqc-c-mutants`
 runs the unchanged hqc-1 scripts against six one-line source mutants of copies of the C: four of the five
 reference mutants are caught in 147 to 159 s at the level the change belongs to, the schoolbook mutant is
 caught in 54 s with the leaf tactic swapped from `rme` to `abc` (no result in 1200 s under `rme`); of the two
@@ -93,14 +96,16 @@ the same day, exit 0.
 | HQC v5.1.0 (current release): GF(2^8) mod 0x11B with α = 3 (`gf.c`); `reed_solomon_encode` writes a Reed-Solomon codeword (message in the top k bytes, roots 3^1 … 3^2t, `RS51.cry`); and the Reed-Solomon decoder: every step (`compute_syndromes`, Berlekamp `compute_error_locator_polynomial` in split form, `evaluate_poly_at_powers`, `compute_error_positions`, `batch_inverse`, Forney `correct_errors`) and `reed_solomon_decode` (split form) equal step-for-step models (`RSDec51.cry`) | SAW + bitwuzla, z3, `make hqc51-gf`, `make hqc51-rsdec` |
 | HQC v5.1.0: `reed_muller_encode` and `reed_muller_decode` (with `expand_and_sum`, `hadamard`, `find_peaks`) equal the v5.0.0 models composed with a bit reversal within each byte (`RM51.cry`); and the decoder model corrects every block within distance 32·n2/128 − 1 of the v5.1.0 codeword of its byte (`rm_decode51_correct_dist`, from `rm_decode_correct` and the fact that the bit reversal preserves distance) | SAW + bitwuzla, `make hqc51-rmdec`; Isabelle, `make hqc-rm-isabelle` |
 | HQC v5.1.0 Reed-Solomon decoder model: if the received bytes differ from a word with roots 3^1 … 3^2t in at most t positions, `rsDecode` returns that word's top k bytes (`rsDecode51`, Isabelle, through syndromes, Berlekamp-Massey, error positions and Forney at GF(2^8) mod 0x11B); with the Reed-Muller layer, `rsDecode (rmDecode51 w)` returns the message when `isRS cs` and at most t RM blocks are bad (`code_decode51_correct_full`) | Isabelle, `make hqc51-dec-isabelle` (session `HQC_RS51`, gated) |
-| HQC v5.1.0 C `code_decode` (its Reed-Solomon call in split form) equals `rsDecode (rmDecode51 em)`, and C `hqc_pke_decrypt` (same split) equals `rsDecode (rmDecode51 (v ^ take (vmul y u)))` with y the output of the y sampler (assumed, see below) | SAW + z3, `make hqc51-codedec`, `make hqc51-decrypt` |
-| HQC v5.1.0 decryption, conditional: C `hqc_pke_decrypt` (split form) equals `pkeDec51`; for u = r1 + h r2, v = Truncate(Enc(m) + s r2 + e), s = x + h y, decryption returns m when at most t Reed-Muller blocks of Enc(m) + Truncate(x r2 + r1 y + e) decode to the wrong byte (`decrypt51_hqc1/3/5`; the event the failure-rate analysis bounds, its probability not addressed) | SAW `make hqc51-decrypt`; Isabelle `make hqc51-final-isabelle` |
-| HQC v5.1.0 PKE round trip, conditional: the vendored C `hqc_pke_keygen`, `hqc_pke_encrypt` and `hqc_pke_decrypt` called in sequence (`roundtrip51`) return the message, with SHAKE256 functions uninterpreted, when the sampled vectors have degree below n and at most t Reed-Muller blocks decode wrongly (`rt51_hqc1/3/5`). The vendored Berlekamp-Massey function is proved equal to the verified split form (`bmeq51`); three steps between results are matched by hand (docs/ASSUMPTIONS.md, A-HQC51-CODE) | SAW `make hqc51-decrypt`, `make hqc51-bmeq`; Isabelle `make hqc51-final-isabelle` |
+| HQC v5.1.0 C `code_decode` equals `rsDecode (rmDecode51 em)`, and C `hqc_pke_decrypt` equals `rsDecode (rmDecode51 (v ^ take (vmul y u)))` with y the output of the y sampler (assumed, see below) | SAW + z3, `make hqc51-codedec`, `make hqc51-decrypt` |
+| HQC v5.1.0 decryption, conditional: C `hqc_pke_decrypt` equals `pkeDec51`; for u = r1 + h r2, v = Truncate(Enc(m) + s r2 + e), s = x + h y, decryption returns m when at most t Reed-Muller blocks of Enc(m) + Truncate(x r2 + r1 y + e) decode to the wrong byte (`decrypt51_hqc1/3/5`; the event the failure-rate analysis bounds, its probability not addressed) | SAW `make hqc51-decrypt`; Isabelle `make hqc51-final-isabelle` |
+| HQC v5.1.0 PKE round trip, conditional: the vendored C `hqc_pke_keygen`, `hqc_pke_encrypt` and `hqc_pke_decrypt` called in sequence (`roundtrip51`) return the message, with SHAKE256 functions uninterpreted, when the sampled vectors have degree below n and at most t Reed-Muller blocks decode wrongly, for every message (`Ser51_Close.rt51_enc_hqc1/3/5`: no codeword or byte-lemma hypothesis). Two steps are matched by reading (docs/ASSUMPTIONS.md, A-HQC51-CODE): the vendored Berlekamp-Massey spec is entered after its equality to the split form (`bm_equiv51`) and the split form's spec are proved in the same SAW run on the same bitcode, since SAW cannot compose the two; and the decoder term of the SAW postcondition is the Isabelle term up to an identity `coerce_seq_len` | SAW `make hqc51-decrypt`; Isabelle `make hqc51-final-isabelle` |
+| HQC v5.1.0 encoder model writes a codeword: for every message, `rsEnc51 rsGen51_<p> msg` has the roots 3^1 … 3^2t and the message in its top k bytes (`RSEnc51_Correct.rsEnc51_hqc1/3/5`; the LFSR step is one step of division by the generator; `rsGen51_<p>` is checked against `RS_POLY_COEFS` and used by name in the SAW scripts) | Isabelle `make hqc51-final-isabelle` (session `HQC_RS51`, gated) |
+| HQC v5.1.0 byte lemma: serializing and parsing back the 64-bit word arrays is the identity when no bit at or above n is set (`Ser51.ser277/ser561/ser901`) | Isabelle `make hqc51-final-isabelle` (session `HQC_FINAL`, gated) |
 
 Together: on inputs stored the way HQC stores them (no bit at or above n), the reference `vect_mul`
-multiplies in GF(2)[x]/(x^n − 1). The GF(2^8) and Reed-Solomon rows use the field of v5.0.0 and of
-the 2025-08-22 HQC specification (0x11D); the 2026-10-12 specification changes the field polynomial
-to 0x11B, so those two rows will be regenerated when code for it is published. `vect_mul` does not
+multiplies in GF(2)[x]/(x^n − 1). The v5.0.0 GF(2^8) and Reed-Solomon rows use the field of v5.0.0 and of
+the 2025-08-22 HQC specification (0x11D); the v5.1.0 rows use 0x11B, the field of the 2026-10-12
+specification. `vect_mul` does not
 depend on it. The compiler (`-O0`), SAW, `cryptol-to-isabelle` and Isabelle are
 trusted; see A-HQC in [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md).
 
@@ -179,8 +184,8 @@ meet the mutant policy the Proved table holds to.
 
 | Item | Status |
 |---|---|
-| HQC: SHAKE256 and the samplers (uninterpreted), the KEM around the PKE, the probability that at most t Reed-Muller blocks decode wrongly, the split-form equivalence (tested), and v5.0.0 Reed-Solomon correctness | not started; see A-HQC51-CODE |
-| HQC v5.1.0: the split `compute_error_locator_polynomial` and `reed_solomon_decode` of `proof/hqc51/rs_split51.c` equal the vendored functions; `is_zero` and `make_nonzero_mask` as shipped (an empty inline asm SAW cannot run) behave as on the build without the asm | tested (`rs_split51_test.c`, 4000 cases per set) and proved on the asm-free build respectively, not proved for the shipped bitcode; A-HQC51-CODE |
+| HQC: SHAKE256 and the samplers (uninterpreted), the KEM around the PKE, the probability that at most t Reed-Muller blocks decode wrongly, and v5.0.0 Reed-Solomon correctness | not started; see A-HQC51-CODE |
+| HQC v5.1.0: `is_zero` and `make_nonzero_mask` as shipped (an empty inline asm SAW cannot run) behave as on the build without the asm | proved on the asm-free build, not for the shipped bitcode (the vendored decoder functions themselves are proved; the split copies are no longer in the main chain); A-HQC51-CODE |
 | HQC: the split `compute_elp`, `compute_error_values` and `reed_solomon_decode` of `proof/hqc/rs_split.c` equal the vendored functions | tested (`proof/hqc/rs_split_test.c`, 6000 cases per parameter set, `make hqc-rsdec`), not proved; the moved code is the vendored text, the glue between the pieces is not checked by a tool |
 | HQC: what `reed_muller_decode` returns for a block 32·n2/128 or more bit positions from every codeword | not proved; the model fixes it (first largest peak), nothing about which byte that is |
 | signing in `sign.c` when the `goto rej` loop runs three or more passes | not proved (one and two passes are, above); [`docs/COMPOSITION.md`](docs/COMPOSITION.md) |
@@ -249,6 +254,7 @@ macOS on Apple Silicon; tool versions are pinned in `scripts/setup.sh`.
 make verify                          # every gated step; non-zero exit = a proof failed
 make saw                             # SAW only, fast
 make hqc hqc-avx hqc-isabelle        # HQC: reference and AVX2 vect_mul, field ops, encoders; three parameter sets
+make hqc51-decrypt hqc51-final-isabelle  # HQC v5.1.0 decryption and round trip; not in make verify (hqc-5 vect_mul up to 20 GB)
 make claim-lint                      # SAW specs have paired mutants (exemptions printed); cited paths exist
 ```
 
@@ -262,9 +268,9 @@ bitwuzla (`scripts/setup.sh` says so if they are missing).
 
 | Path | What |
 |------|------|
-| `target/` | Vendored C, pinned (`target/README.md`): PQClean ML-DSA-44 and ML-KEM-512, HQC v5.0.0 |
+| `target/` | Vendored C, pinned (`target/README.md`): PQClean ML-DSA-44 and ML-KEM-512, HQC v5.0.0 (`target/hqc/`), v5.1.0 (`target/hqc-5.1/`) |
 | `model/` | Cryptol models |
-| `proof/` | SAW scripts (`proof/hqc/` for HQC, generated by `gen_hqc.py`) |
+| `proof/` | SAW scripts (`proof/hqc/` for HQC v5.0.0, generated by `gen_hqc.py`; `proof/hqc51/` for v5.1.0, generated by `gen_hqc51.py`) |
 | `spec/` | Isabelle specs and proofs |
 | `implementations/` | RustCrypto `ml-dsa` (MIR) |
 | `qseal/`, `cap/`, `cve-anchor/` | Protocol, capability and CVE work |

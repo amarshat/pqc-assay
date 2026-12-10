@@ -18,7 +18,8 @@
   <h1>PQC-Assay</h1>
   <p class="lede">Machine-checking unmodified post-quantum reference C against its specification: ML-DSA
   (FIPS 204) from the arithmetic to polynomial products in R_q and the composition in sign.c, and now
-  HQC, starting with its polynomial multiplication in GF(2)[x]/(x^n - 1). Separately, a
+  HQC: polynomial multiplication in GF(2)[x]/(x^n - 1) (reference, AVX2, additive FFT) and, for
+  v5.1.0, decryption and the PKE round trip under the decoding-failure condition. Separately, a
   secure-element attestation protocol (Q-SEAL) and a capability layer for agent delegation.</p>
   <ul>
     <li><a href="writeup/ml-dsa-ntt-multiplies.html">The ML-DSA reference NTT multiplies polynomials: C functions to models, models to the ring</a></li>

@@ -2,7 +2,7 @@
 
 The whole strategy is **depth, scoped tight**. One finished proof beats three half-built ones.
 
-## Where things stand (2026-10-22)
+## Where things stand (2026-12-10)
 
 The sections below are a log in the order the work happened; this is the summary.
 
@@ -28,6 +28,20 @@ reference arithmetic (the nearest work covers optimized assembly for the decoder
 is multiplication in GF(2)[x]/(x^n - 1) for inputs of degree below n, with no oracle (A-HQC). The
 Isabelle side rests on two generic lemmas: `kstep_correct` (one Karatsuba level over correct
 products is correct) and `fold_correct`. Next, in order:
+
+**HQC v5.1.0 (2026-12-01 to 2026-12-10).** `target/hqc-5.1/` vendors the current reference release
+(field 0x11B). SAW proves the vendored `reed_solomon_encode`, the Reed-Solomon and Reed-Muller decoders,
+`code_decode`, `hqc_pke_keygen`, `hqc_pke_encrypt` and `hqc_pke_decrypt` equal to Cryptol models, and a
+glue function running keygen, encryption and decryption in sequence equal to the lifted round-trip
+model; SHAKE256 and the samplers are uninterpreted (A-HQC51-CODE). Isabelle proves the decoders correct
+up to t errors, the encoder writes a codeword, and the byte lemma, giving
+`Ser51_Close.rt51_enc_hqc1/3/5`: the round trip returns every message when the sampled vectors have
+degree below n and at most t Reed-Muller blocks decode wrongly. Two steps are matched by reading: the
+vendored Berlekamp-Massey spec is entered after its equality to the split form and the split form's
+spec are proved in one SAW run on one bitcode file, and an identity `coerce_seq_len` between the SAW
+postcondition and the Isabelle term. Not done: the probability of the decoding condition, the KEM
+around the PKE, v5.0.0 Reed-Solomon correctness. `make hqc51-decrypt` and `make hqc51-final-isabelle`
+are out of band (hqc-5 `vect_mul` up to 20 GB).
 
 **HQC, the AVX2 implementation (2026-10-24).** `target/hqc/avx2/` vendors the x86_64 `gf2x.c` of
 the same release, the code deployments run. `make hqc-avx` (SAW) proves its `vect_mul` equal to a
@@ -103,9 +117,9 @@ Next: the AVX2 variant of the FFT multiplier.
    Done 2026-12-01: `fft.c` vendored; `fft` and `compute_roots` proved against what they compute
    (sigma evaluated everywhere, error positions flipped exactly at the roots), `fft` by rme.
    `GF256.cry` and `RSDec.cry` made liftable by cryptol-to-isabelle. `reed_solomon_decode` (split
-   form) equals the composed model `rsDecode`. Next: the Isabelle theorem
-   that the composed model corrects up to delta errors, and the end-to-end decryption statement
-   (at most delta Reed-Muller blocks at distance 32 * n2/128 or more implies the message).
+   form) equals the composed model `rsDecode`. The Isabelle theorem
+   that the composed model corrects up to t errors, and the end-to-end decryption statement, were
+   done for v5.1.0 (summary above); for v5.0.0 they are not done.
 
 ## v1 — the Montgomery-reduction primitive (DONE) + the reduce.c layer
 - Delivered: `montgomery_reduce` in **PQClean's reference ML-DSA C**, proven end-to-end
