@@ -1,5 +1,5 @@
 theory RS51_Gate
-  imports GF_Bridge BM51 BMDec51 Pos51 RSDec51_Correct Decode51_Full RMNoise
+  imports GF_Bridge BM51 BMDec51 Pos51 RSDec51_Correct Decode51_Full RMNoise RSEnc51_Correct
 begin
 
 text \<open>Build-time gate: the bridge from the lifted v5.1.0 field operations (GF256B, RSDec51) to the word
@@ -38,7 +38,12 @@ ML \<open>
     check "Decode51_Full.code_decode51_rs" @{thm Decode51_Full.code_decode51_rs};
     check "Decode51_Full.code_decode51_correct_full" @{thm Decode51_Full.code_decode51_correct_full};
     check "RMNoise.bad51_noise" @{thm RMNoise.bad51_noise};
-    check "RMNoise.decode51_noise" @{thm RMNoise.decode51_noise}
+    check "RMNoise.decode51_noise" @{thm RMNoise.decode51_noise};
+    check "RSEnc51_Correct.enc_dvd" @{thm RSEnc51_Correct.enc_dvd};
+    check "RSEnc51_Correct.isRS_of_roots" @{thm RSEnc51_Correct.isRS_of_roots};
+    check "RSEnc51_Correct.rsEnc51_hqc1" @{thm RSEnc51_Correct.rsEnc51_hqc1};
+    check "RSEnc51_Correct.rsEnc51_hqc3" @{thm RSEnc51_Correct.rsEnc51_hqc3};
+    check "RSEnc51_Correct.rsEnc51_hqc5" @{thm RSEnc51_Correct.rsEnc51_hqc5}
   end
 \<close>
 

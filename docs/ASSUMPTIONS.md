@@ -1966,6 +1966,13 @@ the theorems now take (H2).
   1. `rsEnc51 g msg` has the codeword property (`isRS`, message in the top k bytes): from the two SAW
      specs of `reed_solomon_encode` with the same precondition (`encrypt51` functional,
      `rsenc51` property). Proving it of the model directly did not finish in an hour (rme).
+     Closed 2026-12-10 in Isabelle: the generators are named Cryptol constants `rsGen51_<p>`
+     (`RSEnc51.cry`, checked against `RS_POLY_COEFS` by `gen_hqc51.py`, used by name in
+     `encrypt51_<p>.saw` and `roundtrip51_<p>.saw`, rerun 14/14 and 2/2 mutants per set), the lift
+     `RSEnc51.thy` is in the lift-check manifest, and `RSEnc51_Correct.rsEnc51_hqc<p>` proves
+     `isRS (rsEnc51 rsGen51_<p> msg)` and the top-k-bytes property for every msg (LFSR step is division
+     by g; the 2t roots of g are evaluated in GF(2^8) by simp, no code generator).
+     `Ser51_Close.rt51_enc_hqc<p>` is the round trip with these and `ser` discharged.
   2. The vendored `compute_error_locator_polynomial` meets `bm_spec`: transitivity of `bmeq51` (vendored
      == split) and the split form's proof, on two compilation units of the same source.
   3. The SAW byte lemma discharges hypothesis `ser` of `rt51_hqc<p>` (since 2026-12-09 also proved in

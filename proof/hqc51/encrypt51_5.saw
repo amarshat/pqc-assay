@@ -65,7 +65,7 @@ let rsenc_eq_spec mut = do {
     msg <- llvm_fresh_var "msg" (llvm_array 32 (llvm_int 8));
     llvm_points_to_at_type mp (llvm_array 32 (llvm_int 8)) (llvm_term msg);
     llvm_execute_func [cp, mp];
-    llvm_points_to_at_type cp (llvm_array 90 (llvm_int 8)) (llvm_term {{ rsEnc51`{90,32} ([35, 203, 35, 52, 165, 121, 125, 73, 136, 42, 235, 82, 232, 122, 67, 98, 51, 188, 230, 82, 164, 117, 103, 184, 209, 218, 244, 181, 122, 10, 25, 138, 216, 182, 225, 145, 100, 244, 5, 142, 213, 238, 15, 150, 59, 28, 244, 222, 252, 85, 125, 59, 52, 215, 180, 34, 173, 208, 1] : [59][8]) msg ^ (if mut then [1] # zero else zero) }});
+    llvm_points_to_at_type cp (llvm_array 90 (llvm_int 8)) (llvm_term {{ rsEnc51`{90,32} (rsGen51_5) msg ^ (if mut then [1] # zero else zero) }});
 };
 oenc <- llvm_verify m "reed_solomon_encode" [gm] false (rsenc_eq_spec false) rme;
 fails (llvm_verify m "reed_solomon_encode" [gm] false (rsenc_eq_spec true) rme);
@@ -112,7 +112,7 @@ let ce_spec mut = do {
     zeroize;
     llvm_execute_func [ep, mp];
     zeroize_post;
-    llvm_points_to ep (llvm_term {{ rmEncode51`{90, 5} (rsEnc51`{90,32} ([35, 203, 35, 52, 165, 121, 125, 73, 136, 42, 235, 82, 232, 122, 67, 98, 51, 188, 230, 82, 164, 117, 103, 184, 209, 218, 244, 181, 122, 10, 25, 138, 216, 182, 225, 145, 100, 244, 5, 142, 213, 238, 15, 150, 59, 28, 244, 222, 252, 85, 125, 59, 52, 215, 180, 34, 173, 208, 1] : [59][8]) msg) ^ (if mut then [1] # zero else zero) }});
+    llvm_points_to ep (llvm_term {{ rmEncode51`{90, 5} (rsEnc51`{90,32} (rsGen51_5) msg) ^ (if mut then [1] # zero else zero) }});
 };
 oce <- llvm_verify m "code_encode" [oenc, orme] false (ce_spec false) (do { goal_eval_unint ["rsEnc51", "rmEncode51"]; w4_unint_z3 ["rsEnc51", "rmEncode51"]; });
 fails (llvm_verify m "code_encode" [oenc, orme] false (ce_spec true) (do { goal_eval_unint ["rsEnc51", "rmEncode51"]; w4_unint_z3 ["rsEnc51", "rmEncode51"]; }));
@@ -232,7 +232,7 @@ let encp_spec mut = do {
     llvm_execute_func [up, vp, ep, mp, tp];
     zeroize_post;
     let r = {{ encSample51`{901} th (150 : [16]) (150 : [16]) }};
-    let uv = {{ pkeEnc51`{900,901} vmul (rmEncode51`{90, 5} (rsEnc51`{90,32} ([35, 203, 35, 52, 165, 121, 125, 73, 136, 42, 235, 82, 232, 122, 67, 98, 51, 188, 230, 82, 164, 117, 103, 184, 209, 218, 244, 181, 122, 10, 25, 138, 216, 182, 225, 145, 100, 244, 5, 142, 213, 238, 15, 150, 59, 28, 244, 222, 252, 85, 125, 59, 52, 215, 180, 34, 173, 208, 1] : [59][8]) msg)) r.0 r.1 r.2 (randVec`{901} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{901} (drop`{32} ek # (zero : [3][8])) ] }};
+    let uv = {{ pkeEnc51`{900,901} vmul (rmEncode51`{90, 5} (rsEnc51`{90,32} (rsGen51_5) msg)) r.0 r.1 r.2 (randVec`{901} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{901} (drop`{32} ek # (zero : [3][8])) ] }};
     llvm_points_to up (llvm_term {{ uv.0 }});
     llvm_points_to vp (llvm_term {{ uv.1 ^ (if mut then [1] # zero else zero) }});
 };

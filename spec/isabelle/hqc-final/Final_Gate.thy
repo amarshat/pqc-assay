@@ -47,7 +47,10 @@ ML \<open>
     check "Ser51.ser901" @{thm Ser51.ser901};
     check "Ser51_Close.rt51_hqc1_closed" @{thm Ser51_Close.rt51_hqc1_closed};
     check "Ser51_Close.rt51_hqc3_closed" @{thm Ser51_Close.rt51_hqc3_closed};
-    check "Ser51_Close.rt51_hqc5_closed" @{thm Ser51_Close.rt51_hqc5_closed}
+    check "Ser51_Close.rt51_hqc5_closed" @{thm Ser51_Close.rt51_hqc5_closed};
+    check "Ser51_Close.rt51_enc_hqc1" @{thm Ser51_Close.rt51_enc_hqc1};
+    check "Ser51_Close.rt51_enc_hqc3" @{thm Ser51_Close.rt51_enc_hqc3};
+    check "Ser51_Close.rt51_enc_hqc5" @{thm Ser51_Close.rt51_enc_hqc5}
   end
 \<close>
 

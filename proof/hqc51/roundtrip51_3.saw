@@ -57,7 +57,7 @@ let encp_spec mut = do {
     llvm_execute_func [up, vp, ep, mp, tp];
     zeroize_post;
     let r = {{ encSample51`{561} th (114 : [16]) (114 : [16]) }};
-    let uv = {{ pkeEnc51`{560,561} vmul (rmEncode51`{56, 5} (rsEnc51`{56,24} ([56, 180, 145, 30, 131, 105, 28, 60, 107, 33, 206, 184, 155, 249, 153, 231, 112, 11, 231, 1, 144, 201, 71, 62, 8, 150, 142, 246, 33, 214, 26, 150, 1] : [33][8]) msg)) r.0 r.1 r.2 (randVec`{561} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{561} (drop`{32} ek # (zero : [6][8])) ] }};
+    let uv = {{ pkeEnc51`{560,561} vmul (rmEncode51`{56, 5} (rsEnc51`{56,24} (rsGen51_3) msg)) r.0 r.1 r.2 (randVec`{561} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{561} (drop`{32} ek # (zero : [6][8])) ] }};
     llvm_points_to up (llvm_term {{ uv.0 }});
     llvm_points_to vp (llvm_term {{ uv.1 ^ (if mut then [1] # zero else zero) }});
 };
@@ -103,7 +103,7 @@ let rt_spec mut = do {
     let x = {{ sampleW1`{561} (xofAfterW1 c0 (101 : [16])) (101 : [16]) }};
     let h = {{ randVec`{561} (xofInit`{32} (drop`{32} ks)) }};
     let r = {{ encSample51`{561} th (114 : [16]) (114 : [16]) }};
-    let out = {{ rtS51`{560,561,24} (\rr -> rsDecode`{56,24,16} (rmDecode51`{56, 5} rr)) vmul (rmEncode51`{56, 5} (rsEnc51`{56,24} ([56, 180, 145, 30, 131, 105, 28, 60, 107, 33, 206, 184, 155, 249, 153, 231, 112, 11, 231, 1, 144, 201, 71, 62, 8, 150, 142, 246, 33, 214, 26, 150, 1] : [33][8]) msg)) y h r.0 r.1 r.2 (serS51`{561,4482} (x ^ vmul y h)) }};
+    let out = {{ rtS51`{560,561,24} (\rr -> rsDecode`{56,24,16} (rmDecode51`{56, 5} rr)) vmul (rmEncode51`{56, 5} (rsEnc51`{56,24} (rsGen51_3) msg)) y h r.0 r.1 r.2 (serS51`{561,4482} (x ^ vmul y h)) }};
     llvm_postcond {{ mv == out ^ (if mut then [1] # zero else zero) }};
 };
 let rt_steps = ["vmul", "rsDecode", "rmDecode51", "rmEncode51", "rsEnc51", "hashI", "xofInit", "sampleW1", "xofAfterW1", "sampleW2", "xofAfterW2", "randVec", "xofAfterRand"];

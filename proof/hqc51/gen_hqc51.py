@@ -619,6 +619,16 @@ def vmul51_saw(p):
 
 
 
+def rs_gen_name(p, g):
+    """The name of the Cryptol constant rsGen51_<p> (model/cryptol/hqc51/RSEnc51.cry), after checking that
+    its value is the header's generator polynomial g. The SAW scripts and the Isabelle lift then refer to one
+    definition instead of repeating the literal."""
+    cry = open(os.path.join(ROOT, 'model/cryptol/hqc51/RSEnc51.cry')).read()
+    m = re.search(r'^rsGen51_%d = \[(.*?)\]' % p, cry, re.M)
+    assert m and [int(x) for x in m.group(1).split(',')] == g, f'rsGen51_{p} in RSEnc51.cry != RS_POLY_COEFS of hqc-{p}'
+    return f'rsGen51_{p}'
+
+
 def rs_poly(p):
     """RS_POLY_COEFS of target/hqc-5.1/hqc-<p>/parameters.h (the generator polynomial, low degree first)."""
     txt = open(os.path.join(ROOT, 'target/hqc-5.1', f'hqc-{p}', 'parameters.h')).read()
@@ -641,7 +651,7 @@ def encrypt51_saw(p):
     assert nw * 8 >= nb > (nw - 1) * 8
     g = rs_poly(p)
     assert len(g) == n1 - k + 1 and g[-1] == 1
-    gl = '[' + ', '.join(str(x) for x in g) + f'] : [{n1 - k + 1}][8]'
+    gl = rs_gen_name(p, g)
     km = open(os.path.join(ROOT, 'proof/hqc', f'karatsuba_{p}.saw')).read().split('\n')
     km_imports = [l for l in km if l.startswith('import ')]
     i0 = next(i for i, l in enumerate(km) if l.startswith('let vect_mul_spec = do {'))
@@ -982,7 +992,7 @@ def roundtrip51_saw(p):
     r = n - 64 * (nw - 1)
     assert 0 < r <= 64 and 8 * nb >= n
     g = rs_poly(p)
-    gl = '[' + ', '.join(str(x) for x in g) + f'] : [{n1 - k + 1}][8]'
+    gl = rs_gen_name(p, g)
     kg, en, de = keygen51_saw(p), encrypt51_saw(p), decrypt51_saw(p)
     imports = []
     for txt in (de, en, kg):

@@ -57,7 +57,7 @@ let encp_spec mut = do {
     llvm_execute_func [up, vp, ep, mp, tp];
     zeroize_post;
     let r = {{ encSample51`{901} th (150 : [16]) (150 : [16]) }};
-    let uv = {{ pkeEnc51`{900,901} vmul (rmEncode51`{90, 5} (rsEnc51`{90,32} ([35, 203, 35, 52, 165, 121, 125, 73, 136, 42, 235, 82, 232, 122, 67, 98, 51, 188, 230, 82, 164, 117, 103, 184, 209, 218, 244, 181, 122, 10, 25, 138, 216, 182, 225, 145, 100, 244, 5, 142, 213, 238, 15, 150, 59, 28, 244, 222, 252, 85, 125, 59, 52, 215, 180, 34, 173, 208, 1] : [59][8]) msg)) r.0 r.1 r.2 (randVec`{901} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{901} (drop`{32} ek # (zero : [3][8])) ] }};
+    let uv = {{ pkeEnc51`{900,901} vmul (rmEncode51`{90, 5} (rsEnc51`{90,32} (rsGen51_5) msg)) r.0 r.1 r.2 (randVec`{901} (xofInit`{32} (take`{32} ek))) [ join (reverse b) | b <- split`{901} (drop`{32} ek # (zero : [3][8])) ] }};
     llvm_points_to up (llvm_term {{ uv.0 }});
     llvm_points_to vp (llvm_term {{ uv.1 ^ (if mut then [1] # zero else zero) }});
 };
@@ -103,7 +103,7 @@ let rt_spec mut = do {
     let x = {{ sampleW1`{901} (xofAfterW1 c0 (132 : [16])) (132 : [16]) }};
     let h = {{ randVec`{901} (xofInit`{32} (drop`{32} ks)) }};
     let r = {{ encSample51`{901} th (150 : [16]) (150 : [16]) }};
-    let out = {{ rtS51`{900,901,32} (\rr -> rsDecode`{90,32,29} (rmDecode51`{90, 5} rr)) vmul (rmEncode51`{90, 5} (rsEnc51`{90,32} ([35, 203, 35, 52, 165, 121, 125, 73, 136, 42, 235, 82, 232, 122, 67, 98, 51, 188, 230, 82, 164, 117, 103, 184, 209, 218, 244, 181, 122, 10, 25, 138, 216, 182, 225, 145, 100, 244, 5, 142, 213, 238, 15, 150, 59, 28, 244, 222, 252, 85, 125, 59, 52, 215, 180, 34, 173, 208, 1] : [59][8]) msg)) y h r.0 r.1 r.2 (serS51`{901,7205} (x ^ vmul y h)) }};
+    let out = {{ rtS51`{900,901,32} (\rr -> rsDecode`{90,32,29} (rmDecode51`{90, 5} rr)) vmul (rmEncode51`{90, 5} (rsEnc51`{90,32} (rsGen51_5) msg)) y h r.0 r.1 r.2 (serS51`{901,7205} (x ^ vmul y h)) }};
     llvm_postcond {{ mv == out ^ (if mut then [1] # zero else zero) }};
 };
 let rt_steps = ["vmul", "rsDecode", "rmDecode51", "rmEncode51", "rsEnc51", "hashI", "xofInit", "sampleW1", "xofAfterW1", "sampleW2", "xofAfterW2", "randVec", "xofAfterRand"];
