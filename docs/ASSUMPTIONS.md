@@ -1955,7 +1955,7 @@ the theorems now take (H2).
   (the byte lemma), `RSEnc51_Correct.rsEnc51_hqc1/3/5` (the encoder writes a codeword) and
   `Ser51_Close.rt51_hqc<p>_closed`, `rt51_enc_hqc<p>`. Gates `RS51_Gate`
   and `Final_Gate` reject oracles, proof holes and non-definitional axioms;
-  `scripts/isabelle_gate_negtest.py` plants a hole in eight lemmas in a copy of the sessions and
+  `scripts/isabelle_gate_negtest.py` plants a hole in eleven lemmas in a copy of the sessions and
   requires each gate failure, with a control build that passes.
 - Round trip (2026-12-06): `roundtrip51` (glue in `decrypt_split51.c`: the vendored `hqc_pke_keygen`,
   `hqc_pke_encrypt`, `hqc_pke_decrypt` in sequence) is proved by `roundtrip51_<p>.saw` to write
@@ -1969,7 +1969,7 @@ the theorems now take (H2).
   lemma as hypothesis `ser`, discharged in Isabelle by `Ser51.ser277/ser561/ser901`). SAW and Isabelle state these on the same lifted definitions
   (`rtS51`, `serS51`, `hiZero51`), lift-checked.
 - Composed by hand (matching terms, not checked by a tool). Items 1 and 3 are closed; what remains is
-  item 2's composition step.
+  item 2's composition step and item 4.
   1. (Closed 2026-12-10.) `rsEnc51 g msg` has the codeword property (`isRS`, message in the top k bytes): from the two SAW
      specs of `reed_solomon_encode` with the same precondition (`encrypt51` functional,
      `rsenc51` property). Proving it of the model directly did not finish in an hour (rme).
@@ -1997,6 +1997,10 @@ the theorems now take (H2).
      lift imports from two sessions; a planted one-character edit is still caught); and
      `Inst51_Close.rt51_inst_hqc<p>` concludes `rtS51 dec51_<p> vmul (enc51_<p> msg) ... = msg`, the
      SAW term, with no coercion (checked: the conclusion contains no `coerce`).
+  4. The SAW postcondition of `roundtrip51_<p>.saw` has the SHAKE256 terms (y, h, and r1, r2, e from
+     `encSample51`) where `Inst51_Close.rt51_inst_hqc<p>` has universally quantified vectors. Both apply
+     the same lifted definitions (`rtS51`, `dec51_<p>`, `enc51_<p>`, `serS51`, `KM<p>.vmul`), so the SAW
+     term is an instance of the Isabelle conclusion; no script compares the two statements.
   (Superseded 2026-12-06 by the round trip: the instantiation of the Isabelle variables with the
   SHAKE256 terms, the byte-lemma hypothesis from the degree bound, and the buffer passing between the
   three calls, which `roundtrip51` now covers.)

@@ -59,7 +59,7 @@ let zeroize_post = llvm_points_to (llvm_global "memset_volatile") (llvm_global_i
 
 // reed_solomon_encode, two specs with the same precondition: (a) it writes rsEnc51 g msg; (b) what it
 // writes has roots 3^1 .. 3^2t and msg in its top k bytes. Together: for every msg, rsEnc51 g msg is such a
-// codeword. That combination is done by hand (docs/ASSUMPTIONS.md); SAW proves (a) and (b).
+// codeword; the main chain uses (a), and Isabelle proves the property of the model (RSEnc51_Correct).
 let rsenc_eq_spec mut = do {
     cp <- llvm_alloc (llvm_array 12 (llvm_int 64));
     mp <- llvm_alloc_readonly (llvm_array 4 (llvm_int 64));

@@ -130,7 +130,8 @@ types sit inside the lifted definitions, and `Inst51_Close` unfolds them). Compo
 reading: the vendored `compute_error_locator_polynomial` is entered with `bm_spec`
 after two proofs in the same `decrypt51_<p>.saw` run on the same bitcode, that it writes what the split
 form writes (`bm_equiv51`) and that the split form meets `bm_spec`; SAW has no rule that composes them.
-(Until 2026-12-10 the SAW and Isabelle terms differed by identity `coerce_seq_len` coercions,
+The SAW postcondition has the SHAKE256 terms where the Isabelle conclusion has universally quantified
+vectors; that the one is an instance of the other is checked by reading. (Until 2026-12-10 the SAW and Isabelle terms differed by identity `coerce_seq_len` coercions,
 matched by reading; `Inst51` removed that step.)
 
 ## Trusted links under every row

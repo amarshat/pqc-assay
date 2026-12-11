@@ -190,7 +190,7 @@ hqc51-final-isabelle:
 	$(ISABELLE) build -b -d spec/isabelle/hqc -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -d spec/isabelle/hqc-rs51 -d spec/isabelle/hqc-final -v HQC_FINAL
 
 ## hqc51-gate-negtest: the HQC v5.1.0 Isabelle gates can fail. In a temporary copy of the sessions, plant
-## a hole (local quick_and_dirty + sorry) in eight lemmas and require each build to fail with the gate
+## a hole (local quick_and_dirty + sorry) in eleven lemmas and require each build to fail with the gate
 ## naming the expected theorem; a control copy with nothing planted must build. The tree is not changed.
 hqc51-gate-negtest:
 	python3 scripts/isabelle_gate_negtest.py

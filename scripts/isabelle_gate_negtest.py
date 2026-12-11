@@ -31,6 +31,9 @@ CASES = [
     ('hqc-final', 'Noise51.thy', 'Pl_mod_small', 'HQC_FINAL', 'Noise51.decrypt51_hqc1'),
     ('hqc-final', 'PKE51.thy', 'Pl_lt_n', 'HQC_FINAL', 'PKE51.pke51_hqc1'),
     ('hqc-final', 'PKE51.thy', 'kg51_hqc3', 'HQC_FINAL', 'PKE51.kg51_hqc3(1)'),
+    ('hqc-rs51', 'RSEnc51_Correct.thy', 'g1_roots', 'HQC_RS51', 'RSEnc51_Correct.rsEnc51_hqc1'),
+    ('hqc-final', 'Ser51.thy', 'ser277', 'HQC_FINAL', 'Ser51.ser277'),
+    ('hqc-final', 'Inst51_Close.thy', 'dec1', 'HQC_FINAL', 'Inst51_Close.rt51_inst_hqc1'),
 ]
 
 TOP = re.compile(r'^(lemma|theorem|corollary|definition|text|end|context|declare|lemmas|fun|primrec|abbreviation|record|ML)\b')

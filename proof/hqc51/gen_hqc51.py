@@ -754,7 +754,7 @@ def encrypt51_saw(p):
            '',
            '// reed_solomon_encode, two specs with the same precondition: (a) it writes rsEnc51 g msg; (b) what it',
            '// writes has roots 3^1 .. 3^2t and msg in its top k bytes. Together: for every msg, rsEnc51 g msg is such a',
-           '// codeword. That combination is done by hand (docs/ASSUMPTIONS.md); SAW proves (a) and (b).',
+           '// codeword; the main chain uses (a), and Isabelle proves the property of the model (RSEnc51_Correct).',
            'let rsenc_eq_spec mut = do {',
            f'    cp <- llvm_alloc (llvm_array {(n1 + 7) // 8} (llvm_int 64));',
            f'    mp <- llvm_alloc_readonly (llvm_array {k // 8} (llvm_int 64));',
@@ -1054,7 +1054,7 @@ def spec_block(text, start):
 
 
 def roundtrip51_saw(p):
-    """roundtrip51 (keygen, encrypt, split decrypt in sequence) == rtW51 over the SHAKE256 terms, whenever
+    """roundtrip51 (keygen, encrypt, decrypt in sequence) == rtS51 over the SHAKE256 terms, whenever
     hiZero51 holds of keygen's s. The three callee specs are the ones keygen51/encrypt51/decrypt51_<p>.saw
     prove on this bitcode, copied verbatim and assumed here."""
     n1, k, t = RS[p]
