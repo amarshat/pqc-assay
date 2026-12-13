@@ -1,0 +1,52 @@
+DATE 2026-12-13T19:40:47Z
+control: rsdec51: holds (50 s); bmeq51: holds (29 s)
+# syn-skip [compute_syndromes] inner loop starts at position 2, skipping codeword byte 1
+syn-skip: rsdec51: counterexample at compute_syndromes (10 s); bmeq51: counterexample at compute_syndromes (10 s)
+# syn-c0 [compute_syndromes] constant term cdw[0] not added
+syn-c0: rsdec51: counterexample at compute_syndromes (10 s); bmeq51: counterexample at compute_syndromes (10 s)
+# bm-bound [compute_error_locator_polynomial] one iteration fewer (2t-1)
+bm-bound: rsdec51: holds (50 s); bmeq51: counterexample at bm_equiv51 (287 s)
+# bm-drho [compute_error_locator_polynomial] d_rho not updated on a length change
+bm-drho: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (29 s)
+# bm-len-mask [compute_error_locator_polynomial] length updated whenever the discrepancy is nonzero
+bm-len-mask: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (29 s)
+# bm-grow-cmp [compute_error_locator_polynomial] length-growth comparison with operands swapped
+bm-grow-cmp: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (26 s)
+# bm-upd-bound [compute_error_locator_polynomial] sigma update stops one coefficient early (i <= mu)
+bm-upd-bound: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (29 s)
+# bm-disc-idx [compute_error_locator_polynomial] next discrepancy reads syndrome[mu - i]
+bm-disc-idx: rsdec51: memory error at bm_iter (23 s); bmeq51: memory error at bm_equiv51 (23 s)
+                 ,c@351421:bv
+                 ,c@351422:bv
+                 ,c@351423:bv
+                 ,c@351424:bv
+                 ,c@351425:bv
+                 ,c@351426:bv
+                 ,c@351427:bv
+                 ,c@351428:bv
+                 ,c@351429:bv
+                 ,c@351430:bv
+                 ,c@351431:bv
+                 ,c@351432:bv]
+                 ,c@351401:bv
+                 ,c@351402:bv
+                 ,c@351403:bv
+                 ,c@351404:bv
+                 ,c@351405:bv
+                 ,c@351406:bv
+                 ,c@351407:bv
+                 ,c@351408:bv
+                 ,c@351409:bv
+                 ,c@351410:bv
+                 ,c@351411:bv]
+        40 |->   *(40, 0x0:[64]) := (2, 0x0:[64])
+# ev-top [evaluate_poly_at_powers] top coefficient sigma_t not evaluated
+ev-top: rsdec51: counterexample at evaluate_poly_at_powers (10 s); bmeq51: counterexample at evaluate_poly_at_powers (10 s)
+# bi-unsafe [batch_inverse] zero entries not replaced by 1 in the prefix product
+bi-unsafe: rsdec51: counterexample at batch_inverse (15 s); bmeq51: counterexample at batch_inverse (15 s)
+# ce-even [correct_errors] Forney denominator from the even part of sigma
+ce-even: rsdec51: counterexample at correct_errors (19 s); bmeq51: counterexample at correct_errors (19 s)
+# ce-z-sigma [correct_errors] evaluator misses the sigma_(i+1) term
+ce-z-sigma: rsdec51: counterexample at correct_errors (19 s); bmeq51: counterexample at correct_errors (19 s)
+# ce-valid [correct_errors] correction not masked by a nonzero denominator
+ce-valid: rsdec51: counterexample at correct_errors (19 s); bmeq51: counterexample at correct_errors (19 s)
