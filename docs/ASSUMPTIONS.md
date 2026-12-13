@@ -1955,8 +1955,13 @@ the theorems now take (H2).
   (the byte lemma), `RSEnc51_Correct.rsEnc51_hqc1/3/5` (the encoder writes a codeword) and
   `Ser51_Close.rt51_hqc<p>_closed`, `rt51_enc_hqc<p>`. Gates `RS51_Gate`
   and `Final_Gate` reject oracles, proof holes and non-definitional axioms;
-  `scripts/isabelle_gate_negtest.py` plants a hole in eleven lemmas in a copy of the sessions and
-  requires each gate failure, with a control build that passes.
+  `scripts/isabelle_gate_negtest.py` plants a hole in thirteen lemmas (one under `RS_BM.bm_correct`)
+  and a hand-written axiom named like a generated one in a copy of the sessions and requires each
+  gate failure, with a control build that passes. Since 2026-12-13 `Final_Gate` accepts a non-definition
+  axiom only by its statement (arity or class axiom, or typedef axiom with sort and nonemptiness
+  premises); the per-session gates still accept generated type axioms by name. A hand-written axiom
+  stated in typedef or arity form would pass either check. `Inst51_Nonvac.rt51_inst_zero_hqc<p>`
+  shows the hypotheses of `rt51_inst_hqc<p>` hold together (all six vectors zero).
 - Round trip (2026-12-06): `roundtrip51` (glue in `decrypt_split51.c`: the vendored `hqc_pke_keygen`,
   `hqc_pke_encrypt`, `hqc_pke_decrypt` in sequence) is proved by `roundtrip51_<p>.saw` to write
   `rtS51 (rsDecode . rmDecode51) vmul (rmEncode51 (rsEnc51 g msg)) y h r1 r2 e (serS51 (x ^ vmul y h))`

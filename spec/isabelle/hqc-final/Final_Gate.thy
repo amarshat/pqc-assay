@@ -1,5 +1,5 @@
 theory Final_Gate
-  imports Inst51_Close PKE51 Ser51 Ser51_Close
+  imports Inst51_Close Inst51_Nonvac PKE51 Ser51 Ser51_Close
 begin
 
 text \<open>Build-time gate: the HQC v5.1.0 decryption theorems depend on no oracle and no proof hole.\<close>
@@ -53,15 +53,18 @@ ML \<open>
     check "Ser51_Close.rt51_enc_hqc5" @{thm Ser51_Close.rt51_enc_hqc5};
     check "Inst51_Close.rt51_inst_hqc1" @{thm Inst51_Close.rt51_inst_hqc1};
     check "Inst51_Close.rt51_inst_hqc3" @{thm Inst51_Close.rt51_inst_hqc3};
-    check "Inst51_Close.rt51_inst_hqc5" @{thm Inst51_Close.rt51_inst_hqc5}
+    check "Inst51_Close.rt51_inst_hqc5" @{thm Inst51_Close.rt51_inst_hqc5};
+    check "Inst51_Nonvac.rt51_inst_zero_hqc1" @{thm Inst51_Nonvac.rt51_inst_zero_hqc1};
+    check "Inst51_Nonvac.rt51_inst_zero_hqc3" @{thm Inst51_Nonvac.rt51_inst_zero_hqc3};
+    check "Inst51_Nonvac.rt51_inst_zero_hqc5" @{thm Inst51_Nonvac.rt51_inst_zero_hqc5}
   end
 \<close>
 
 
 text \<open>Axiom gate. The oracle check above does not see axioms. Every axiom of this theory's context
   that is not already an axiom of HOL's \<open>Main\<close> must be a definition (registered in the
-  theory's specification table) or one of the type-declaration axioms Isabelle's typedecl, typedef and
-  datatype packages generate (type arities, type_definition, and the internal morphism axioms). Any
+  theory's specification table) or a type-declaration axiom, recognised by its statement: a typedef axiom
+  (type_definition Rep Abs A) or a class or arity axiom. Names are not trusted. Any
   other axiom fails the build. In particular the Cryptol support session ships a theory
   \<open>Unsupported\<close> whose axiom \<open>unsupported: \<And>P. PROP P\<close> proves anything; it must not be in
   this context, and the check below fails the build if it is.\<close>
@@ -72,10 +75,29 @@ ML \<open>
     val main_axs = map #1 (Theory.all_axioms_of (Thy_Info.get_theory "Main"));
     val extra = subtract (op =) main_axs (map #1 (Theory.all_axioms_of thy));
     val defs = Defs.all_specifications_of (Theory.defs_of thy) |> maps (fn (_, specs) => map_filter #def specs);
+    val axtab = Theory.all_axioms_of thy;
+    fun prop_of n = the (AList.lookup (op =) axtab n);
+    (* Accept an axiom that is not a definition only by its statement, not its name: an arity or
+       class axiom (conclusion and every premise a sort constraint OFCLASS), a class relation, or a
+       typedef axiom (conclusion type_definition Rep Abs A; premises sort constraints and the
+       nonemptiness statement EX x. x : A). The typedecl,
+       typedef, record and datatype packages generate only these. A hand-written axiom stated in one
+       of these shapes would still pass; no theory under spec/isabelle/hqc* uses axiomatization (checked by grep 2026-12-13). *)
+    fun is_cls t = can Logic.dest_of_class t;
+    fun nonempty (Const (@{const_name Trueprop}, _) $ (Const (@{const_name Ex}, _) $ _)) = true
+      | nonempty _ = false;
     fun generated n =
-      let val b = Long_Name.base_name n in
-        String.isPrefix "arity_type_" b orelse String.isPrefix "type_definition" b orelse
-        String.isSuffix "_ext" b orelse String.isSubstring "_IITN_" b orelse String.isSubstring "_pre_" b
+      let
+        val t = prop_of n;
+        val prems = Logic.strip_imp_prems t;
+        val c = Logic.strip_imp_concl t;
+      in
+        (is_cls c andalso forall is_cls prems) orelse
+        (can Logic.dest_classrel t) orelse
+        (case c of
+          Const (@{const_name Trueprop}, _) $ (Const (@{const_name type_definition}, _) $ _ $ _ $ _) =>
+            forall (fn p => is_cls p orelse nonempty p) prems
+        | _ => false)
       end;
     val plain = filter_out (fn n => member (op =) defs n orelse generated n) extra;
     val unsupported = exists (fn n => hd (Long_Name.explode n) = "Unsupported") extra;

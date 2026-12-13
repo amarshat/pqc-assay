@@ -1,0 +1,17 @@
+DATE 2026-12-13T16:58:03Z HOST Apple M4 Pro 24GB macOS 15.8 Isabelle2025-2
+control (nothing planted): build exit 0 OK
+plant hqc-rs51/GF8_Pow.thy:alpha_255: build exit 1, gate names GF8_Pow.alpha_255, expected GF8_Pow.alpha_255 OK
+plant hqc-rs51/BM_Step.thy:sel_off: build exit 1, gate names BM_Step.step_rel, expected BM_Step.step_rel OK
+plant hqc-rs51/RSDec51_Correct.thy:gf8_add_self: build exit 1, gate names RSDec51_Correct.rsDecode51, expected RSDec51_Correct.rsDecode51 OK
+plant hqc-rs51/RMNoise.thy:rbitL_blk: build exit 1, gate names RMNoise.bad51_noise, expected RMNoise.bad51_noise OK
+plant hqc-final/Noise51.thy:decode51_sym: build exit 1, gate names Noise51.decode51_sym, expected Noise51.decode51_sym OK
+plant hqc-final/Noise51.thy:Pl_mod_small: build exit 1, gate names Noise51.decrypt51_hqc1, expected Noise51.decrypt51_hqc1 OK
+plant hqc-final/PKE51.thy:Pl_lt_n: build exit 1, gate names PKE51.pke51_hqc1, expected PKE51.pke51_hqc1 OK
+plant hqc-final/PKE51.thy:kg51_hqc3: build exit 1, gate names PKE51.kg51_hqc3(1), expected PKE51.kg51_hqc3(1) OK
+plant hqc-rs51/RSEnc51_Correct.thy:g1_roots: build exit 1, gate names RSEnc51_Correct.rsEnc51_hqc1, expected RSEnc51_Correct.rsEnc51_hqc1 OK
+plant hqc-final/Ser51.thy:ser277: build exit 1, gate names Ser51.ser277, expected Ser51.ser277 OK
+plant hqc-final/Inst51_Close.thy:dec1: build exit 1, gate names Inst51_Close.rt51_inst_hqc1, expected Inst51_Close.rt51_inst_hqc1 OK
+plant hqc-rs/RS_BM.thy:bm_inv_run: build exit 1, gate names RS_BM.bm_correct, expected RS_BM.bm_correct OK
+plant hqc-final/Inst51_Nonvac.thy:bw_zero: build exit 1, gate names Inst51_Nonvac.rt51_inst_zero_hqc1, expected Inst51_Nonvac.rt51_inst_zero_hqc1 OK
+plant axiom foo_ext: build exit 1, gate names Inst51_Nonvac.foo_ext OK
+negtest exit 0

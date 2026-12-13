@@ -19,7 +19,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ISABELLE = os.path.join(ROOT, '.tools/bin/isabelle')
 DIRS = ['hqc', 'hqc-rm', 'hqc-dec', 'hqc-gf8', 'hqc-rs', 'hqc-rs51', 'hqc-final']
-COPY = ['hqc-rs51', 'hqc-final']          # rebuilt from the copy; the others come from the heaps
+COPY = ['hqc-rs', 'hqc-rs51', 'hqc-final']          # rebuilt from the copy; the others come from the heaps
 
 # (session dir, theory file, lemma name, session to build, theorem the gate must name)
 CASES = [
@@ -34,6 +34,8 @@ CASES = [
     ('hqc-rs51', 'RSEnc51_Correct.thy', 'g1_roots', 'HQC_RS51', 'RSEnc51_Correct.rsEnc51_hqc1'),
     ('hqc-final', 'Ser51.thy', 'ser277', 'HQC_FINAL', 'Ser51.ser277'),
     ('hqc-final', 'Inst51_Close.thy', 'dec1', 'HQC_FINAL', 'Inst51_Close.rt51_inst_hqc1'),
+    ('hqc-rs', 'RS_BM.thy', 'bm_inv_run', 'HQC_RS', 'RS_BM.bm_correct'),
+    ('hqc-final', 'Inst51_Nonvac.thy', 'bw_zero', 'HQC_FINAL', 'Inst51_Nonvac.rt51_inst_zero_hqc1'),
 ]
 
 TOP = re.compile(r'^(lemma|theorem|corollary|definition|text|end|context|declare|lemmas|fun|primrec|abbreviation|record|ML)\b')
@@ -88,6 +90,20 @@ def main():
               'OK' if good else 'FAIL')
         ok &= good
         shutil.rmtree(t)
+    # Axiom plant: a hand-written axiom whose name looks like a generated type axiom must fail the
+    # axiom gate of Final_Gate, which accepts type axioms by statement, not by name.
+    t = fresh()
+    f = os.path.join(t, 'hqc-final', 'Inst51_Nonvac.thy')
+    src = open(f).read()
+    src = src.replace('context includes cryptol_syntax begin',
+                      'axiomatization foo_ext :: bool where foo_ext: "foo_ext"\n\ncontext includes cryptol_syntax begin', 1)
+    open(f, 'w').write(src)
+    rc, out = build(t, 'HQC_FINAL')
+    m = re.search(r'AXIOM GATE: axioms that are neither definitions nor generated type axioms: (.*)', out)
+    good = rc != 0 and m is not None and m.group(1).strip() == 'Inst51_Nonvac.foo_ext'
+    print(f'plant axiom foo_ext: build exit {rc}, gate names {m.group(1).strip() if m else None}', 'OK' if good else 'FAIL')
+    ok &= good
+    shutil.rmtree(t)
     return 0 if ok else 1
 
 
