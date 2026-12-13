@@ -24,7 +24,7 @@ bc="$(cd "$dir" && cd "$(dirname "$bc_rel")" && pwd)/$(basename "$bc_rel")"
 } > "$log"
 guard="$HOME/Documents/assay-private/tools/saw-guard.sh"
 if [ -x "$guard" ]; then run=("$guard" -m 20); else run=(); fi
-(cd "$dir" && CRYPTOLPATH="$cpath" "${run[@]}" "$ROOT/.tools/bin/saw" -v 3 "$(basename "$script")") >> "$log" 2>&1
+(cd "$dir" && CRYPTOLPATH="$cpath" ${run[@]+"${run[@]}"} "$ROOT/.tools/bin/saw" -v 3 "$(basename "$script")") >> "$log" 2>&1
 rc=$?
 echo "saw exit $rc" >> "$log"
 [ "$rc" -eq 0 ] || { echo "FAILED: $script (exit $rc), see $log"; exit 1; }
