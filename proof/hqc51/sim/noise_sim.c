@@ -37,7 +37,7 @@ int main(int argc,char**argv){
     int n,n1,mu,t,w,wr;
     if(p==1){n=17669;n1=46;mu=3;t=15;w=67;wr=76;} else if(p==3){n=35851;n1=56;mu=5;t=16;w=101;wr=114;} else {n=57637;n1=90;mu=5;t=29;w=132;wr=150;}
     uint8_t *N=malloc(n); int x[200],y[200],r1[200],r2[200],e[200];
-    long hist[100]={0}; long toterr=0, heavyok=0; double dens=0, bw=0; long maxerr=0;
+    long hist[100]={0}; long toterr=0, heavyok=0, okcts=0; double dens=0, bw=0; long maxerr=0;
     for(long k=0;k<K;k++){
         sample(n,w,x); sample(n,w,y); sample(n,wr,r1); sample(n,wr,r2); sample(n,wr,e);
         memset(N,0,n);
@@ -51,10 +51,10 @@ int main(int argc,char**argv){
                 for(int bi=0;bi<128;bi++){ int pos=i*128*mu+c*128+bi; if(N[pos]){ cw[c].u32[bi/32]^=(1u<<(bi%32)); wt++; } } }
             bw+=wt; if(wt>=32*mu) heavy++;
             if(decode_block(cw,mu)!=m) errs++; }
-        hist[errs<99?errs:99]++; toterr+=errs; if(errs>maxerr)maxerr=errs; if(heavy<=t) heavyok++;
+        hist[errs<99?errs:99]++; toterr+=errs; if(errs>maxerr)maxerr=errs; if(errs<=t) okcts++; if(heavy<=t) heavyok++;
     }
     printf("hqc-%d trials=%ld density=%.4f mean_block_wt=%.1f radius=%d\n",p,K,dens/K,bw/(K*n1),32*mu);
     printf("  block-error rate=%.3e max errs/ct=%ld (t=%d); cts with <=t errs: %ld/%ld; cts with <=t heavy blocks: %ld/%ld\n",
-        (double)toterr/(K*n1),maxerr,t,K-0,K,heavyok,K);
+        (double)toterr/(K*n1),maxerr,t,okcts,K,heavyok,K);
     printf("  hist:"); for(int i=0;i<=maxerr;i++) printf(" %d:%ld",i,hist[i]); printf("\n");
 }
