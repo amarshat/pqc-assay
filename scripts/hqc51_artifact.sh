@@ -13,15 +13,17 @@ cd "$(dirname "$0")/.."
 OUT=dist/hqc51-artifact
 rm -rf "$OUT"; mkdir -p "$OUT"
 
-git archive HEAD LICENSE target/hqc target/hqc-5.1 model/cryptol/hqc model/cryptol/hqc51 proof/hqc proof/hqc51 \
+git archive HEAD LICENSE target/hqc target/hqc-5.1 target/README.md model/cryptol/hqc model/cryptol/hqc51 model/cryptol/hqc-fft \
+  proof/hqc proof/hqc51 \
   spec/isabelle/hqc spec/isabelle/hqc-rm spec/isabelle/hqc-dec spec/isabelle/hqc-gf8 spec/isabelle/hqc-rs \
   spec/isabelle/hqc-rs51 spec/isabelle/hqc-final \
   scripts/setup.sh scripts/setup_isabelle_cryptol.sh scripts/run_saw_logged.sh scripts/saw_evidence.py \
   scripts/isabelle_gate_negtest.py scripts/hqc51_hash_check.py scripts/hqc51_spec_conformance.py \
+  scripts/lift_check_all.sh scripts/check_target_identity.sh \
   | tar -x -C "$OUT"
 
 python3 - "$OUT" <<'PY'
-import re, sys
+import os, re, sys
 out = sys.argv[1]
 
 # Makefile: the tool variables, AVX_CLANG and DEC_CC, and every hqc51-* rule with its ## comment.
@@ -77,6 +79,32 @@ Targets (see the comments in the Makefile):
 Logs of the runs reported in the paper are in proof/hqc51/logs, spec/isabelle/hqc-final/logs and
 proof/hqc51/mutants/results.log. What is proved, assumed and tested: docs/ASSUMPTIONS.md.
 ''')
+# Lift manifest and target identity: keep only lines whose files ship here.
+p = f'{out}/scripts/lift_check_all.sh'; s = open(p).read()
+def keep(l):
+    parts = l.split('\t')
+    return len(parts) >= 2 and all(os.path.exists(os.path.join(out, q)) for q in parts[:2])
+s = re.sub(r'MANIFEST="\n(.*?)\n"', lambda m: 'MANIFEST="\n' + '\n'.join(l for l in m.group(1).split('\n') if keep(l)) + '\n"', s, flags=re.S)
+open(p, 'w').write(s)
+p = f'{out}/scripts/check_target_identity.sh'; s = open(p).read()
+s = re.sub(r'EXPECTED="\n(.*?)\n"', lambda m: 'EXPECTED="\n' + '\n'.join(l for l in m.group(1).split('\n') if ' target/hqc/' in l or ' target/hqc-5.1/' in l) + '\n"', s, flags=re.S)
+s = '\n'.join(l for l in s.split('\n') if 'pq-crystals' not in l and 'PQCLEAN' not in l)
+open(p, 'w').write(s)
+# target/README.md: the two HQC sections this export ships.
+t = open('target/README.md').read()
+secs = []
+for h in ('## HQC target (vendored', '## HQC v5.1.0'):
+    i = t.index(h); j = t.find('\n## ', i + 1); secs.append(t[i:] if j < 0 else t[i:j])
+open(f'{out}/target/README.md', 'w').write('# Vendored targets\n\n' + '\n'.join(x.rstrip() + '\n' for x in secs))
+# LICENSE: spec/README.md is not shipped.
+p = f'{out}/LICENSE'; s = open(p).read()
+s = s.replace('See target/README.md and spec/README.md.', 'See target/README.md.'); open(p, 'w').write(s)
+# setup.sh: a pointer to a part of the full repository that is not shipped.
+p = f'{out}/scripts/setup.sh'; s = open(p).read()
+s = s.replace(' See qseal/proof/proverif/README.md.', ''); open(p, 'w').write(s)
+# Makefile: the lift check.
+open(f'{out}/Makefile', 'a').write('\n## lift-check: every committed lifted theory equals cryptol-to-isabelle of its Cryptol source.\nlift-check:\n\tscripts/lift_check_all.sh\n')
+
 # run_saw_logged.sh: the memory guard is a private script; in the artifact it is an optional variable.
 p = f'{out}/scripts/run_saw_logged.sh'; s = open(p).read()
 s = s.replace('# If ~/Documents/assay-private/tools/saw-guard.sh exists it is used (20 GB cap, one job at a time).',
@@ -89,7 +117,7 @@ open(p, 'w').write(s)
 PY
 
 # Scrub: nothing author-identifying may remain ("hadamard" contains 'amar', so match whole words).
-if grep -rIl -i -E 'akshat|amarshat|\bamar\b|/Users/|assay|mpsc\.io|zenodo' "$OUT"; then
+if /usr/bin/grep -rIl -i -E 'akshat|amarshat|\bamar\b|/Users/|assay|mpsc\.io|zenodo|qseal|ePrint draft|foolscap' "$OUT"; then
   echo "SCRUB FAILED: identifying strings above"; exit 1
 fi
 echo "OK: $OUT ($(find "$OUT" -type f | wc -l | tr -d ' ') files)"

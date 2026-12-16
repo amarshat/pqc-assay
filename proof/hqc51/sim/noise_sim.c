@@ -1,5 +1,5 @@
-/* Monte Carlo of HQC v5.1.0 decryption noise, NOT part of any proof. Written during the 2026-12-06 review of the
-   ePrint draft; it re-implements the Reed-Muller block decoder of target/hqc-5.1/code/reed_muller.c and
+/* Monte Carlo of HQC v5.1.0 decryption noise, NOT part of any proof. Written on 2026-12-06 to test the
+   main theorem's hypothesis at the real parameters; it re-implements the Reed-Muller block decoder of target/hqc-5.1/code/reed_muller.c and
    samples x, y (weight omega) and r1, r2, e (weight omega_r) uniformly, not with the C samplers.
    Usage: cc -O2 -o noise_sim noise_sim.c && ./noise_sim <1|3|5> <trials> <seed>
    It prints the noise density, mean block weight, the per-block decoding-error rate, and how many
