@@ -21,6 +21,8 @@ bc="$(cd "$dir" && cd "$(dirname "$bc_rel")" && pwd)/$(basename "$bc_rel")"
   echo "BITCODE $bc_rel sha256 $(shasum -a 256 "$bc" | cut -d' ' -f1)"
   echo "SAW $("$ROOT/.tools/bin/saw" --version 2>&1 | head -1)"
   echo "DATE $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "COMPILER $(python3 -c 'import re,sys; m=re.search(rb"(?:Apple |Homebrew )?clang version [0-9.]+", open(sys.argv[1],"rb").read()); print(m.group().decode() if m else "unknown")' "$bc")"
+  echo "HOST $(sysctl -n machdep.cpu.brand_string 2>/dev/null || uname -m)"
 } > "$log"
 guard="$HOME/Documents/assay-private/tools/saw-guard.sh"
 if [ -x "$guard" ]; then run=("$guard" -m 20); else run=(); fi

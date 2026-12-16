@@ -1,0 +1,22 @@
+HOST Apple M4 Pro 24GB macOS 15.8, Apple clang 17.0.0, SAW 1.5.1, tree at f625a5b plus 5d89713 (run_saw_logged.sh fix), wall clock from /usr/bin/time -l, nice 19, one job at a time
+EVIDENCE OK bmeq51_1.saw: 11 of 11 mutants rejected with a counterexample at their own `fails` line
+EVIDENCE OK bmeq51_3.saw: 11 of 11 mutants rejected with a counterexample at their own `fails` line
+EVIDENCE OK bmeq51_5.saw: 11 of 11 mutants rejected with a counterexample at their own `fails` line
+      616.73 real       612.86 user         5.48 sys
+          1088356352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              934911  page reclaims
+                7729  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  29  signals received
+              294656  voluntary context switches
+              934364  involuntary context switches
+            63359282  instructions retired
+            24375828  cycles elapsed
+             1851704  peak memory footprint

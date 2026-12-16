@@ -1,0 +1,455 @@
+HOST Apple M4 Pro 24GB macOS 15.8, Isabelle2025-2, tree at f625a5b, isabelle build -c -o threads=6, nice 19
+Started at Sun Dec 13 14:30:41 GMT 2026 (polyml-5.9.2_arm64_32-darwin on Amars-Mac-mini)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="arm64_32-darwin"
+ML_HOME="<home>
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session AFP/Cauchy (AFP)
+Session AFP/Sqrt_Babylonian (AFP)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session AFP/Binomial-Heaps (AFP)
+Session AFP/Finger-Trees (AFP)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session AFP/VectorSpace (AFP)
+Session HOL/HOL-Number_Theory (main timing)
+Session HOL/HOL-Data_Structures (timing)
+Session AFP/Efficient-Mergesort (AFP)
+Session AFP/Polynomial_Interpolation (AFP)
+Session HOL/HOL-Imperative_HOL (timing)
+Session HOL/HOL-ex (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session AFP/Automatic_Refinement (AFP)
+Session AFP/Refine_Monadic (AFP)
+Session AFP/Rank_Nullity_Theorem (AFP)
+Session AFP/Gauss_Jordan (AFP)
+Session HOL/HOL-Types_To_Sets
+Session AFP/Partial_Function_MR (AFP)
+Session AFP/Regular-Sets (AFP)
+Session AFP/Abstract-Rewriting (AFP)
+Session AFP/Matrix (AFP)
+Session AFP/Trie (AFP)
+Session AFP/Word_Lib (AFP)
+Session AFP/Native_Word (AFP)
+Session AFP/Collections (AFP)
+Session AFP/Deriving (AFP)
+Session AFP/Containers (AFP)
+Session AFP/Show (AFP)
+Session AFP/Polynomial_Factorization (AFP)
+Session AFP/Jordan_Normal_Form (AFP)
+Session AFP/Subresultants (AFP)
+Session AFP/Berlekamp_Zassenhaus (AFP)
+Session Unsorted/Cryptol_Base
+Session Unsorted/Cryptol
+Session Unsorted/HQC
+Session Unsorted/HQC_RM
+Session Unsorted/HQC_DEC
+Session Unsorted/HQC_GF8
+Session Unsorted/HQC_RS
+Session Unsorted/HQC_RS51
+Session Unsorted/HQC_FINAL
+Cleaned HQC_RM
+Cleaned HQC_DEC
+Cleaned HQC_GF8
+Cleaned HQC_RS
+Cleaned HQC_RS51
+Cleaned HQC_FINAL
+Running HQC ...
+HQC: theory HQC.Fold
+HQC: theory HQC.GF2X
+HQC: theory HOL-Library.Z2
+HQC: theory HQC.AVXK
+HQC: theory HQC.FFTBC
+HQC: theory HQC.FFTEnc
+HQC: theory HQC.HQC_Poly
+HQC: theory HQC.Toom
+HQC: theory HQC.Toom5
+HQC: theory HQC.FFTRef
+HQC: theory HQC.HQC_Seq
+HQC: theory HQC.AVX_Seq
+HQC: theory HQC.GF2X 100% (0.886s cumulated time)
+HQC: theory HQC.Fold 100% (1.018s cumulated time)
+HQC: theory HQC.AVXK 100% (0.980s cumulated time)
+HQC: theory HQC.KM1
+HQC: theory HQC.KM3
+HQC: theory HQC.KM5
+HQC: theory HQC.Toom 100% (2.239s cumulated time)
+HQC: theory HQC.Toom5 100% (2.464s cumulated time)
+HQC: theory HQC.HQC_P1
+HQC: theory HQC.AVX1
+HQC: theory HQC.AVX_Toom
+HQC: theory HQC.KM1 100% (2.946s cumulated time)
+HQC: theory HQC.FFTRef 100% (4.410s cumulated time)
+HQC: theory HQC.HQC_P3
+HQC: theory HQC.AVX3
+HQC: theory HQC.AVX_Toom5
+HQC: theory HQC.HQC_P5
+HQC: theory HQC.AVX_P1
+HQC: theory HQC.AVX5
+HQC: theory HQC.KM3 100% (3.143s cumulated time)
+HQC: theory HQC.KM5 100% (3.309s cumulated time)
+HQC: theory HOL-Library.Z2 100% (0.377s cumulated time)
+HQC: theory HQC.HQC_Poly 100% (0.881s cumulated time)
+HQC: theory HQC.AVX1 100% (1.608s cumulated time)
+HQC: theory HQC.FFTEnc 100% (7.996s cumulated time)
+HQC: theory HQC.AVX_P3
+HQC: theory HQC.AVX_P5
+HQC: theory HQC.HQC_Gate
+HQC: theory HQC.HQC_Seq 100% (3.681s cumulated time)
+HQC: theory HQC.HQC_P1 100% (1.328s cumulated time)
+HQC: theory HQC.AVX3 100% (1.743s cumulated time)
+HQC: theory HQC.AVX5 100% (1.883s cumulated time)
+HQC: theory HQC.FFTTop
+HQC: theory HQC.FFTTop3
+HQC: theory HQC.FFTTop5
+HQC: theory HQC.HQC_P3 100% (1.608s cumulated time)
+HQC: theory HQC.HQC_P5 100% (1.957s cumulated time)
+HQC: theory HQC.AVX_Toom 100% (2.908s cumulated time)
+HQC: theory HQC.AVX_P1 100% (1.079s cumulated time)
+HQC: theory HQC.FFTBC 100% (10.552s cumulated time)
+HQC: theory HQC.FFTTop 100% (1.398s cumulated time)
+HQC: theory HQC.FFTWire
+HQC: theory HQC.AVX_Seq 100% (5.482s cumulated time)
+HQC: theory HQC.AVX_P3 100% (1.462s cumulated time)
+HQC: theory HQC.AVX_P5 100% (0.838s cumulated time)
+HQC: theory HQC.FFTTop3 100% (0.895s cumulated time)
+HQC: theory HQC.FFTTop5 100% (0.572s cumulated time)
+HQC: theory HQC.FFTWire 100% (1.662s cumulated time)
+HQC: theory HQC.AVX_Toom5 100% (15.257s cumulated time)
+HQC: theory HQC.HQC_Gate 100% (10.515s cumulated time)
+Timing HQC (6 threads, 20.554s elapsed time, 81.306s cpu time, 7.547s GC time, factor 3.96)
+Finished HQC (0:00:22 elapsed time, 0:01:23 cpu time, factor 3.71)
+Building HQC_RM ...
+HQC_RM: theory HQC_RM.RM
+HQC_RM: theory HQC_RM.RM_Chi
+HQC_RM: theory HQC_RM.RM_FHT
+HQC_RM: theory HQC_RM.RM_Core
+HQC_RM: theory HQC_RM.RMDec
+HQC_RM: theory HQC_RM.RM 100% (0.909s cumulated time)
+HQC_RM: theory HQC_RM.RM_Chi 100% (0.253s cumulated time)
+HQC_RM: theory HQC_RM.RM_Core 100% (0.238s cumulated time)
+HQC_RM: theory HQC_RM.RM_FHT 100% (1.630s cumulated time)
+HQC_RM: theory HQC_RM.RM51
+HQC_RM: theory HQC_RM.RM_Bridge
+HQC_RM: theory HQC_RM.RM51_Bridge
+HQC_RM: theory HQC_RM.RMDec 100% (1.219s cumulated time)
+HQC_RM: theory HQC_RM.RM_Bridge 100% (3.302s cumulated time)
+HQC_RM: theory HQC_RM.RM51 100% (0.873s cumulated time)
+HQC_RM: theory HQC_RM.RM51_Dist
+HQC_RM: theory HQC_RM.RM_Gate
+HQC_RM: theory HQC_RM.RM51_Bridge 100% (0.287s cumulated time)
+HQC_RM: theory HQC_RM.RM51_Dist 100% (1.602s cumulated time)
+HQC_RM: theory HQC_RM.RM_Gate 100% (0.944s cumulated time)
+Timing HQC_RM (6 threads, 5.490s elapsed time, 12.504s cpu time, 0.958s GC time, factor 2.28)
+Finished HQC_RM (0:00:11 elapsed time, 0:00:21 cpu time, factor 1.94)
+Building HQC_DEC ...
+HQC_DEC: theory HQC_DEC.Decode51
+HQC_DEC: theory HQC_DEC.Decode51_Gate
+HQC_DEC: theory HQC_DEC.Decode51 100% (0.705s cumulated time)
+HQC_DEC: theory HQC_DEC.Decode51_Gate 100% (0.422s cumulated time)
+Timing HQC_DEC (6 threads, 1.076s elapsed time, 1.310s cpu time, 0.110s GC time, factor 1.22)
+Finished HQC_DEC (0:00:06 elapsed time, 0:00:09 cpu time, factor 1.54)
+Building HQC_GF8 ...
+HQC_GF8: theory HQC_GF8.GF8_Word
+HQC_GF8: theory HQC_GF8.GF8_Basis
+HQC_GF8: theory HQC_GF8.GF8_Ring
+HQC_GF8: theory HQC_GF8.GF8_Field
+HQC_GF8: theory HQC_GF8.GF8_Alpha
+HQC_GF8: theory HQC_GF8.GF8_Basis 100% (2.109s cumulated time)
+HQC_GF8: theory HQC_GF8.GF8_Ring 100% (1.232s cumulated time)
+HQC_GF8: theory HQC_GF8.GF8_Field 100% (0.924s cumulated time)
+HQC_GF8: command "by" running for 21.671s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 23.685s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 20.513s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 20.474s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 25.696s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 22.524s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 22.485s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 27.707s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 24.535s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 24.496s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 29.717s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 26.545s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 26.506s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 31.728s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 28.556s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 28.517s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 33.739s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 30.567s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 30.528s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 35.741s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 32.569s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 32.530s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 37.752s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 34.580s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 34.541s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 39.763s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 36.591s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 36.552s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 41.765s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 38.593s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 38.554s (line 289 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 43.766s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 40.594s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 45.777s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 42.605s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 47.787s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 44.615s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 49.798s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 46.626s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 51.808s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 48.636s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 53.819s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 50.647s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 55.830s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 52.658s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 57.840s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 54.668s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 59.851s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 56.679s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 61.862s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 58.690s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 63.864s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 60.692s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 65.875s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 62.703s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 67.885s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 64.713s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 69.896s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 66.724s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 71.906s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 68.734s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 73.911s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 70.739s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 75.921s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 72.749s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 77.932s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 74.760s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 79.943s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 76.771s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 81.953s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 78.781s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 83.964s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 80.792s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 85.971s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 82.799s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 87.982s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 84.810s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 89.992s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 86.820s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 91.995s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 88.823s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 94.005s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 90.833s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 96.016s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 92.844s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 98.026s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 94.854s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 100.037s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 96.865s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 102.048s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 98.876s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 104.058s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 100.886s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 106.069s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 102.897s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 108.080s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 104.908s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 110.090s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 106.918s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 112.101s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 108.929s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 114.111s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 110.939s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 116.113s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 112.941s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 118.117s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 114.945s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 120.127s (line 805 of theory "HQC_GF8.GF8_Word")
+HQC_GF8: command "by" running for 116.955s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: theory HQC_GF8.GF8_Word 100% (1131.989s cumulated time)
+HQC_GF8: command "by" running for 118.957s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 120.959s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 122.969s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 124.980s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 126.986s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: command "by" running for 128.986s (line 275 of theory "HQC_GF8.GF8_Alpha")
+HQC_GF8: theory HQC_GF8.GF8_Alpha 100% (171.557s cumulated time)
+Timing HQC_GF8 (6 threads, 299.904s elapsed time, 1200.198s cpu time, 32.460s GC time, factor 4.00)
+Finished HQC_GF8 (0:05:05 elapsed time, 0:20:09 cpu time, factor 3.96)
+Building HQC_RS ...
+HQC_RS: theory HQC_RS.RS_Generic
+HQC_RS: theory HQC_RS.RS_BM
+HQC_RS: theory HQC_RS.RS_GF8
+HQC_RS: theory HQC_RS.RS_Gate
+HQC_RS: theory HQC_RS.RS_Generic 100% (0.525s cumulated time)
+HQC_RS: theory HQC_RS.RS_BM 100% (2.173s cumulated time)
+HQC_RS: theory HQC_RS.RS_GF8 100% (0.287s cumulated time)
+HQC_RS: theory HQC_RS.RS_Gate 100% (0.948s cumulated time)
+Timing HQC_RS (6 threads, 1.976s elapsed time, 4.307s cpu time, 0.170s GC time, factor 2.18)
+Finished HQC_RS (0:00:07 elapsed time, 0:00:13 cpu time, factor 1.74)
+Building HQC_RS51 ...
+HQC_RS51: theory HQC_RS51.GF256B
+HQC_RS51: theory HQC_RS51.Dec51M
+HQC_RS51: theory HQC_RS51.BM_Word
+HQC_RS51: theory HQC_RS51.BM_Step
+HQC_RS51: theory HQC_RS51.RS51
+HQC_RS51: theory HQC_RS51.RSEnc51
+HQC_RS51: theory HQC_RS51.RSDec51
+HQC_RS51: theory HQC_RS51.GF256B 100% (1.003s cumulated time)
+HQC_RS51: theory HQC_RS51.RS51 100% (0.487s cumulated time)
+HQC_RS51: theory HQC_RS51.Dec51M 100% (0.986s cumulated time)
+HQC_RS51: theory HQC_RS51.BM_Word 100% (0.166s cumulated time)
+HQC_RS51: theory HQC_RS51.BM_Step 100% (1.669s cumulated time)
+HQC_RS51: theory HQC_RS51.RSEnc51 100% (0.770s cumulated time)
+HQC_RS51: theory HQC_RS51.GF_Bridge
+HQC_RS51: theory HQC_RS51.RSDec51 100% (2.327s cumulated time)
+HQC_RS51: theory HQC_RS51.GF8_Pow
+HQC_RS51: theory HQC_RS51.BM_List
+HQC_RS51: theory HQC_RS51.BM51
+HQC_RS51: theory HQC_RS51.Syn51
+HQC_RS51: theory HQC_RS51.BMDec51
+HQC_RS51: theory HQC_RS51.Pos51
+HQC_RS51: theory HQC_RS51.Forney51
+HQC_RS51: theory HQC_RS51.GF_Bridge 100% (1.173s cumulated time)
+HQC_RS51: theory HQC_RS51.GF8_Pow 100% (0.289s cumulated time)
+HQC_RS51: theory HQC_RS51.BM_List 100% (3.390s cumulated time)
+HQC_RS51: theory HQC_RS51.BM51 100% (0.374s cumulated time)
+HQC_RS51: theory HQC_RS51.Syn51 100% (0.852s cumulated time)
+HQC_RS51: theory HQC_RS51.BMDec51 100% (0.312s cumulated time)
+HQC_RS51: theory HQC_RS51.RSDec51_Correct
+HQC_RS51: theory HQC_RS51.Decode51_Full
+HQC_RS51: theory HQC_RS51.RMNoise
+HQC_RS51: theory HQC_RS51.RSEnc51_Correct
+HQC_RS51: theory HQC_RS51.Pos51 100% (0.683s cumulated time)
+HQC_RS51: theory HQC_RS51.Forney51 100% (1.191s cumulated time)
+HQC_RS51: theory HQC_RS51.RSDec51_Correct 100% (0.828s cumulated time)
+HQC_RS51: theory HQC_RS51.Decode51_Full 100% (0.607s cumulated time)
+HQC_RS51: theory HQC_RS51.RMNoise 100% (0.551s cumulated time)
+HQC_RS51: theory HQC_RS51.RS51_Gate
+HQC_RS51: command "by" running for 20.626s (line 211 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "by" running for 20.329s (line 275 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "by" running for 22.637s (line 211 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "by" running for 22.340s (line 275 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "by" running for 21.891s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 21.695s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 24.351s (line 275 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "by" running for 23.902s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 23.706s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 26.353s (line 275 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "by" running for 25.904s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 25.708s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 27.915s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 27.719s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 29.918s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 29.722s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 31.920s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 31.724s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 33.931s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 33.735s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 35.942s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 35.746s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 37.944s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 37.748s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 39.955s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 39.759s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 41.956s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 41.760s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 43.967s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 43.771s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 45.974s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 45.778s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 47.984s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 47.788s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 49.992s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 49.796s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 51.993s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 51.797s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 54.004s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 53.808s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 56.014s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 55.818s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 58.020s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 57.824s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 60.030s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 59.834s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 62.032s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 61.836s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 64.034s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 63.838s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 66.037s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 65.841s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 68.047s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 67.851s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 70.058s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 69.862s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 72.060s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 71.864s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 74.070s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 73.874s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 76.082s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 75.886s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 78.092s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 77.896s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: command "by" running for 80.103s (line 339 of theory "HQC_RS51.RSEnc51_Correct")
+HQC_RS51: command "ML" running for 79.907s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: theory HQC_RS51.RSEnc51_Correct 100% (137.575s cumulated time)
+HQC_RS51: command "ML" running for 81.917s (line 8 of theory "HQC_RS51.RS51_Gate")
+HQC_RS51: theory HQC_RS51.RS51_Gate 100% (82.804s cumulated time)
+Timing HQC_RS51 (6 threads, 91.443s elapsed time, 159.611s cpu time, 7.289s GC time, factor 1.75)
+Finished HQC_RS51 (0:01:37 elapsed time, 0:02:49 cpu time, factor 1.74)
+Running HQC_FINAL ...
+HQC_FINAL: theory HQC.GF2X
+HQC_FINAL: theory HQC.Fold
+HQC_FINAL: theory HQC_FINAL.Inst51
+HQC_FINAL: theory HOL-Library.Z2
+HQC_FINAL: theory HQC_FINAL.Ser51
+HQC_FINAL: theory HQC.HQC_Poly
+HQC_FINAL: theory HQC.HQC_Seq
+HQC_FINAL: theory HQC.KM1
+HQC_FINAL: theory HQC.KM3
+HQC_FINAL: theory HQC.KM5
+HQC_FINAL: theory HOL-Library.Z2 100% (0.348s cumulated time)
+HQC_FINAL: theory HQC.HQC_Poly 100% (0.601s cumulated time)
+HQC_FINAL: theory HQC.GF2X 100% (0.841s cumulated time)
+HQC_FINAL: theory HQC.Fold 100% (0.926s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Ser51 100% (3.505s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Inst51 100% (1.644s cumulated time)
+HQC_FINAL: theory HQC.HQC_P1
+HQC_FINAL: theory HQC.HQC_P3
+HQC_FINAL: theory HQC.HQC_P5
+HQC_FINAL: theory HQC.HQC_Seq 100% (2.948s cumulated time)
+HQC_FINAL: theory HQC.KM1 100% (2.260s cumulated time)
+HQC_FINAL: theory HQC.HQC_P1 100% (1.321s cumulated time)
+HQC_FINAL: theory HQC.KM3 100% (2.516s cumulated time)
+HQC_FINAL: theory HQC.KM5 100% (2.610s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Noise51
+HQC_FINAL: theory HQC_FINAL.PKE51
+HQC_FINAL: theory HQC_FINAL.Ser51_Close
+HQC_FINAL: theory HQC.HQC_P3 100% (1.638s cumulated time)
+HQC_FINAL: theory HQC.HQC_P5 100% (1.673s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Noise51 100% (1.672s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Inst51_Close
+HQC_FINAL: theory HQC_FINAL.Final_Gate
+HQC_FINAL: theory HQC_FINAL.PKE51 100% (1.942s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Ser51_Close 100% (0.292s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Inst51_Close 100% (0.691s cumulated time)
+HQC_FINAL: theory HQC_FINAL.Final_Gate 100% (5.502s cumulated time)
+Timing HQC_FINAL (6 threads, 12.345s elapsed time, 32.335s cpu time, 2.358s GC time, factor 2.62)
+Finished HQC_FINAL (0:00:13 elapsed time, 0:00:33 cpu time, factor 2.43)
+
+Finished at Sun Dec 13 14:38:36 GMT 2026
+0:07:54 elapsed time, 0:25:39 cpu time, factor 3.24

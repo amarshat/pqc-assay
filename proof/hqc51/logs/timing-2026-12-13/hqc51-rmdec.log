@@ -1,0 +1,34 @@
+HOST Apple M4 Pro 24GB macOS 15.8, Apple clang 17.0.0, SAW 1.5.1, tree at f625a5b plus 5d89713 (run_saw_logged.sh fix), wall clock from /usr/bin/time -l, nice 19, one job at a time
+>> SAW: HQC v5.1.0 hqc-1 reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)
+EVIDENCE OK rsenc51_1.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-3 reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)
+EVIDENCE OK rsenc51_3.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-5 reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)
+EVIDENCE OK rsenc51_5.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-1 reed_muller_encode, reed_muller_decode and helpers == RM51.cry
+EVIDENCE OK rmdec51_1.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-1 reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-3 reed_muller_encode, reed_muller_decode and helpers == RM51.cry
+EVIDENCE OK rmdec51_3.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-3 reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-5 reed_muller_encode, reed_muller_decode and helpers == RM51.cry
+EVIDENCE OK rmdec51_5.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-5 reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)
+     1452.33 real      1325.17 user       155.68 sys
+          5904711680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            19581483  page reclaims
+               34018  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  48  signals received
+             9184208  voluntary context switches
+            27634304  involuntary context switches
+            67041950  instructions retired
+            27119167  cycles elapsed
+             1720632  peak memory footprint

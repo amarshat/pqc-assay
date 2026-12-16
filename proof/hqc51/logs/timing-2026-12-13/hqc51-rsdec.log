@@ -1,0 +1,45 @@
+HOST Apple M4 Pro 24GB macOS 15.8, Apple clang 17.0.0, SAW 1.5.1, tree at f625a5b plus 5d89713 (run_saw_logged.sh fix), wall clock from /usr/bin/time -l, nice 19, one job at a time
+Q.E.D.
+(Total Elapsed Time: 0.190s, using "Z3")
+Q.E.D.
+(Total Elapsed Time: 0.011s, using "Z3")
+Q.E.D.
+(Total Elapsed Time: 0.099s, using "Z3")
+Q.E.D.
+(Total Elapsed Time: 0.033s, using "Z3")
+EVIDENCE OK gf.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: HQC v5.1.0 gf.c multiply, square, reduce, inverse == GF256B (0x11B) (saw exit 0: every llvm_verify passed, every mutant rejected)
+EVIDENCE OK ct_helpers.saw: 2 of 2 mutants rejected with a counterexample at their own `fails` line
+>> C: hqc-1 split locator and decode == the originals on test inputs
+rs_split51_test: compute_error_locator_polynomial 2000 cases, reed_solomon_decode 2000 cases, 0 differ
+>> C: hqc-3 split locator and decode == the originals on test inputs
+rs_split51_test: compute_error_locator_polynomial 2000 cases, reed_solomon_decode 2000 cases, 0 differ
+>> C: hqc-5 split locator and decode == the originals on test inputs
+rs_split51_test: compute_error_locator_polynomial 2000 cases, reed_solomon_decode 2000 cases, 0 differ
+>> SAW: HQC v5.1.0 hqc-1 Reed-Solomon decoder == RSDec51.cry
+EVIDENCE OK rsdec51_1.saw: 42 of 42 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-1 reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-3 Reed-Solomon decoder == RSDec51.cry
+EVIDENCE OK rsdec51_3.saw: 44 of 44 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-3 reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-5 Reed-Solomon decoder == RSDec51.cry
+EVIDENCE OK rsdec51_5.saw: 70 of 70 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-5 reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)
+      695.26 real       667.30 user        33.00 sys
+           922779648  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             7011444  page reclaims
+               61726  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  41  signals received
+             1855755  voluntary context switches
+             5705010  involuntary context switches
+            74102628  instructions retired
+            44752610  cycles elapsed
+             2408784  peak memory footprint

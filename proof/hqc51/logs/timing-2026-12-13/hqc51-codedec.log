@@ -1,0 +1,28 @@
+HOST Apple M4 Pro 24GB macOS 15.8, Apple clang 17.0.0, SAW 1.5.1, tree at f625a5b plus 5d89713 (run_saw_logged.sh fix), wall clock from /usr/bin/time -l, nice 19, one job at a time
+>> SAW: HQC v5.1.0 hqc-1 code_decode_split == rsDecode (rmDecode51 em)
+EVIDENCE OK codedec51_1.saw: 48 of 48 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-1 code_decode_split == rsDecode (rmDecode51 em) (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-3 code_decode_split == rsDecode (rmDecode51 em)
+EVIDENCE OK codedec51_3.saw: 50 of 50 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-3 code_decode_split == rsDecode (rmDecode51 em) (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-5 code_decode_split == rsDecode (rmDecode51 em)
+EVIDENCE OK codedec51_5.saw: 76 of 76 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-5 code_decode_split == rsDecode (rmDecode51 em) (saw exit 0: every llvm_verify passed, every mutant rejected)
+     2110.74 real      1969.94 user       178.70 sys
+          5764530176  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            23044614  page reclaims
+               77596  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  16  signals received
+            11014553  voluntary context switches
+            33233294  involuntary context switches
+            68567905  instructions retired
+            27990857  cycles elapsed
+             1589536  peak memory footprint
