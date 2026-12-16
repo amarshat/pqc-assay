@@ -8,7 +8,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RUNS = ['vmul51', 'decrypt51', 'encrypt51', 'keygen51', 'roundtrip51']
+RUNS = ['vmul51', 'decrypt51', 'encrypt51', 'keygen51', 'roundtrip51', 'samp51']
 bad = 0
 for p in (1, 3, 5):
     hashes = {}

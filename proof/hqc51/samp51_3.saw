@@ -1,0 +1,110 @@
+// HQC v5.1.0 hqc-3: the samplers' outputs have no bits at or above n = 35851 (hiZero51`{561,11}), for
+// every output of the XOF. Proved on the same x86_64 bitcode as decrypt51_1.saw, keygen51_1.saw and
+// encrypt51_1.saw. This is hypothesis (i) of the round-trip theorem (degree below n) for h, r1, r2, e;
+// for x, y it is proved from one assumed spec, gen_support1_spec below.
+//
+// ASSUMED, not verified: xof_get_bytes (SHAKE256) writes some bytes and leaves the context in some
+// state; both are fresh variables, so the results hold for any XOF.
+// ASSUMED, not verified: vect_generate_random_support1 (the rejection loop has no iteration bound, so
+// SAW cannot run it) leaves every support entry below n. Every entry it writes is a barrett_reduce
+// output (vector.c, `candidate = barrett_reduce(candidate); ... support[i] = candidate;`) and the
+// array starts zeroed in vect_sample_fixed_weight1; barrett_reduce < n is proved below.
+m <- llvm_load_module "../../build/hqc51/decrypt51_3.bc";
+import "Dec51M.cry";
+
+let ctx_in = do {
+    cp <- llvm_alloc (llvm_alias "struct.shake256incctx");
+    c <- llvm_fresh_var "c" (llvm_array 26 (llvm_int 64));
+    llvm_points_to cp (llvm_struct_value [llvm_term c]);
+    return cp;
+};
+let ctx_out cp = do {
+    c' <- llvm_fresh_var "c'" (llvm_array 26 (llvm_int 64));
+    llvm_points_to cp (llvm_struct_value [llvm_term c']);
+};
+
+let xof_spec len = do {
+    cp <- ctx_in;
+    op <- llvm_alloc (llvm_array len (llvm_int 8));
+    llvm_execute_func [cp, op, llvm_term {{ `len : [32] }}];
+    ctx_out cp;
+    o <- llvm_fresh_var "o" (llvm_array len (llvm_int 8));
+    llvm_points_to op (llvm_term o);
+};
+ox3 <- llvm_unsafe_assume_spec m "xof_get_bytes" (xof_spec 3);
+ox456 <- llvm_unsafe_assume_spec m "xof_get_bytes" (xof_spec 456);
+ox4482 <- llvm_unsafe_assume_spec m "xof_get_bytes" (xof_spec 4482);
+
+// barrett_reduce returns a value below n for every 32-bit input.
+let barrett_spec bound = do {
+    x <- llvm_fresh_var "x" (llvm_int 32);
+    llvm_execute_func [llvm_term x];
+    r <- llvm_fresh_var "r" (llvm_int 32);
+    llvm_return (llvm_term r);
+    llvm_postcond {{ r < `bound }};
+};
+llvm_verify m "barrett_reduce" [] false (barrett_spec 35851) bitwuzla;
+fails (llvm_verify m "barrett_reduce" [] false (barrett_spec 35850) bitwuzla);
+
+// vect_set_random (h): any initial contents (callers zero it), any XOF bytes; the last word is masked.
+let rand_spec r = do {
+    cp <- ctx_in;
+    vp <- llvm_alloc (llvm_array 561 (llvm_int 64));
+    v0 <- llvm_fresh_var "v0" (llvm_array 561 (llvm_int 64));
+    llvm_points_to vp (llvm_term v0);
+    llvm_execute_func [cp, vp];
+    ctx_out cp;
+    v <- llvm_fresh_var "v" (llvm_array 561 (llvm_int 64));
+    llvm_points_to vp (llvm_term v);
+    llvm_postcond {{ hiZero51`{561,r} v }};
+};
+llvm_verify m "vect_set_random" [ox4482] false (rand_spec 11) bitwuzla;
+fails (llvm_verify m "vect_set_random" [ox4482] false (rand_spec 10) bitwuzla);
+
+// vect_write_support_to_vector: entries below n give a vector with no bits at or above n.
+let write_spec wt r = do {
+    vp <- llvm_alloc (llvm_array 561 (llvm_int 64));
+    llvm_points_to vp (llvm_term {{ zero : [561][64] }});
+    sp <- llvm_alloc_readonly (llvm_array 114 (llvm_int 32));
+    s <- llvm_fresh_var "s" (llvm_array 114 (llvm_int 32));
+    llvm_points_to sp (llvm_term s);
+    llvm_precond {{ all (\i -> i >= `wt \/ s @ i < 35851) [0 .. 113 : [8]] }};
+    llvm_execute_func [vp, sp, llvm_term {{ `wt : [16] }}];
+    v <- llvm_fresh_var "v" (llvm_array 561 (llvm_int 64));
+    llvm_points_to vp (llvm_term v);
+    llvm_postcond {{ hiZero51`{561,r} v }};
+};
+ow101 <- llvm_verify m "vect_write_support_to_vector" [] false (write_spec 101 11) bitwuzla;
+fails (llvm_verify m "vect_write_support_to_vector" [] false (write_spec 101 10) bitwuzla);
+ow114 <- llvm_verify m "vect_write_support_to_vector" [] false (write_spec 114 11) bitwuzla;
+fails (llvm_verify m "vect_write_support_to_vector" [] false (write_spec 114 10) bitwuzla);
+
+// vect_sample_fixed_weight2 (r1, r2 with omega_r = 114, e with omega_e = 114): support2 and the write,
+// both run, from any XOF bytes.
+let samp_spec wt r = do {
+    cp <- ctx_in;
+    vp <- llvm_alloc (llvm_array 561 (llvm_int 64));
+    llvm_points_to vp (llvm_term {{ zero : [561][64] }});
+    llvm_execute_func [cp, vp, llvm_term {{ `wt : [16] }}];
+    ctx_out cp;
+    v <- llvm_fresh_var "v" (llvm_array 561 (llvm_int 64));
+    llvm_points_to vp (llvm_term v);
+    llvm_postcond {{ hiZero51`{561,r} v }};
+};
+llvm_verify m "vect_sample_fixed_weight2" [ox456] false (samp_spec 114 11) bitwuzla;
+fails (llvm_verify m "vect_sample_fixed_weight2" [ox456] false (samp_spec 114 10) bitwuzla);
+
+// vect_sample_fixed_weight1 (x, y with omega = 101) from the assumed support spec and the proved write.
+let gen_support1_spec wt = do {
+    cp <- ctx_in;
+    sp <- llvm_alloc (llvm_array 114 (llvm_int 32));
+    llvm_points_to sp (llvm_term {{ zero : [114][32] }});
+    llvm_execute_func [cp, sp, llvm_term {{ `wt : [16] }}];
+    ctx_out cp;
+    s <- llvm_fresh_var "s" (llvm_array 114 (llvm_int 32));
+    llvm_points_to sp (llvm_term s);
+    llvm_postcond {{ all (\i -> i >= `wt \/ s @ i < 35851) [0 .. 113 : [8]] }};
+};
+og1 <- llvm_unsafe_assume_spec m "vect_generate_random_support1" (gen_support1_spec 101);
+llvm_verify m "vect_sample_fixed_weight1" [og1, ow101] false (samp_spec 101 11) bitwuzla;
+fails (llvm_verify m "vect_sample_fixed_weight1" [og1, ow101] false (samp_spec 101 10) bitwuzla);

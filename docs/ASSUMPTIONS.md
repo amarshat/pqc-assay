@@ -1944,8 +1944,19 @@ the theorems now take (H2).
   32-byte seed, writes 64 bytes), `xof_init`, `vect_sample_fixed_weight1` and
   `vect_sample_fixed_weight2` (specs require a zero output buffer: the C ORs the support into it, and
   every caller passes zero, which SAW checks at each call), and `vect_set_random`. The theorem holds
-  for any functions in their place; (H1) is a hypothesis about their outputs (the C masks h and the
-  samplers write supports below n, but this is not proved).
+  for any functions in their place; (H1) is a hypothesis about their outputs.
+- (H1) from the C (`samp51_<p>.saw`, `make hqc51-samp`, recorded 2026-12-16), on the same bitcode as
+  the decrypt chain, with `xof_get_bytes` ASSUMED (its output bytes and the new XOF state are fresh
+  variables, so the results hold for any XOF): PROVED that `vect_set_random` (any initial contents),
+  `vect_sample_fixed_weight2` (omega_r, omega_e) and `vect_write_support_to_vector` (supports below
+  n) leave hiZero51 vectors, and that `barrett_reduce` returns a value below n for every 32-bit input.
+  `vect_sample_fixed_weight1` (omega) is PROVED from one ASSUMED spec: `vect_generate_random_support1`
+  leaves every support entry below n. Its rejection loop has no iteration bound, so SAW cannot run it;
+  the spec is read from the source (every entry written is a `barrett_reduce` output and the array
+  starts zeroed). `Samp51.rt51_samp_hqc<p>` (Isabelle, gated) restates the round trip with hiZero51
+  hypotheses on x, y, r1, r2, e, h. The join between these SAW results and the samplers' uninterpreted
+  primitives in the main chain is by reading: the primitives stand for the C functions, which the
+  separate runs show produce hiZero51 vectors.
 - Proved, model to mathematics (Isabelle, sessions `HQC_RS51`, `HQC_FINAL`): `rsDecode51`,
   `code_decode51_correct_full`, `decode51_noise`, `noise_poly`, `Noise51.decode51_sym` (Reed-Solomon
   decoding from at most t Reed-Muller symbol errors), `heavy_imp_sym`, `received_unique` (the received word in (H2) is the only word vector with that
