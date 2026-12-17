@@ -17,7 +17,7 @@ log="$dir/logs/$name.log"
 bc_rel="$(sed -n 's/^m <- llvm_load_module "\(.*\)";/\1/p' "$script" | head -1)"
 bc="$(cd "$dir" && cd "$(dirname "$bc_rel")" && pwd)/$(basename "$bc_rel")"
 {
-  echo "SCRIPT $script"
+  echo "SCRIPT $script sha256 $(shasum -a 256 "$script" | cut -d' ' -f1)"
   echo "BITCODE $bc_rel sha256 $(shasum -a 256 "$bc" | cut -d' ' -f1)"
   echo "SAW $("$ROOT/.tools/bin/saw" --version 2>&1 | head -1)"
   echo "DATE $(date -u +%Y-%m-%dT%H:%M:%SZ)"

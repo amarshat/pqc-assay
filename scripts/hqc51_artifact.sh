@@ -72,6 +72,7 @@ Targets (see the comments in the Makefile):
 
     make hqc51-gf hqc51-spec hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-bmeq   # SAW, arm64 rows
     make hqc51-decrypt          # multiplier, decryption, encryption, keygen, round trip (x86_64 unit)
+    make hqc51-samp             # after hqc51-decrypt: the samplers leave no bits at or above n
     make hqc51-final-isabelle   # the Isabelle sessions and their gates
     make hqc51-gate-negtest     # planted proof holes and a planted axiom must fail the gates
     make hqc51-mutants          # seeded bugs in reed_solomon.c must be rejected

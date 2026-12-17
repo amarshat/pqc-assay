@@ -1957,6 +1957,10 @@ the theorems now take (H2).
   hypotheses on x, y, r1, r2, e, h. The join between these SAW results and the samplers' uninterpreted
   primitives in the main chain is by reading: the primitives stand for the C functions, which the
   separate runs show produce hiZero51 vectors.
+  samp51 constrains only the range of the samplers. That each sampler's output is a function of the
+  26-word XOF state alone, with the memory footprint of its spec, remains the main chain's assumption.
+  All results are partial correctness: they hold whenever key generation and encryption return (the
+  rejection loop does not terminate for every XOF, e.g. one that returns constant bytes).
 - Proved, model to mathematics (Isabelle, sessions `HQC_RS51`, `HQC_FINAL`): `rsDecode51`,
   `code_decode51_correct_full`, `decode51_noise`, `noise_poly`, `Noise51.decode51_sym` (Reed-Solomon
   decoding from at most t Reed-Muller symbol errors), `heavy_imp_sym`, `received_unique` (the received word in (H2) is the only word vector with that

@@ -170,7 +170,7 @@ hqc51-decrypt:
 	@python3 proof/hqc51/gen_hqc51.py --check
 	@for p in 1 3 5; do $(DEC_CC) -c -emit-llvm -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/decrypt51_$$p.bc proof/hqc51/decrypt_split51.c || exit 1; done
 	@for p in 1 3 5; do for f in vmul51 decrypt51 encrypt51 keygen51 roundtrip51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
-	@python3 scripts/hqc51_hash_check.py
+	@python3 scripts/hqc51_hash_check.py --disk vmul51 decrypt51 encrypt51 keygen51 roundtrip51
 
 ## hqc51-bmeq: the vendored compute_error_locator_polynomial equals the split form (C against C, proof/hqc51/bmeq51.c
 ## harness, compiled like the decrypt unit). Since 2026-12-10 decrypt51_<p>.saw proves the same equality on
@@ -192,10 +192,11 @@ hqc51-final-isabelle:
 ## hqc51-samp: hypothesis (i) from the C. On the decrypt bitcode, with xof_get_bytes assumed (fresh output
 ## and state): vect_set_random, vect_sample_fixed_weight2 and vect_write_support_to_vector leave no bits at
 ## or above n, barrett_reduce < n; vect_sample_fixed_weight1 from an assumed bound on the rejection loop.
-## Run after make hqc51-decrypt (same bitcode). Under the memory guard; bitwuzla.
+## Run after make hqc51-decrypt, which builds the bitcode; the hash check compares this run's logs with
+## build/hqc51/decrypt51_<p>.bc on disk. Under the memory guard; bitwuzla.
 hqc51-samp:
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p samplers leave no bits at or above n"; scripts/run_saw_logged.sh proof/hqc51/samp51_$$p.saw || exit 1; done
-	@python3 scripts/hqc51_hash_check.py
+	@python3 scripts/hqc51_hash_check.py --disk samp51
 
 ## hqc51-mutants: seeded bugs in a temporary copy of reed_solomon.c (hqc-1); each must be rejected by
 ## rsdec51_1.saw or bmeq51_1.saw. Writes proof/hqc51/mutants/results.log. See run_rs_mutants.py.
