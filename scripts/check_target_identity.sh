@@ -113,12 +113,14 @@ de04f2f4c69e38b1618697da0a01ec9825d4d949c425f5e17064e0395f46b6ca  target/hqc-5.1
 906d712f2e4b67f172c7cc5596c23d618c3004eb9173e1f4f94cc8bbf2b89c24  target/hqc-5.1/kem/crypto_memset.c
 95094245695db2847fc591523467f7005c0c32f1d663d52737a48a29b39bda6d  target/hqc-5.1/kem/crypto_memset.h
 6e1deef25f3954ff74ffe25551fa3d353e8a5dfd707e9dc3941a520fd461360b  target/hqc-5.1/kem/data_structures.h
+0e5dfd560260666b3e20c0e4df9bff1194dfa380a533fc6b7daf927a44500f3b  target/hqc-5.1/kem/fips202.c
 96c70d0ca19e4f8ab2e37093d0f5d5905163c2b609db5b50bc3c5e8fc8aaf46e  target/hqc-5.1/kem/fips202.h
 61e78f6c9e4a338cb2c5c84946a9d3a96b796da4175ecbebda0aaee42a181dc4  target/hqc-5.1/kem/hqc-kem.c
 480f6fa27eecb7aff0e75b1f24712de14bf55fb438e2cbb01bdda785b8cacf8d  target/hqc-5.1/kem/hqc.h
 1ae00e2b70072b52f4df9c6215e96d5ca1d3f073ee46a6039c0fc3a545f069c2  target/hqc-5.1/kem/parsing.c
 db334468858f68d4a3522de30ae6f0761edbc6dee04dcc7ce25afd647b610a79  target/hqc-5.1/kem/parsing.h
 5343d0c3f000013e9017545de16c9ff7a27765f2140ad6b1756dcda41aa8a9bf  target/hqc-5.1/kem/randombytes.h
+f423a1a6868dfeb45efd0ce801783d29f2e32b22c9af4729d91d0330960beb5c  target/hqc-5.1/kem/symmetric.c
 b7f5f616beeb5d964ce6e153a124c263b546b3ed651f9cd6ff3f485463ab723e  target/hqc-5.1/kem/symmetric.h
 aab045a587466215407a29b01ddbeac6a7665d01dd70376c1094d6e3881a109c  target/hqc-5.1/kem/vector.c
 d0207694e3ec1d3355937001b994158518799a543ee71ebd725923e3761d9092  target/hqc-5.1/kem/vector.h

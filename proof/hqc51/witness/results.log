@@ -1,0 +1,16 @@
+# run_witness.sh 10000, 2026-12-18, Apple M2 Max (x86-64 build under Rosetta), clang 22.1.8 -O2; 12 min 43 s
+== hqc-1
+witness run 0: seed=cdeef2ebd9c1c6ca18297249472181e5a365b6ce9cb9bd029b9f5018be813b93 theta=9416694d86408024cba0dd113435c1bea5d8ab8a2ed47255ebdd5c63a1828ff9 m=c13908086434bb3379fedce582caa72b
+  (i) holds, wrong RM bytes 0 (t = 15), heavy blocks 46, decrypt returns m
+n=17669 t=15 runs=10000: (i) held 10000, (ii) held 10000, radius condition held 0, decrypt returned m 10000
+max wrong RM bytes 2, max heavy blocks 46; wrong-byte histogram: 0:9570 1:424 2:6
+== hqc-3
+witness run 0: seed=53c5505fc922f77517d44575058796a3670168de3d242c7bc5274a08be254038 theta=5ddd861f3bbfc2a5fe3db8ca655dd96336f77d3fa0d26e89832787e8146c061a m=9750990538dcfb3c13ca29baeb973eb95afc4907495c940d
+  (i) holds, wrong RM bytes 0 (t = 16), heavy blocks 56, decrypt returns m
+n=35851 t=16 runs=10000: (i) held 10000, (ii) held 10000, radius condition held 0, decrypt returned m 10000
+max wrong RM bytes 1, max heavy blocks 56; wrong-byte histogram: 0:9945 1:55
+== hqc-5
+witness run 0: seed=f6e2161fe5e9619f328786a247abf8a84bbffef6214653df583b86874d9f0fb3 theta=626b73cd51529128bba60102631fdb0b433e2d030bf9f999bd0fee431afd887a m=316b1d7a24cff790e317a1da466b7b1e6b751dba7a62d105d76de535ba21315f
+  (i) holds, wrong RM bytes 1 (t = 29), heavy blocks 90, decrypt returns m
+n=57637 t=29 runs=10000: (i) held 10000, (ii) held 10000, radius condition held 0, decrypt returned m 10000
+max wrong RM bytes 2, max heavy blocks 90; wrong-byte histogram: 0:9537 1:446 2:17

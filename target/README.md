@@ -183,6 +183,10 @@ reusable pipeline beat one deep). Same repo, same pinned commit as the ML-DSA ta
   `crypto_memset.h`, `randombytes.h` and `lib/fips202/fips202.h` as `target/hqc-5.1/kem/`;
   `src/ref/hqc-<p>/parameters.h` and `src/common/hqc-<p>/hqc-kem.h` as `target/hqc-5.1/hqc-<p>/`;
   `LICENSE`. SHA-256 pinned in `scripts/check_target_identity.sh`.
+- Added 2026-12-18 (same commit), byte for byte, for the witness harness only
+  (`proof/hqc51/witness/`; no proof uses them, SHAKE256 stays assumed): `src/common/symmetric.c` and
+  `lib/fips202/fips202.c` as `target/hqc-5.1/kem/`. The upstream `symmetric.h` and `fips202.h` at this
+  commit are byte-identical to the vendored copies.
 - Build: `make hqc-decaps51` compiles `hqc-kem.c`, `vector.c`, `parsing.c` and `crypto_memset.c` as
   one unit for x86_64 at `-O0`. Nothing is edited; the mutants are sed copies in `build/`.
 - Decoder (vendored 2026-12-02, same commit), byte for byte: `src/ref/gf.c`, `gf.h`,
