@@ -26,8 +26,12 @@ bc="$(cd "$dir" && cd "$(dirname "$bc_rel")" && pwd)/$(basename "$bc_rel")"
 } > "$log"
 guard="$HOME/Documents/assay-private/tools/saw-guard.sh"
 if [ -x "$guard" ]; then run=("$guard" -m 20); else run=(); fi
-(cd "$dir" && CRYPTOLPATH="$cpath" ${run[@]+"${run[@]}"} "$ROOT/.tools/bin/saw" -v 3 "$(basename "$script")") >> "$log" 2>&1
+t0=$(date +%s)
+(cd "$dir" && CRYPTOLPATH="$cpath" /usr/bin/time -l ${run[@]+"${run[@]}"} "$ROOT/.tools/bin/saw" -v 3 "$(basename "$script")") >> "$log" 2>&1
 rc=$?
+echo "WALL $(( $(date +%s) - t0 )) s" >> "$log"
+pk=$(sed -n 's/^ *\([0-9][0-9]*\)  maximum resident set size$/\1/p' "$log" | tail -1)
+[ -n "$pk" ] && echo "PEAK_RSS $pk bytes (/usr/bin/time -l)" >> "$log"
 echo "saw exit $rc" >> "$log"
 [ "$rc" -eq 0 ] || { echo "FAILED: $script (exit $rc), see $log"; exit 1; }
 python3 scripts/saw_evidence.py "$script" "$log"
