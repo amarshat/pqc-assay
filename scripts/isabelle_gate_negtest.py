@@ -37,6 +37,7 @@ CASES = [
     ('hqc-rs', 'RS_BM.thy', 'bm_inv_run', 'HQC_RS', 'RS_BM.bm_correct'),
     ('hqc-final', 'Inst51_Nonvac.thy', 'bw_zero', 'HQC_FINAL', 'Inst51_Nonvac.rt51_inst_zero_hqc1'),
     ('hqc-final', 'Samp51.thy', 'hi_deg', 'HQC_FINAL', 'Samp51.rt51_samp_hqc1'),
+    ('hqc-final', 'Goal51_Close.thy', 'rt51_goal_hqc1', 'HQC_FINAL', 'Goal51_Close.rt51_goal_hqc1'),
 ]
 
 TOP = re.compile(r'^(lemma|theorem|corollary|definition|text|end|context|declare|lemmas|fun|primrec|abbreviation|record|ML)\b')

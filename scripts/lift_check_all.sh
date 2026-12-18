@@ -53,6 +53,7 @@ spec/isabelle/hqc-rs51/RSDec51.thy	model/cryptol/hqc51/RSDec51.cry
 spec/isabelle/hqc-rs51/Dec51M.thy	model/cryptol/hqc51/Dec51M.cry
 spec/isabelle/hqc-rs51/RSEnc51.thy	model/cryptol/hqc51/RSEnc51.cry
 spec/isabelle/hqc-final/Inst51.thy	model/cryptol/hqc51/Inst51.cry
+spec/isabelle/hqc-final/Goal51.thy	model/cryptol/hqc51/Goal51.cry
 "
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
@@ -74,11 +75,12 @@ while IFS=$'\t' read -r thy cry genname; do
     sed "1s/^theory \"$have\"$/theory $want/" "$gen" > "$gen.norm" && gen="$gen.norm"
   fi
   # The second sanctioned edit: a lift that imports theories from several Isabelle sessions (Inst51:
-  # RM51 from HQC_RM, RSDec51 and RSEnc51 from HQC_RS51) must name them session-qualified, which
-  # cryptol-to-isabelle does not emit. Only HQC_* qualifiers on the imports line (line 2) are removed
+  # RM51 from HQC_RM, RSDec51 and RSEnc51 from HQC_RS51; Goal51: KM<p> from HQC) must name them
+  # session-qualified, which cryptol-to-isabelle does not emit. Only HQC and HQC_* qualifiers on the
+  # imports line (line 2) are removed
   # before comparing; every other byte must match.
   cmp="$d/committed.thy"
-  sed -E '2s/(^| )HQC_[A-Z0-9_]+\./\1/g' "$thy" > "$cmp"
+  sed -E '2s/(^| )HQC(_[A-Z0-9_]+)?\./\1/g' "$thy" > "$cmp"
   if diff -q "$cmp" "$gen" >/dev/null; then
     printf '  %-46s == lift(%s)\n' "$thy" "$cry"
   else

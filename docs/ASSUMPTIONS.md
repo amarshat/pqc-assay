@@ -1970,7 +1970,7 @@ the theorems now take (H2).
   (the byte lemma), `RSEnc51_Correct.rsEnc51_hqc1/3/5` (the encoder writes a codeword) and
   `Ser51_Close.rt51_hqc<p>_closed`, `rt51_enc_hqc<p>`. Gates `RS51_Gate`
   and `Final_Gate` reject oracles, proof holes and non-definitional axioms;
-  `scripts/isabelle_gate_negtest.py` plants a hole in fourteen lemmas (one under `RS_BM.bm_correct`, one under `Samp51.rt51_samp_hqc1`)
+  `scripts/isabelle_gate_negtest.py` plants a hole in fifteen lemmas (one under `RS_BM.bm_correct`, one under `Samp51.rt51_samp_hqc1`, one in `Goal51_Close.rt51_goal_hqc1`)
   and a hand-written axiom named like a generated one in a copy of the sessions and requires each
   gate failure, with a control build that passes. Since 2026-12-13 `Final_Gate` accepts a non-definition
   axiom only by its statement (arity or class axiom, or typedef axiom with sort and nonemptiness
@@ -2020,7 +2020,18 @@ the theorems now take (H2).
   4. The SAW postcondition of `roundtrip51_<p>.saw` has the SHAKE256 terms (y, h, and r1, r2, e from
      `encSample51`) where `Inst51_Close.rt51_inst_hqc<p>` has universally quantified vectors. Both apply
      the same lifted definitions (`rtS51`, `dec51_<p>`, `enc51_<p>`, `serS51`, `KM<p>.vmul`), so the SAW
-     term is an instance of the Isabelle conclusion; no script compares the two statements.
+     term is an instance of the Isabelle conclusion. Since 2026-12-18 this join is checked by script,
+     not read: both statements name one Cryptol definition, `rtGoal51_<p>` in
+     `model/cryptol/hqc51/Goal51.cry` (lifted as `hqc-final/Goal51.thy`, in the lift-check manifest).
+     `roundtrip51_<p>.saw` proves `m_out == rtGoal51_<p> msg x y h r.0 r.1 r.2` at the SHAKE256 terms,
+     and `Goal51_Close.rt51_goal_hqc<p>` proves `rtGoal51_<p> msg x y h r1 r2 e = msg` with all seven
+     arguments fixed (universally quantified), gated in Final_Gate. `scripts/hqc51_goal_check.py`
+     (run by `make hqc51-decrypt`) checks the definition's parameter order, the SAW binding and
+     postcondition, the buffers msg and m_out, the theorem's fixes and conclusion, and that the logs are
+     of the committed scripts (SHA-256) and record saw exit 0. Negative control: swapping x and y in
+     the SAW binding fails the check. The check is syntactic; that SAW and Isabelle give rtGoal51_<p>
+     the same meaning is the translator's correctness (trusted). `lift_check_all.sh` now also strips the
+     `HQC.` qualifier (Goal51 imports KM<p> from session HQC).
   (Superseded 2026-12-06 by the round trip: the instantiation of the Isabelle variables with the
   SHAKE256 terms, the byte-lemma hypothesis from the degree bound, and the buffer passing between the
   three calls, which `roundtrip51` now covers.)

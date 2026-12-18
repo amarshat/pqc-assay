@@ -14,5 +14,6 @@ plant hqc-final/Inst51_Close.thy:dec1: build exit 1, gate names Inst51_Close.rt5
 plant hqc-rs/RS_BM.thy:bm_inv_run: build exit 1, gate names RS_BM.bm_correct, expected RS_BM.bm_correct OK
 plant hqc-final/Inst51_Nonvac.thy:bw_zero: build exit 1, gate names Inst51_Nonvac.rt51_inst_zero_hqc1, expected Inst51_Nonvac.rt51_inst_zero_hqc1 OK
 plant hqc-final/Samp51.thy:hi_deg: build exit 1, gate names Samp51.rt51_samp_hqc1, expected Samp51.rt51_samp_hqc1 OK
+plant hqc-final/Goal51_Close.thy:rt51_goal_hqc1: build exit 1, gate names Goal51_Close.rt51_goal_hqc1, expected Goal51_Close.rt51_goal_hqc1 OK
 plant axiom foo_ext: build exit 1, gate names Inst51_Nonvac.foo_ext OK
 negtest exit 0

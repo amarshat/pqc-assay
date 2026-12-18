@@ -1109,7 +1109,9 @@ def roundtrip51_saw(p):
            f'    let x = {{{{ sampleW1`{{{nw}}} (xofAfterW1 c0 ({om} : [16])) ({om} : [16]) }}}};',
            f'    let h = {{{{ randVec`{{{nw}}} (xofInit`{{32}} (drop`{{32}} ks)) }}}};',
            f'    let r = {{{{ encSample51`{{{nw}}} th ({OMEGA[p][0]} : [16]) ({OMEGA[p][1]} : [16]) }}}};',
-           f'    let out = {{{{ rtS51`{{{w},{nw},{k}}} (\\rr -> rsDecode`{{{n1},{k},{t}}} (rmDecode51`{{{n1}, {mult}}} rr)) vmul (rmEncode51`{{{n1}, {mult}}} (rsEnc51`{{{n1},{k}}} ({gl}) msg)) y h r.0 r.1 r.2 (serS51`{{{nw},{nb}}} (x ^ vmul y h)) }}}};',
+           '    // rtGoal51_<p> (Goal51.cry) is rtS51 dec51_<p> vmul (enc51_<p> msg) y h r1 r2 e (serS51 (x ^ vmul y h));',
+           '    // Goal51_Close.rt51_goal_hqc<p> concludes rtGoal51_<p> msg x y h r1 r2 e = msg for all seven arguments.',
+           f'    let out = {{{{ rtGoal51_{p} msg x y h r.0 r.1 r.2 }}}};',
            f'    llvm_postcond {{{{ mv == out ^ {flip} }}}};',
            '};',
            'let rt_steps = ["vmul", "rsDecode", "rmDecode51", "rmEncode51", "rsEnc51", "hashI", "xofInit", "sampleW1", "xofAfterW1", "sampleW2", "xofAfterW2", "randVec", "xofAfterRand"];',
@@ -1121,7 +1123,7 @@ def roundtrip51_saw(p):
            f'let sl mut = {{{{ \\(s : [{nw}][64]) -> (mut \\/ hiZero51`{{{nw},{r}}} s) ==> serS51`{{{nw},{nb}}} s == s }}}};',
            'prove_print z3 (sl false);',
            'fails (prove_print z3 (sl true));',
-           f'print "VERIFIED: hqc-{p} roundtrip51 == rtS51 ... (serS51 (x ^ vmul y h)) over the SHAKE256 terms; serS51 s == s under hiZero51 s";']
+           f'print "VERIFIED: hqc-{p} roundtrip51 == rtGoal51_{p} msg x y h r1 r2 e over the SHAKE256 terms; serS51 s == s under hiZero51 s";']
     return '\n'.join(out) + '\n'
 
 
@@ -1202,7 +1204,8 @@ def files():
         yield os.path.join(ROOT, 'proof/hqc51', f'vmul51_{p}.saw'), vmul51_saw(p)
         yield os.path.join(ROOT, 'proof/hqc51', f'encrypt51_{p}.saw'), inst51_names(p, encrypt51_saw(p))
         yield os.path.join(ROOT, 'proof/hqc51', f'keygen51_{p}.saw'), keygen51_saw(p)
-        yield os.path.join(ROOT, 'proof/hqc51', f'roundtrip51_{p}.saw'), inst51_names(p, roundtrip51_saw(p))
+        yield os.path.join(ROOT, 'proof/hqc51', f'roundtrip51_{p}.saw'), \
+            inst51_names(p, roundtrip51_saw(p)).replace('import "Inst51.cry";', 'import "Inst51.cry";\nimport "Goal51.cry";', 1)
         yield os.path.join(ROOT, 'proof/hqc51', f'bmeq51_{p}.saw'), bmeq51_saw(p)
 
 

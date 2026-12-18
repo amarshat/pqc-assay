@@ -1,5 +1,5 @@
 theory Final_Gate
-  imports Inst51_Close Inst51_Nonvac Samp51 PKE51 Ser51 Ser51_Close
+  imports Goal51_Close Inst51_Close Inst51_Nonvac Samp51 PKE51 Ser51 Ser51_Close
 begin
 
 text \<open>Build-time gate: the HQC v5.1.0 decryption theorems depend on no oracle and no proof hole.\<close>
@@ -54,6 +54,9 @@ ML \<open>
     check "Inst51_Close.rt51_inst_hqc1" @{thm Inst51_Close.rt51_inst_hqc1};
     check "Inst51_Close.rt51_inst_hqc3" @{thm Inst51_Close.rt51_inst_hqc3};
     check "Inst51_Close.rt51_inst_hqc5" @{thm Inst51_Close.rt51_inst_hqc5};
+    check "Goal51_Close.rt51_goal_hqc1" @{thm Goal51_Close.rt51_goal_hqc1};
+    check "Goal51_Close.rt51_goal_hqc3" @{thm Goal51_Close.rt51_goal_hqc3};
+    check "Goal51_Close.rt51_goal_hqc5" @{thm Goal51_Close.rt51_goal_hqc5};
     check "Inst51_Nonvac.rt51_inst_zero_hqc1" @{thm Inst51_Nonvac.rt51_inst_zero_hqc1};
     check "Inst51_Nonvac.rt51_inst_zero_hqc3" @{thm Inst51_Nonvac.rt51_inst_zero_hqc3};
     check "Inst51_Nonvac.rt51_inst_zero_hqc5" @{thm Inst51_Nonvac.rt51_inst_zero_hqc5};

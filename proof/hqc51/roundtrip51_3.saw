@@ -20,6 +20,7 @@ import "RM51.cry";
 import "RS51.cry";
 import "RSEnc51.cry";
 import "Inst51.cry";
+import "Goal51.cry";
 
 // memset_volatile, as in rsdec51 (crypto_memset.c zeroizes through it).
 let zeroize = do {
@@ -104,7 +105,9 @@ let rt_spec mut = do {
     let x = {{ sampleW1`{561} (xofAfterW1 c0 (101 : [16])) (101 : [16]) }};
     let h = {{ randVec`{561} (xofInit`{32} (drop`{32} ks)) }};
     let r = {{ encSample51`{561} th (114 : [16]) (114 : [16]) }};
-    let out = {{ rtS51`{560,561,24} dec51_3 vmul (enc51_3 msg) y h r.0 r.1 r.2 (serS51`{561,4482} (x ^ vmul y h)) }};
+    // rtGoal51_<p> (Goal51.cry) is rtS51 dec51_<p> vmul (enc51_<p> msg) y h r1 r2 e (serS51 (x ^ vmul y h));
+    // Goal51_Close.rt51_goal_hqc<p> concludes rtGoal51_<p> msg x y h r1 r2 e = msg for all seven arguments.
+    let out = {{ rtGoal51_3 msg x y h r.0 r.1 r.2 }};
     llvm_postcond {{ mv == out ^ (if mut then [1] # zero else zero) }};
 };
 let rt_steps = ["vmul", "rsDecode", "rmDecode51", "rmEncode51", "rsEnc51", "hashI", "xofInit", "sampleW1", "xofAfterW1", "sampleW2", "xofAfterW2", "randVec", "xofAfterRand"];
@@ -116,4 +119,4 @@ fails (llvm_verify m "roundtrip51" [okg, oenp, odec] false (rt_spec true) rt_tac
 let sl mut = {{ \(s : [561][64]) -> (mut \/ hiZero51`{561,11} s) ==> serS51`{561,4482} s == s }};
 prove_print z3 (sl false);
 fails (prove_print z3 (sl true));
-print "VERIFIED: hqc-3 roundtrip51 == rtS51 ... (serS51 (x ^ vmul y h)) over the SHAKE256 terms; serS51 s == s under hiZero51 s";
+print "VERIFIED: hqc-3 roundtrip51 == rtGoal51_3 msg x y h r1 r2 e over the SHAKE256 terms; serS51 s == s under hiZero51 s";

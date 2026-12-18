@@ -11,6 +11,8 @@ session HQC_FINAL = HQC_RS51 +
     Ser51_Close
     Inst51
     Inst51_Close
+    Goal51
+    Goal51_Close
     Inst51_Nonvac
     Samp51
     Final_Gate

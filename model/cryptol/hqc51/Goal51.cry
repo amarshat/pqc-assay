@@ -1,0 +1,27 @@
+/* The round-trip goal per parameter set, as one named definition.
+
+   roundtrip51_<p>.saw states its postcondition as m_out == rtGoal51_<p> msg x y h r1 r2 e with the
+   SHAKE256 sampler terms as arguments, and Inst51_Close.rt51_goal_hqc<p> proves
+   rtGoal51_<p> msg x y h r1 r2 e = msg for all seven arguments under hypotheses (i) and (ii). Both
+   statements name this definition, so composing them is instantiating the Isabelle theorem's
+   universally quantified arguments with the SAW terms; scripts/hqc51_goal_check.py checks the two
+   statements have this shape. */
+module Goal51 where
+
+import Inst51
+import Dec51M
+import KM1 as K1
+import KM3 as K3
+import KM5 as K5
+
+rtGoal51_1 : [16][8] -> [277][64] -> [277][64] -> [277][64] -> [277][64] -> [277][64] -> [277][64] -> [16][8]
+rtGoal51_1 msg x y h r1 r2 e =
+  rtS51`{276,277,16} dec51_1 K1::vmul (enc51_1 msg) y h r1 r2 e (serS51`{277,2209} (x ^ K1::vmul y h))
+
+rtGoal51_3 : [24][8] -> [561][64] -> [561][64] -> [561][64] -> [561][64] -> [561][64] -> [561][64] -> [24][8]
+rtGoal51_3 msg x y h r1 r2 e =
+  rtS51`{560,561,24} dec51_3 K3::vmul (enc51_3 msg) y h r1 r2 e (serS51`{561,4482} (x ^ K3::vmul y h))
+
+rtGoal51_5 : [32][8] -> [901][64] -> [901][64] -> [901][64] -> [901][64] -> [901][64] -> [901][64] -> [32][8]
+rtGoal51_5 msg x y h r1 r2 e =
+  rtS51`{900,901,32} dec51_5 K5::vmul (enc51_5 msg) y h r1 r2 e (serS51`{901,7205} (x ^ K5::vmul y h))

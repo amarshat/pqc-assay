@@ -171,6 +171,7 @@ hqc51-decrypt:
 	@for p in 1 3 5; do $(DEC_CC) -c -emit-llvm -I proof/hqc51 -I target/hqc-5.1/hqc-$$p -I target/hqc-5.1/code -I target/hqc-5.1/kem -o build/hqc51/decrypt51_$$p.bc proof/hqc51/decrypt_split51.c || exit 1; done
 	@for p in 1 3 5; do for f in vmul51 decrypt51 encrypt51 keygen51 roundtrip51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 	@python3 scripts/hqc51_hash_check.py --disk vmul51 decrypt51 encrypt51 keygen51 roundtrip51
+	@python3 scripts/hqc51_goal_check.py
 
 ## hqc51-bmeq: the vendored compute_error_locator_polynomial equals the split form (C against C, proof/hqc51/bmeq51.c
 ## harness, compiled like the decrypt unit). Since 2026-12-10 decrypt51_<p>.saw proves the same equality on
@@ -204,7 +205,7 @@ hqc51-mutants:
 	CLANG=$(CLANG) AVX_CLANG=$(AVX_CLANG) python3 -u proof/hqc51/mutants/run_rs_mutants.py | tee proof/hqc51/mutants/results.log
 
 ## hqc51-gate-negtest: the HQC v5.1.0 Isabelle gates can fail. In a temporary copy of the sessions, plant
-## a hole (local quick_and_dirty + sorry) in fourteen lemmas, and a hand-written axiom, and require each build to fail with the gate
+## a hole (local quick_and_dirty + sorry) in fifteen lemmas, and a hand-written axiom, and require each build to fail with the gate
 ## naming the expected theorem; a control copy with nothing planted must build. The tree is not changed.
 hqc51-gate-negtest:
 	python3 scripts/isabelle_gate_negtest.py
