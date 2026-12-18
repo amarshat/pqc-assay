@@ -172,6 +172,7 @@ hqc51-decrypt:
 	@for p in 1 3 5; do for f in vmul51 decrypt51 encrypt51 keygen51 roundtrip51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 	@python3 scripts/hqc51_hash_check.py --disk vmul51 decrypt51 encrypt51 keygen51 roundtrip51
 	@python3 scripts/hqc51_goal_check.py
+	@python3 scripts/hqc51_bm_join_check.py
 
 ## hqc51-bmeq: the vendored compute_error_locator_polynomial equals the split form (C against C, proof/hqc51/bmeq51.c
 ## harness, compiled like the decrypt unit). Since 2026-12-10 decrypt51_<p>.saw proves the same equality on

@@ -1919,7 +1919,17 @@ the theorems now take (H2).
     `decrypt_split51.c`, C against C, field operations uninterpreted; since 2026-12-10) and that the
     split form meets `bm_spec`. SAW cannot compose two specs, so the vendored function's `bm_spec` is
     then entered with `llvm_unsafe_assume_spec`, and the vendored `reed_solomon_decode`, `code_decode`
-    and `hqc_pke_decrypt` are proved with the same specs as the split copies. 56/58/84 mutants, peak 4.2/6.2/9.4 GB (2026-12-10).
+    and `hqc_pke_decrypt` are proved with the same specs as the split copies.
+    Since 2026-12-18 this step is checked by script, not read: `scripts/hqc51_bm_join_check.py` (run by
+    `make hqc51-decrypt`) checks that the assumed spec is the `bm_spec false` binding the split form was
+    proved against, that `eq_spec` (bm_equiv51) has the same preconditions (sigma fresh, t+1 entries,
+    the same sig0 written to both buffers; syndromes fresh and read-only; zeroize around the call) and
+    only the postcondition a == b, that the glue is exactly vendored(s1, syndromes) then
+    split(s2, syndromes), that both proofs precede the assumption, and that the logs are of the committed
+    scripts (SHA-256) and record saw exit 0. Negative controls: a glue calling the vendored function
+    twice, and an assumption of `bm_spec true`, both fail the check. A direct proof of the vendored
+    function against `bm_spec` (gfMul/gfPow uninterpreted, z3) did not finish in 2700 s at hqc-1 on an
+    Apple M4 Pro (`proof/hqc51/experiments/bmdirect_1.saw` and `.log`, 2026-12-18). 56/58/84 mutants, peak 4.2/6.2/9.4 GB (2026-12-10).
   - `bmeq51_<p>.saw` (harness `bmeq51.c`, compiled like the decrypt unit): the vendored
     `compute_error_locator_polynomial` and `compute_error_locator_polynomial_split` write the same
     sigma for every syndrome vector and initial sigma, C against C, with `gf_mul` and `gf_inverse`

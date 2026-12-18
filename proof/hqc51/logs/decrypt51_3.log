@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/decrypt51_3.saw
+SCRIPT proof/hqc51/decrypt51_3.saw sha256 1b04773ec7be03a6500891a180c66517dfb31403f4ca5f02a3f76ddc21e5d2ad
 BITCODE ../../build/hqc51/decrypt51_3.bc sha256 f1f370165da45e28f29c784396f11fdf1f4f7606e9b3bb9079e21732191c0b08
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T20:57:13Z
+DATE 2026-12-18T17:32:32Z
+COMPILER Homebrew clang version 22.1.8
+HOST Apple M4 Pro
 Loading file "decrypt51_3.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -8322,5 +8324,4 @@ Stack trace:
    decrypt51_3.saw:459:1-459:105 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 6203 MB
 saw exit 0
