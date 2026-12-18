@@ -1962,8 +1962,17 @@ the theorems now take (H2).
   n) leave hiZero51 vectors, and that `barrett_reduce` returns a value below n for every 32-bit input.
   `vect_sample_fixed_weight1` (omega) is PROVED from one ASSUMED spec: `vect_generate_random_support1`
   leaves every support entry below n. Its rejection loop has no iteration bound, so SAW cannot run it;
-  the spec is read from the source (every entry written is a `barrett_reduce` output and the array
-  starts zeroed). `Samp51.rt51_samp_hqc<p>` (Isabelle, gated) restates the round trip with hiZero51
+  since 2026-12-18 the spec is checked on the bitcode instead of read:
+  `scripts/hqc51_support1_check.py` (run by `make hqc51-samp`) extracts the function from
+  `build/hqc51/decrypt51_<p>.bc`, removes `optnone` from the extracted copy and runs LLVM 22's
+  `mem2reg`, then checks that the only store into memory reachable from the support argument stores a
+  `barrett_reduce` result, that the pointer is never passed to a call, stored or cast, that the only
+  other memory written is the local rand_bytes buffer (memset, and `xof_get_bytes`, whose assumed spec
+  writes only the context and that buffer), and that `samp51_<p>.saw` proves `barrett_reduce < n` on the
+  same bitcode. With the array zero on entry (the spec's precondition, which SAW checks at the call in
+  `vect_sample_fixed_weight1`), every entry is below n after every store, so on every return, whatever
+  the number of iterations. `--selftest` mutates the IR twice (raw candidate stored; support passed to
+  memset) and both are rejected. Trusted in addition: `mem2reg`. `Samp51.rt51_samp_hqc<p>` (Isabelle, gated) restates the round trip with hiZero51
   hypotheses on x, y, r1, r2, e, h. The join between these SAW results and the samplers' uninterpreted
   primitives in the main chain is by reading: the primitives stand for the C functions, which the
   separate runs show produce hiZero51 vectors.

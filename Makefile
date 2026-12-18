@@ -193,12 +193,16 @@ hqc51-final-isabelle:
 
 ## hqc51-samp: hypothesis (i) from the C. On the decrypt bitcode, with xof_get_bytes assumed (fresh output
 ## and state): vect_set_random, vect_sample_fixed_weight2 and vect_write_support_to_vector leave no bits at
-## or above n, barrett_reduce < n; vect_sample_fixed_weight1 from an assumed bound on the rejection loop.
+## or above n, barrett_reduce < n; vect_sample_fixed_weight1 from an assumed bound on the rejection loop,
+## which hqc51_support1_check.py checks on the bitcode (every store into support is a barrett_reduce result).
 ## Run after make hqc51-decrypt, which builds the bitcode; the hash check compares this run's logs with
 ## build/hqc51/decrypt51_<p>.bc on disk. Under the memory guard; bitwuzla.
+LLVM_BIN ?= /opt/homebrew/opt/llvm@22/bin
 hqc51-samp:
 	@for p in 1 3 5; do echo ">> SAW: HQC v5.1.0 hqc-$$p samplers leave no bits at or above n"; scripts/run_saw_logged.sh proof/hqc51/samp51_$$p.saw || exit 1; done
 	@python3 scripts/hqc51_hash_check.py --disk samp51
+	@LLVM_BIN=$(LLVM_BIN) python3 scripts/hqc51_support1_check.py --selftest
+	@LLVM_BIN=$(LLVM_BIN) python3 scripts/hqc51_support1_check.py
 
 ## hqc51-mutants: seeded bugs in a temporary copy of reed_solomon.c (hqc-1); each must be rejected by
 ## rsdec51_1.saw or bmeq51_1.saw. Writes proof/hqc51/mutants/results.log. See run_rs_mutants.py.
