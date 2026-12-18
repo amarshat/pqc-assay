@@ -1970,7 +1970,7 @@ the theorems now take (H2).
   (the byte lemma), `RSEnc51_Correct.rsEnc51_hqc1/3/5` (the encoder writes a codeword) and
   `Ser51_Close.rt51_hqc<p>_closed`, `rt51_enc_hqc<p>`. Gates `RS51_Gate`
   and `Final_Gate` reject oracles, proof holes and non-definitional axioms;
-  `scripts/isabelle_gate_negtest.py` plants a hole in thirteen lemmas (one under `RS_BM.bm_correct`)
+  `scripts/isabelle_gate_negtest.py` plants a hole in fourteen lemmas (one under `RS_BM.bm_correct`, one under `Samp51.rt51_samp_hqc1`)
   and a hand-written axiom named like a generated one in a copy of the sessions and requires each
   gate failure, with a control build that passes. Since 2026-12-13 `Final_Gate` accepts a non-definition
   axiom only by its statement (arity or class axiom, or typedef axiom with sort and nonemptiness

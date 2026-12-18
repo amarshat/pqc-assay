@@ -204,7 +204,7 @@ hqc51-mutants:
 	CLANG=$(CLANG) AVX_CLANG=$(AVX_CLANG) python3 -u proof/hqc51/mutants/run_rs_mutants.py | tee proof/hqc51/mutants/results.log
 
 ## hqc51-gate-negtest: the HQC v5.1.0 Isabelle gates can fail. In a temporary copy of the sessions, plant
-## a hole (local quick_and_dirty + sorry) in thirteen lemmas, and a hand-written axiom, and require each build to fail with the gate
+## a hole (local quick_and_dirty + sorry) in fourteen lemmas, and a hand-written axiom, and require each build to fail with the gate
 ## naming the expected theorem; a control copy with nothing planted must build. The tree is not changed.
 hqc51-gate-negtest:
 	python3 scripts/isabelle_gate_negtest.py
