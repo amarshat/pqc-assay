@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-decrypt hqc51-final-isabelle hqc51-gate-negtest hqc51-mutants hqc51-samp hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-decrypt hqc51-final-isabelle hqc51-gate-negtest hqc51-witness hqc51-mutants hqc51-samp hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -208,6 +208,13 @@ hqc51-samp:
 ## rsdec51_1.saw or bmeq51_1.saw. Writes proof/hqc51/mutants/results.log. See run_rs_mutants.py.
 hqc51-mutants:
 	CLANG=$(CLANG) AVX_CLANG=$(AVX_CLANG) python3 -u proof/hqc51/mutants/run_rs_mutants.py | tee proof/hqc51/mutants/results.log
+
+## hqc51-witness: evaluation, not proof. Runs the vendored keygen and encrypt with the real SHAKE256 on
+## WITNESS_RUNS derived seeds per set and fails unless hypotheses (i) and (ii) of rt51_goal_hqc<p> hold and
+## decrypt returns m in every run (proof/hqc51/witness, results.log). x86-64 build; Rosetta on arm64.
+WITNESS_RUNS ?= 10000
+hqc51-witness:
+	proof/hqc51/witness/run_witness.sh $(WITNESS_RUNS)
 
 ## hqc51-gate-negtest: the HQC v5.1.0 Isabelle gates can fail. In a temporary copy of the sessions, plant
 ## a hole (local quick_and_dirty + sorry) in fifteen lemmas, and a hand-written axiom, and require each build to fail with the gate

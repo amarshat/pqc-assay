@@ -19,6 +19,7 @@ git archive HEAD LICENSE target/hqc target/hqc-5.1 target/README.md model/crypto
   spec/isabelle/hqc-rs51 spec/isabelle/hqc-final \
   scripts/setup.sh scripts/setup_isabelle_cryptol.sh scripts/run_saw_logged.sh scripts/saw_evidence.py \
   scripts/isabelle_gate_negtest.py scripts/hqc51_hash_check.py scripts/hqc51_spec_conformance.py \
+  scripts/hqc51_goal_check.py scripts/hqc51_bm_join_check.py scripts/hqc51_support1_check.py \
   scripts/lift_check_all.sh scripts/check_target_identity.sh \
   | tar -x -C "$OUT"
 

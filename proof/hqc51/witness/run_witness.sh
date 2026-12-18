@@ -15,5 +15,7 @@ for p in 1 3 5; do
     $T/kem/hqc.c $T/kem/vector.c $T/kem/parsing.c $T/kem/symmetric.c $T/kem/fips202.c $T/kem/crypto_memset.c \
     $T/code/code.c $T/code/reed_muller.c $T/code/reed_solomon.c $T/code/gf.c $T/code/gf2x.c
   echo "== hqc-$p" | tee -a results.log
-  $RUN ./witness51_$p "$RUNS" | tee -a results.log
+  st=0; $RUN ./witness51_$p "$RUNS" > out_$p.txt || st=$?
+  tee -a results.log < out_$p.txt; rm -f out_$p.txt
+  [ "$st" = 0 ] || { echo "FAILED: hqc-$p witness run (exit $st)"; exit 1; }
 done

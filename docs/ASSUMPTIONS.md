@@ -1900,11 +1900,13 @@ event HQC's decryption-failure analysis bounds; its probability is not addressed
 
 Correction (2026-12-06). Until this date the theorems used a stronger hypothesis: at most t
 Reed-Muller blocks of the noise have weight 32 mult or more (the unique-decoding radius). That
-hypothesis is almost never true for honest HQC ciphertexts: the noise has density about 0.34 (hqc-1)
-to 0.37 (hqc-5), so the expected block weight (132, 232, 239) is above the threshold (96, 160, 160) in
+hypothesis is almost never true for honest HQC ciphertexts: the noise has density 0.345 (hqc-1)
+to 0.375 (hqc-5) (proof/hqc51/sim/results.log), so the mean block weight (132.5, 232.7, 240.0) is above the threshold (96, 160, 160) in
 nearly every block. The statements were correct but applied to almost no real decryption. The
 unique-decoding result is kept as a lemma (`Noise51.heavy_imp_sym`: the old hypothesis implies (H2));
-the theorems now take (H2).
+the theorems now take (H2). On 10,000 executions per set of the vendored keygen and encrypt with
+the real SHAKE256 (`make hqc51-witness`, proof/hqc51/witness/results.log; evaluation, not proof),
+(i) and (H2) held in every run and the old hypothesis in none.
 
 - Proved, C to model (SAW, hqc-1/3/5, logs in `proof/hqc51/logs/` with the SHA-256 of the bitcode
   each run loaded; `scripts/saw_evidence.py` checks every `fails` line was rejected with a
