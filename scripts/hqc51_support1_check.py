@@ -62,13 +62,28 @@ def check(p, tmp, mutate=None):
         errs.append('mem2reg left a local other than rand_bytes')
     local = {re.match(r'(%\S+) = alloca \[3 x i8\]', l).group(1) for l in insts if re.match(r'%\S+ = alloca \[3 x i8\]', l)}
     sup = {'%1'}
-    for l in insts:          # pointers derived from the support argument (GEP chains; the order is SSA)
+    for l in insts:          # pointers derived from the support argument and the local buffer (GEP chains; SSA order)
         m = re.match(r'(%\S+) = getelementptr (?:inbounds )?(?:nuw )?[^,]+, ptr (%\S+),', l)
         if m and m.group(2) in sup:
             sup.add(m.group(1))
-        m = re.match(r'(%\S+) = (bitcast|addrspacecast|phi|select) .*', l)
-        if m and any(v in sup for v in re.findall(r'%[\w.]+', l.split('=', 1)[1])):
-            errs.append(f'support pointer flows through {m.group(2)}: {l}')
+        if m and m.group(2) in local:
+            local.add(m.group(1))
+    # Whitelist: a support-derived value may only be the base of a GEP, the address of a load, or the
+    # address of a store. Any other use (ptrtoint, bitcast, phi, select, icmp, call argument, return,
+    # stored value) is an escape.
+    for l in insts:
+        used = [v for v in re.findall(r'%[\w.]+', l.split('=', 1)[1] if re.match(r'%\S+ = ', l) else l) if v in sup]
+        if not used:
+            continue
+        if re.match(r'%\S+ = getelementptr (?:inbounds )?(?:nuw )?[^,]+, ptr %[\w.]+,', l) and \
+           not any(v in sup for v in re.findall(r'%[\w.]+', l.split(', ptr ', 1)[1].split(',', 1)[1])):
+            continue
+        if re.match(r'%\S+ = load \S+, ptr %[\w.]+(, align \d+)?$', l):
+            continue
+        m = re.match(r'store \S+ (\S+), ptr (%[\w.]+)', l)
+        if m and m.group(1).rstrip(',') not in sup:
+            continue
+        errs.append(f'support pointer escapes: {l}')
     barrett = {re.match(r'(%\S+) = call i32 @barrett_reduce\(', l).group(1) for l in insts if re.match(r'%\S+ = call i32 @barrett_reduce\(', l)}
     nstore = 0
     for l in insts:
@@ -90,7 +105,7 @@ def check(p, tmp, mutate=None):
             args = re.findall(r'%[\w.]+', m.group(2))
             if any(a in sup for a in args):
                 errs.append(f'support pointer passed to a call: {l}')
-            if m.group(1) == 'xof_get_bytes' and not (args[:1] == ['%0'] and len(args) == 2 and args[1] not in sup):
+            if m.group(1) == 'xof_get_bytes' and not (args[:1] == ['%0'] and len(args) == 2 and args[1] in local):
                 errs.append(f'xof_get_bytes not called on (ctx, local buffer): {l}')
             if m.group(1).startswith('llvm.memset') and not (args and (args[0] in local or any(args[0] == g for g in local))):
                 pass
@@ -130,6 +145,9 @@ MUTANTS = [
      sub1(r'call i32 @barrett_reduce\(i32 noundef (%\d+)\)', r'add i32 \1, 0')),
     ('memset the support array (pointer passed to a call)',
      sub1(r'(call void @llvm\.memset\.p0\.i64\(ptr align 1 )%\d+', r'\1%1')),
+    ('launder the support pointer through ptrtoint/inttoptr into the xof output buffer',
+     sub1(r'(call void @xof_get_bytes\(ptr noundef %\d+, ptr noundef )(%\d+)',
+          r'%lau.i = ptrtoint ptr %1 to i64\n  %lau.p = inttoptr i64 %lau.i to ptr\n  \1%lau.p')),
 ]
 
 

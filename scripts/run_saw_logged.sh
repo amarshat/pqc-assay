@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run one SAW script and keep the evidence: proof/<dir>/logs/<script>.log records the SHA-256 of the
-# bitcode the script loads, the SAW version and the full output, then scripts/saw_evidence.py checks
+# bitcode the script loads (every llvm_load_module), the Cryptol models on CRYPTOLPATH, the SAW version and the full output, then scripts/saw_evidence.py checks
 # that every `fails` line was rejected with a counterexample. Runs that use another run's result
 # (decrypt51 assumes the vect_mul spec vmul51 proves) can be matched by the bitcode hash in both logs.
 #
@@ -19,6 +19,10 @@ bc="$(cd "$dir" && cd "$(dirname "$bc_rel")" && pwd)/$(basename "$bc_rel")"
 {
   echo "SCRIPT $script sha256 $(shasum -a 256 "$script" | cut -d' ' -f1)"
   echo "BITCODE $bc_rel sha256 $(shasum -a 256 "$bc" | cut -d' ' -f1)"
+  sed -n 's/^.*<- llvm_load_module "\(.*\)";/\1/p' "$script" | tail -n +2 | while read -r o; do
+    echo "BITCODE $o sha256 $(cd "$dir" && shasum -a 256 "$o" | cut -d' ' -f1)"; done
+  echo "CRYPTOLPATH ${cpath//$ROOT/\$ROOT}"
+  echo "MODELS sha256 $(IFS=:; for d in $cpath; do (cd "$d" && shasum -a 256 *.cry); done | LC_ALL=C sort -k2 | shasum -a 256 | cut -d' ' -f1) (sorted shasum list of every .cry on CRYPTOLPATH)"
   echo "SAW $("$ROOT/.tools/bin/saw" --version 2>&1 | head -1)"
   echo "DATE $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "COMPILER $(python3 -c 'import re,sys; m=re.search(rb"(?:Apple |Homebrew )?clang version [0-9.]+", open(sys.argv[1],"rb").read()); print(m.group().decode() if m else "unknown")' "$bc")"

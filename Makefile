@@ -115,7 +115,7 @@ hqc51-gf:
 ## hqc51-spec: the v5.1.0 C constants (field, alpha, parameters, generator polynomials) against the HQC
 ## specification of 2026-10-12 and against prod (X - alpha^i) recomputed (scripts/hqc51_spec_conformance.py).
 hqc51-spec:
-	@python3 scripts/hqc51_spec_conformance.py | tail -1
+	@python3 scripts/hqc51_spec_conformance.py
 	@python3 scripts/hqc51_spec_conformance.py >/dev/null
 
 ## hqc51-rsdec: the v5.1.0 Reed-Solomon decoder == RSDec51.cry, every step and reed_solomon_decode, at
@@ -160,7 +160,7 @@ hqc51-codedec:
 ## (hqc_dk_pke_from_string proved; xof_init and the samplers, SHAKE256, assumed as Dec51.cry primitives).
 ## keygen51_<p>.saw proves hqc_pke_keygen == keyGen51 on the same unit.
 ## One unit (proof/hqc51/decrypt_split51.c) for x86_64; vmul51_<p>.saw proves vect_mul on it (karatsuba,
-## hqc-5 peaks near 20 GB) and decrypt51_<p>.saw reruns the code_decode proofs and assumes that vect_mul
+## hqc-5 peaks at 9.3 GB in the 2026-12-19 run) and decrypt51_<p>.saw reruns the code_decode proofs and assumes that vect_mul
 ## spec; it also proves bm_equiv51 (vendored Berlekamp-Massey == split form, on this unit) before entering
 ## the vendored function's spec. roundtrip51_<p>.saw proves keygen, encrypt, decrypt in sequence == rtS51. encrypt51_<p>.saw proves hqc_pke_encrypt == pkeEnc51 on the same unit (SHAKE256 functions
 ## assumed as Dec51.cry primitives; reed_solomon_encode proved functionally (rsEnc51) and by its property).
@@ -172,7 +172,7 @@ hqc51-decrypt:
 	@for p in 1 3 5; do for f in vmul51 decrypt51 encrypt51 keygen51 roundtrip51; do echo ">> SAW: HQC v5.1.0 hqc-$$p $$f"; scripts/run_saw_logged.sh proof/hqc51/$${f}_$$p.saw || exit 1; done; echo "VERIFIED: v5.1.0 hqc-$$p hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)"; done
 	@python3 scripts/hqc51_hash_check.py --disk vmul51 decrypt51 encrypt51 keygen51 roundtrip51
 	@python3 scripts/hqc51_goal_check.py
-	@python3 scripts/hqc51_bm_join_check.py
+	@LLVM_BIN=$(LLVM_BIN) python3 scripts/hqc51_bm_join_check.py
 
 ## hqc51-bmeq: the vendored compute_error_locator_polynomial equals the split form (C against C, proof/hqc51/bmeq51.c
 ## harness, compiled like the decrypt unit). Since 2026-12-10 decrypt51_<p>.saw proves the same equality on

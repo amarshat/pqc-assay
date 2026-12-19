@@ -102,6 +102,26 @@ def check(p):
     if re.search(r'^\S.*\bcompute_error_locator_polynomial(_split)?\s*\([^;]*\)\s*\{', glue, re.M):
         errs.append('the glue defines one of the two functions itself')
 
+    # The source text above can be fooled by the preprocessor (a #define renaming one call): check the
+    # calls bm_equiv51 makes in the bitcode SAW loaded, when it is on disk (make hqc51-decrypt builds it).
+    bc = os.path.join(ROOT, f'build/hqc51/decrypt51_{p}.bc')
+    llvm = os.environ.get('LLVM_BIN', '/opt/homebrew/opt/llvm@22/bin')
+    if os.path.exists(bc) and os.path.exists(f'{llvm}/llvm-dis'):
+        import subprocess
+        ll = subprocess.run(f'"{llvm}/llvm-extract" -func=bm_equiv51 "{bc}" -o - | "{llvm}/llvm-dis" -o -',
+                            shell=True, capture_output=True, text=True).stdout
+        calls = re.findall(r'call \S+ @([\w.]+)\(', ll.split('define', 1)[1] if 'define' in ll else '')
+        calls = [c for c in calls if not c.startswith('llvm.dbg')]
+        if calls != ['compute_error_locator_polynomial', 'compute_error_locator_polynomial_split']:
+            errs.append(f'bm_equiv51 in the bitcode calls {calls}')
+    else:
+        print(f'NOTE hqc-{p}: build/hqc51/decrypt51_{p}.bc or LLVM not found; bitcode call check skipped')
+    # (A) must come from llvm_verify of every iteration, not an assumption.
+    its = re.findall(r'^its <- (.*)$', saw, re.M)
+    want = r'for \(eval_list \{\{ \[0 \.\. %d\] : \[%d\]\[16\] \}\}\) \(\\mt -> llvm_verify m "bm_iter" \[gm, gi\] false \(it_spec \(eval_int mt\) false\) bitwuzla\);' % (2 * (NSIG[p] - 1) - 1, 2 * (NSIG[p] - 1))
+    if len(its) != 1 or not re.fullmatch(want, its[0]):
+        errs.append(f'its is not bound once to llvm_verify of bm_iter for all {2 * (NSIG[p] - 1)} iterations: {its}')
+
     log = read(f'proof/hqc51/logs/decrypt51_{p}.log')
     m = re.search(r'^SCRIPT \S+ sha256 ([0-9a-f]{64})', log, re.M)
     if not m or m.group(1) != hashlib.sha256(open(os.path.join(ROOT, rel), 'rb').read()).hexdigest():
@@ -111,8 +131,41 @@ def check(p):
     return errs
 
 
+def ct_spec_check():
+    """The is_zero / make_nonzero_mask specs assumed on the shipped build are the ones ct_helpers.saw
+    proves on the fallback build, with post instantiated to isZ / nzMask (read step 2 covers the barrier)."""
+    errs = []
+    ct = read('proof/hqc51/ct_helpers.saw')
+    proved = {}
+    for name, fn, post in (('iz_spec', 'is_zero', 'isZ'), ('nz_spec', 'make_nonzero_mask', 'nzMask')):
+        m = re.search(r'^let %s post = do \{\n(.*?)\n\};' % name, ct, re.M | re.S)
+        if not m or f'llvm_verify m "{fn}" [] false ({name} (\\x -> {{{{ {post} x }}}})) z3;' not in ct:
+            errs.append(f'ct_helpers.saw: {fn} not proved against {post}')
+            continue
+        proved[name] = m.group(1).replace('(post x)', '{{ %s x }}' % post)
+    if not re.search(r'^saw exit 0$', read('proof/hqc51/logs/ct_helpers.log'), re.M):
+        errs.append('logs/ct_helpers.log: no saw exit 0')
+    d = os.path.join(ROOT, 'proof/hqc51')
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.saw') or f == 'ct_helpers.saw':
+            continue
+        t = open(os.path.join(d, f)).read()
+        for name, fn in (('iz_spec', 'is_zero'), ('nz_spec', 'make_nonzero_mask')):
+            if f'llvm_unsafe_assume_spec m "{fn}" {name};' in t:
+                m = re.search(r'^let %s = do \{\n(.*?)\n\};' % name, t, re.M | re.S)
+                if not m or name not in proved or m.group(1) != proved[name]:
+                    errs.append(f'{f}: assumed {name} differs from the one ct_helpers.saw proves')
+    return errs
+
+
 def main():
     bad = 0
+    g = ct_spec_check()
+    for e in g:
+        print(f'FAIL: {e}')
+    if not g:
+        print('OK: every assumed is_zero / make_nonzero_mask spec is the one ct_helpers.saw proves')
+    bad += bool(g)
     for p in (1, 3, 5):
         errs = check(p)
         for e in errs:
