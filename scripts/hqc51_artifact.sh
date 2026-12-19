@@ -118,8 +118,12 @@ assert 'assay' not in s, 'guard path left'
 open(p, 'w').write(s)
 PY
 
+# Log headers name commits of the full repository (searchable) and the build host: redact them.
+find "$OUT/proof" -type f \( -name '*.log' -o -name SUMMARY \) -print0 | xargs -0 perl -pi -e \
+  's/\btree (at )?[0-9a-f]{7,40}( plus [0-9a-f]{7,40}( \([^)]*\))?)?( fresh clone)?/tree at a redacted commit/g; s/ on [A-Za-z0-9-]*-Mac-mini\b/ on the build host/g'
+
 # Scrub: nothing author-identifying may remain ("hadamard" contains 'amar', so match whole words).
-if /usr/bin/grep -rIl -i -E 'akshat|amarshat|\bamar\b|/Users/|assay|mpsc\.io|zenodo|qseal|ePrint draft|foolscap' "$OUT"; then
+if /usr/bin/grep -rIl -i -E 'akshat|amarshat|\bamar\b|amars|mac-mini|/Users/|assay|mpsc\.io|zenodo|qseal|ePrint draft|foolscap|tree (at )?[0-9a-f]{7}|plus [0-9a-f]{7}' "$OUT"; then
   echo "SCRUB FAILED: identifying strings above"; exit 1
 fi
 echo "OK: $OUT ($(find "$OUT" -type f | wc -l | tr -d ' ') files)"

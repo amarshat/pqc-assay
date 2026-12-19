@@ -3,7 +3,7 @@ EVIDENCE OK roundtrip51_3.saw: 2 of 2 mutants rejected with a counterexample at 
 EVIDENCE OK roundtrip51_5.saw: 2 of 2 mutants rejected with a counterexample at their own `fails` line
 SAWDONE
 $TOOLS/bin/isabelle build -b -d spec/isabelle/hqc -d spec/isabelle/hqc-rm -d spec/isabelle/hqc-dec -d spec/isabelle/hqc-gf8 -d spec/isabelle/hqc-rs -d spec/isabelle/hqc-rs51 -d spec/isabelle/hqc-final -v HQC_FINAL
-Started at Fri Dec 18 09:54:30 GMT 2026 (polyml-5.9.2_arm64_32-darwin on Amars-Mac-mini)
+Started at Fri Dec 18 09:54:30 GMT 2026 (polyml-5.9.2_arm64_32-darwin on the build host)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 

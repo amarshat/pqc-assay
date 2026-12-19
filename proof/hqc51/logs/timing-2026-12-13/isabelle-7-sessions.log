@@ -1,5 +1,5 @@
 HOST Apple M4 Pro 24GB macOS 15.8, Isabelle2025-2, tree at f625a5b, isabelle build -c -o threads=6, nice 19
-Started at Sun Dec 13 14:30:41 GMT 2026 (polyml-5.9.2_arm64_32-darwin on Amars-Mac-mini)
+Started at Sun Dec 13 14:30:41 GMT 2026 (polyml-5.9.2_arm64_32-darwin on the build host)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 

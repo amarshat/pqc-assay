@@ -1,4 +1,4 @@
-Started at Sat Dec 19 02:21:15 GMT 2026 (polyml-5.9.2_arm64_32-darwin on Amars-Mac-mini)
+Started at Sat Dec 19 02:21:15 GMT 2026 (polyml-5.9.2_arm64_32-darwin on the build host)
 ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
 ISABELLE_BUILD_OPTIONS=""
 
