@@ -64,7 +64,8 @@ open(f'{out}/README.md', 'w').write('''# HQC v5.1.0 decoding and decryption: art
 
 Machine-checked correctness of the decryption of the HQC v5.1.0 reference C, conditional on the
 Reed-Muller stage decoding at most t blocks wrongly: SAW proves the C (LLVM bitcode) equal to Cryptol
-models, and Isabelle/HOL proves the models correct, including Berlekamp-Massey and Forney over any field.
+models, and Isabelle/HOL proves the models correct, including the Berlekamp-Massey iteration
+as the C runs it (over any field) and Forney's formula (characteristic 2).
 
 Setup: `scripts/setup.sh` (pinned SAW 1.5.1, Isabelle2025-2, the solvers), then
 `scripts/setup_isabelle_cryptol.sh` (the pinned AFP snapshot and the Cryptol support sessions). The x86_64 rows need macOS with Xcode and Homebrew `llvm@22` (`AVX_CLANG`).
@@ -77,6 +78,9 @@ Targets (see the comments in the Makefile):
     make hqc51-final-isabelle   # the Isabelle sessions and their gates
     make hqc51-gate-negtest     # planted proof holes and a planted axiom must fail the gates
     make hqc51-mutants          # seeded bugs in reed_solomon.c must be rejected
+    make hqc51-witness          # evaluation, not proof: both hypotheses on 30,000 reference-C runs
+    make lift-check             # every lifted theory is the translator's output
+    scripts/check_target_identity.sh   # SHA-256 of the vendored C
 
 Logs of the runs reported in the paper are in proof/hqc51/logs, spec/isabelle/hqc-final/logs and
 proof/hqc51/mutants/results.log. What is proved, assumed and tested: docs/ASSUMPTIONS.md.
