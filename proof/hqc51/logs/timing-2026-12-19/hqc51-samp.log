@@ -1,0 +1,32 @@
+>> SAW: HQC v5.1.0 hqc-1 samplers leave no bits at or above n
+EVIDENCE OK samp51_1.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-3 samplers leave no bits at or above n
+EVIDENCE OK samp51_3.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-5 samplers leave no bits at or above n
+EVIDENCE OK samp51_5.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+OK   hqc-1: samp51 8df77306e61f, disk 8df77306e61f
+OK   hqc-3: samp51 ca011107d7f6, disk ca011107d7f6
+OK   hqc-5: samp51 1314647ecce0, disk 1314647ecce0
+OK   rejected: store the raw candidate, not the barrett_reduce result (store into support of something other than a barrett_reduce result: store i32 %24, ptr %37, align 4)
+OK   rejected: memset the support array (pointer passed to a call) (support pointer passed to a call: call void @llvm.memset.p0.i64(ptr align 1 %1, i8 0, i64 3, i1 false))
+OK hqc-1: vect_generate_random_support1 stores only barrett_reduce results into support and does not leak the pointer
+OK hqc-3: vect_generate_random_support1 stores only barrett_reduce results into support and does not leak the pointer
+OK hqc-5: vect_generate_random_support1 stores only barrett_reduce results into support and does not leak the pointer
+     2345.31 real      2293.13 user        54.68 sys
+          7496040448  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            18146381  page reclaims
+               12586  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  44  signals received
+              376062  voluntary context switches
+             1527898  involuntary context switches
+            69872428  instructions retired
+            28814033  cycles elapsed
+             1835320  peak memory footprint

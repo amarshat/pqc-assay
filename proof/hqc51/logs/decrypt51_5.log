@@ -1,7 +1,7 @@
 SCRIPT proof/hqc51/decrypt51_5.saw sha256 25cd277c6ce4181194c341be6f47010695b63719bee2b715967c1b8720c38c0f
-BITCODE ../../build/hqc51/decrypt51_5.bc sha256 94963d79ae345b66159986180b0ea02050a878374f1c6df11c8744d923638482
+BITCODE ../../build/hqc51/decrypt51_5.bc sha256 1314647ecce0bb6cff89e3a532d916808f75251f861250cd4f387dc0afc19486
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-18T17:43:19Z
+DATE 2026-12-19T00:53:16Z
 COMPILER Homebrew clang version 22.1.8
 HOST Apple M4 Pro
 Loading file "decrypt51_5.saw"
@@ -19964,4 +19964,24 @@ Stack trace:
    decrypt51_5.saw:485:1-485:105 (at top level)
 Proof failed.
 
+     1552.10 real      1491.66 user        79.50 sys
+          8467169280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             9810020  page reclaims
+               31675  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+             5170311  voluntary context switches
+            15659612  involuntary context switches
+      26901206813554  instructions retired
+       5710889812155  cycles elapsed
+         10115243616  peak memory footprint
+WALL 1552 s
+PEAK_RSS 8467169280 bytes (/usr/bin/time -l)
 saw exit 0

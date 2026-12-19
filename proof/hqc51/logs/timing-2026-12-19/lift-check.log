@@ -1,0 +1,87 @@
+./scripts/lift_check.sh
+>> regenerating Isabelle model from model/cryptol/MLDSA_NTT.cry
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:33:16--33:21:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:44:34--44:61:
+  Defaulting type argument 'ix' of '(Cryptol::>>$)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:55:10--55:32:
+  Defaulting type argument 'e' of '(Cryptol::^^)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:66:13--66:35:
+  Defaulting type argument 'ix' of '(Cryptol::>>$)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:66:19--66:26:
+  Defaulting type argument 'ix' of '(Cryptol::<<)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:75:17--75:25:
+  Defaulting type argument 'ix' of '(Cryptol::>>$)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:145:14--145:22:
+  Defaulting type argument 'ix' of '(Cryptol::<<)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:182:40--182:43:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:182:46--182:49:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:183:40--183:43:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:183:46--183:49:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:184:34--184:37:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:184:40--184:43:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:185:28--185:31:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:185:34--185:37:
+  Defaulting type argument 'ix' of '(Cryptol::@)' to Integer
+[warning] at $ROOT/model/cryptol/MLDSA_NTT.cry:196:15--196:22:
+  Defaulting type argument 'ix' of '(Cryptol::<<)' to Integer
+>> lift-check OK: spec/isabelle/MLDSA_NTT.thy == cryptol-to-isabelle(model/cryptol/MLDSA_NTT.cry)
+./scripts/lift_check_all.sh
+  spec/isabelle/MLDSA_NTT.thy                    == lift(model/cryptol/MLDSA_NTT.cry)
+  spec/isabelle/kem/MLKEM_NTT.thy                == lift(model/cryptol/MLKEM_NTT.cry)
+  spec/isabelle/tier2/fips204_ntt_lift.thy       == lift(implementations/rustcrypto-ml-dsa/proof/ntt/fips204_ntt_lift.cry)
+  spec/isabelle/tier2/barrett/Barrett_Lift.thy   == lift(implementations/rustcrypto-ml-dsa/proof/ntt/barrett_bridge.cry)
+  spec/isabelle/hqc/GF2X.thy                     == lift(model/cryptol/hqc/GF2X.cry)
+  spec/isabelle/hqc/Fold.thy                     == lift(model/cryptol/hqc/Fold.cry)
+  spec/isabelle/hqc/KM1.thy                      == lift(model/cryptol/hqc/KM1.cry)
+  spec/isabelle/hqc/KM3.thy                      == lift(model/cryptol/hqc/KM3.cry)
+  spec/isabelle/hqc/KM5.thy                      == lift(model/cryptol/hqc/KM5.cry)
+  spec/isabelle/hqc/Toom.thy                     == lift(model/cryptol/hqc/Toom.cry)
+  spec/isabelle/hqc/AVXK.thy                     == lift(model/cryptol/hqc/AVXK.cry)
+  spec/isabelle/hqc/AVX1.thy                     == lift(model/cryptol/hqc/AVX1.cry)
+  spec/isabelle/hqc/AVX3.thy                     == lift(model/cryptol/hqc/AVX3.cry)
+  spec/isabelle/hqc/AVX5.thy                     == lift(model/cryptol/hqc/AVX5.cry)
+  spec/isabelle/hqc/Toom5.thy                    == lift(model/cryptol/hqc/Toom5.cry)
+  spec/isabelle/hqc/FFTRef.thy                   == lift(model/cryptol/hqc-fft/FFTRef.cry)
+  spec/isabelle/hqc/FFTEnc.thy                   == lift(model/cryptol/hqc-fft/FFTEnc.cry)
+  spec/isabelle/hqc/FFTBC.thy                    == lift(model/cryptol/hqc-fft/FFTBC.cry)
+  spec/isabelle/hqc/FFTTop.thy                   == lift(model/cryptol/hqc-fft/FFTTop.cry)
+  spec/isabelle/hqc/FFTTop3.thy                  == lift(model/cryptol/hqc-fft/FFTTop3.cry)
+  spec/isabelle/hqc/FFTTop5.thy                  == lift(model/cryptol/hqc-fft/FFTTop5.cry)
+  spec/isabelle/hqc/FFTWire.thy                  == lift(model/cryptol/hqc-fft/FFTWire.cry)
+  spec/isabelle/hqc-rm/RM.thy                    == lift(model/cryptol/hqc/RM.cry)
+  spec/isabelle/hqc-rm/RMDec.thy                 == lift(model/cryptol/hqc/RMDec.cry)
+  spec/isabelle/hqc-rm/RM51.thy                  == lift(model/cryptol/hqc51/RM51.cry)
+  spec/isabelle/hqc-rs51/GF256B.thy              == lift(model/cryptol/hqc51/GF256B.cry)
+  spec/isabelle/hqc-rs51/RS51.thy                == lift(model/cryptol/hqc51/RS51.cry)
+  spec/isabelle/hqc-rs51/RSDec51.thy             == lift(model/cryptol/hqc51/RSDec51.cry)
+  spec/isabelle/hqc-rs51/Dec51M.thy              == lift(model/cryptol/hqc51/Dec51M.cry)
+  spec/isabelle/hqc-rs51/RSEnc51.thy             == lift(model/cryptol/hqc51/RSEnc51.cry)
+  spec/isabelle/hqc-final/Inst51.thy             == lift(model/cryptol/hqc51/Inst51.cry)
+  spec/isabelle/hqc-final/Goal51.thy             == lift(model/cryptol/hqc51/Goal51.cry)
+>> lift-check-all OK: every lifted theory matches its Cryptol source
+        3.03 real         1.61 user         0.51 sys
+            88031232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              189660  page reclaims
+                1747  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  51  signals received
+                 469  voluntary context switches
+               17104  involuntary context switches
+            61175543  instructions retired
+            22643556  cycles elapsed
+             1655096  peak memory footprint

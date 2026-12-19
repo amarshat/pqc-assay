@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/keygen51_3.saw
-BITCODE ../../build/hqc51/decrypt51_3.bc sha256 f1f370165da45e28f29c784396f11fdf1f4f7606e9b3bb9079e21732191c0b08
+SCRIPT proof/hqc51/keygen51_3.saw sha256 ee5b9d663768196250b870388ea8eb9829f07f2c9e3f1634f52720c7d84b8cf2
+BITCODE ../../build/hqc51/decrypt51_3.bc sha256 ca011107d7f614e74d66bee26fdb2503c3c075fd1973d5d8ca3272a581926d26
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T09:34:40Z
+DATE 2026-12-19T00:44:06Z
+COMPILER Homebrew clang version 22.1.8
+HOST Apple M4 Pro
 Loading file "keygen51_3.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -1891,5 +1893,24 @@ Invalid: [s = [0,
 0,
 18446744073709486080]]
 
-saw-guard: exit 0, peak 343 MB
+        9.83 real         9.18 user         0.70 sys
+           311394304  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              271365  page reclaims
+                1682  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               31526  voluntary context switches
+              102189  involuntary context switches
+        169833070176  instructions retired
+         34966759823  cycles elapsed
+           222741176  peak memory footprint
+WALL 9 s
+PEAK_RSS 311394304 bytes (/usr/bin/time -l)
 saw exit 0

@@ -1,17 +1,17 @@
-DATE 2026-12-13T19:40:47Z
+DATE 2026-12-19T03:02:28Z
 control: rsdec51: holds (50 s); bmeq51: holds (29 s)
 # syn-skip [compute_syndromes] inner loop starts at position 2, skipping codeword byte 1
 syn-skip: rsdec51: counterexample at compute_syndromes (10 s); bmeq51: counterexample at compute_syndromes (10 s)
 # syn-c0 [compute_syndromes] constant term cdw[0] not added
 syn-c0: rsdec51: counterexample at compute_syndromes (10 s); bmeq51: counterexample at compute_syndromes (10 s)
 # bm-bound [compute_error_locator_polynomial] one iteration fewer (2t-1)
-bm-bound: rsdec51: holds (50 s); bmeq51: counterexample at bm_equiv51 (287 s)
+bm-bound: rsdec51: holds (50 s); bmeq51: counterexample at bm_equiv51 (284 s)
 # bm-drho [compute_error_locator_polynomial] d_rho not updated on a length change
 bm-drho: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (29 s)
 # bm-len-mask [compute_error_locator_polynomial] length updated whenever the discrepancy is nonzero
 bm-len-mask: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (29 s)
 # bm-grow-cmp [compute_error_locator_polynomial] length-growth comparison with operands swapped
-bm-grow-cmp: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (26 s)
+bm-grow-cmp: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (25 s)
 # bm-upd-bound [compute_error_locator_polynomial] sigma update stops one coefficient early (i <= mu)
 bm-upd-bound: rsdec51: counterexample at bm_iter (23 s); bmeq51: holds (29 s)
 # bm-disc-idx [compute_error_locator_polynomial] next discrepancy reads syndrome[mu - i]

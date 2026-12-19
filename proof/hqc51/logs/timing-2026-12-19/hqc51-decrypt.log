@@ -1,0 +1,60 @@
+>> SAW: HQC v5.1.0 hqc-1 vmul51
+EVIDENCE OK vmul51_1.saw: 14 of 14 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-1 decrypt51
+EVIDENCE OK decrypt51_1.saw: 56 of 56 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-1 encrypt51
+EVIDENCE OK encrypt51_1.saw: 14 of 14 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-1 keygen51
+EVIDENCE OK keygen51_1.saw: 4 of 4 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-1 roundtrip51
+EVIDENCE OK roundtrip51_1.saw: 2 of 2 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-1 hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-3 vmul51
+EVIDENCE OK vmul51_3.saw: 16 of 16 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-3 decrypt51
+EVIDENCE OK decrypt51_3.saw: 58 of 58 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-3 encrypt51
+EVIDENCE OK encrypt51_3.saw: 14 of 14 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-3 keygen51
+EVIDENCE OK keygen51_3.saw: 4 of 4 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-3 roundtrip51
+EVIDENCE OK roundtrip51_3.saw: 2 of 2 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-3 hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-5 vmul51
+EVIDENCE OK vmul51_5.saw: 16 of 16 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-5 decrypt51
+EVIDENCE OK decrypt51_5.saw: 84 of 84 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-5 encrypt51
+EVIDENCE OK encrypt51_5.saw: 14 of 14 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-5 keygen51
+EVIDENCE OK keygen51_5.saw: 4 of 4 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-5 roundtrip51
+EVIDENCE OK roundtrip51_5.saw: 2 of 2 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-5 hqc_pke_decrypt_split == pkeDec51 (rsDecode . rmDecode51) vmul (dkToY omega dk) u v, encrypt, keygen (saw exit 0: every llvm_verify passed, every mutant rejected)
+OK   hqc-1: vmul51 8df77306e61f, decrypt51 8df77306e61f, encrypt51 8df77306e61f, keygen51 8df77306e61f, roundtrip51 8df77306e61f, disk 8df77306e61f
+OK   hqc-3: vmul51 ca011107d7f6, decrypt51 ca011107d7f6, encrypt51 ca011107d7f6, keygen51 ca011107d7f6, roundtrip51 ca011107d7f6, disk ca011107d7f6
+OK   hqc-5: vmul51 1314647ecce0, decrypt51 1314647ecce0, encrypt51 1314647ecce0, keygen51 1314647ecce0, roundtrip51 1314647ecce0, disk 1314647ecce0
+OK hqc-1: roundtrip51 postcondition = rtGoal51_1 at the SAW terms; rt51_goal_hqc1 quantifies all seven arguments
+OK hqc-3: roundtrip51 postcondition = rtGoal51_3 at the SAW terms; rt51_goal_hqc3 quantifies all seven arguments
+OK hqc-5: roundtrip51 postcondition = rtGoal51_5 at the SAW terms; rt51_goal_hqc5 quantifies all seven arguments
+OK hqc-1: the vendored bm_spec is assumed from (split meets bm_spec) and (vendored == split) in one run
+OK hqc-3: the vendored bm_spec is assumed from (split meets bm_spec) and (vendored == split) in one run
+OK hqc-5: the vendored bm_spec is assumed from (split meets bm_spec) and (vendored == split) in one run
+     5095.34 real      4919.84 user       219.79 sys
+          9276080128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            41902388  page reclaims
+              113947  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 185  signals received
+            11602289  voluntary context switches
+            35632287  involuntary context switches
+            71977444  instructions retired
+            32115181  cycles elapsed
+             2031928  peak memory footprint

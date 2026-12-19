@@ -1,0 +1,44 @@
+Q.E.D.
+(Total Elapsed Time: 0.175s, using "Z3")
+Q.E.D.
+(Total Elapsed Time: 0.010s, using "Z3")
+Q.E.D.
+(Total Elapsed Time: 0.095s, using "Z3")
+Q.E.D.
+(Total Elapsed Time: 0.031s, using "Z3")
+EVIDENCE OK gf.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: HQC v5.1.0 gf.c multiply, square, reduce, inverse == GF256B (0x11B) (saw exit 0: every llvm_verify passed, every mutant rejected)
+EVIDENCE OK ct_helpers.saw: 2 of 2 mutants rejected with a counterexample at their own `fails` line
+>> C: hqc-1 split locator and decode == the originals on test inputs
+rs_split51_test: compute_error_locator_polynomial 2000 cases, reed_solomon_decode 2000 cases, 0 differ
+>> C: hqc-3 split locator and decode == the originals on test inputs
+rs_split51_test: compute_error_locator_polynomial 2000 cases, reed_solomon_decode 2000 cases, 0 differ
+>> C: hqc-5 split locator and decode == the originals on test inputs
+rs_split51_test: compute_error_locator_polynomial 2000 cases, reed_solomon_decode 2000 cases, 0 differ
+>> SAW: HQC v5.1.0 hqc-1 Reed-Solomon decoder == RSDec51.cry
+EVIDENCE OK rsdec51_1.saw: 42 of 42 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-1 reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-3 Reed-Solomon decoder == RSDec51.cry
+EVIDENCE OK rsdec51_3.saw: 44 of 44 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-3 reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-5 Reed-Solomon decoder == RSDec51.cry
+EVIDENCE OK rsdec51_5.saw: 70 of 70 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-5 reed_solomon_decode_split == rsDecode, and every step == RSDec51.cry (saw exit 0: every llvm_verify passed, every mutant rejected)
+      684.63 real       658.23 user        31.78 sys
+           952451072  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             7043427  page reclaims
+               53311  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  74  signals received
+             1855699  voluntary context switches
+             5715260  involuntary context switches
+            68873968  instructions retired
+            30960284  cycles elapsed
+             2228608  peak memory footprint

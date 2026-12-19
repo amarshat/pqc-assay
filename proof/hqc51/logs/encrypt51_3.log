@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/encrypt51_3.saw
-BITCODE ../../build/hqc51/decrypt51_3.bc sha256 f1f370165da45e28f29c784396f11fdf1f4f7606e9b3bb9079e21732191c0b08
+SCRIPT proof/hqc51/encrypt51_3.saw sha256 fc7cc38e8996c68b3d2fdc5818e754ca867c7ba40f770e0e29142fef6268903d
+BITCODE ../../build/hqc51/decrypt51_3.bc sha256 ca011107d7f614e74d66bee26fdb2503c3c075fd1973d5d8ca3272a581926d26
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T20:45:21Z
+DATE 2026-12-19T00:37:57Z
+COMPILER Homebrew clang version 22.1.8
+HOST Apple M4 Pro
 Loading file "encrypt51_3.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -12195,5 +12197,24 @@ Stack trace:
    encrypt51_3.saw:243:1-243:117 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 1044 MB
+      368.08 real       366.65 user         2.19 sys
+           878051328  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              517608  page reclaims
+                3294  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               94838  voluntary context switches
+              321173  involuntary context switches
+       7337756119455  instructions retired
+       1457433362400  cycles elapsed
+           774816848  peak memory footprint
+WALL 368 s
+PEAK_RSS 878051328 bytes (/usr/bin/time -l)
 saw exit 0

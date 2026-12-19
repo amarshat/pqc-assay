@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/rsenc51_5.saw
-BITCODE ../../build/hqc51/code51_5.bc sha256 29e60a4f8402526046d86e25b7ea7046506561ca60afcd90b40b0a07c57bfeff
+SCRIPT proof/hqc51/rsenc51_5.saw sha256 afb7f6a8c864607057a5250204a2137784e0875dc886eedb0ca87b23f8f9d6ff
+BITCODE ../../build/hqc51/code51_5.bc sha256 8539c77b4fd40bc3f63766032db5bae3f81a33ce95ccb7ace6bd6ef3110e67d6
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-05T07:57:14Z
+DATE 2026-12-18T23:08:41Z
+COMPILER Apple clang version 17.0.0
+HOST Apple M4 Pro
 Loading file "rsenc51_5.saw"
 ----------Counterexample----------
   a: 173
@@ -114,5 +116,24 @@ Stack trace:
    rsenc51_5.saw:60:1-60:70 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 2204 MB
+       19.95 real        19.33 user         0.51 sys
+          1851031552  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              259673  page reclaims
+                 717  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                6072  voluntary context switches
+               23596  involuntary context switches
+        359108864191  instructions retired
+         75537608487  cycles elapsed
+          1845380896  peak memory footprint
+WALL 20 s
+PEAK_RSS 1851031552 bytes (/usr/bin/time -l)
 saw exit 0

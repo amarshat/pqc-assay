@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/vmul51_5.saw
-BITCODE ../../build/hqc51/decrypt51_5.bc sha256 94963d79ae345b66159986180b0ea02050a878374f1c6df11c8744d923638482
+SCRIPT proof/hqc51/vmul51_5.saw sha256 0e27762c395643de2a8a5e2f1f35fa12565cc4521e9e533c379d80df18eed262
+BITCODE ../../build/hqc51/decrypt51_5.bc sha256 1314647ecce0bb6cff89e3a532d916808f75251f861250cd4f387dc0afc19486
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-10T09:35:34Z
+DATE 2026-12-19T00:44:32Z
+COMPILER Homebrew clang version 22.1.8
+HOST Apple M4 Pro
 Loading file "vmul51_5.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -7448,5 +7450,24 @@ Stack trace:
    vmul51_5.saw:449:1-449:90 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 13310 MB
+      523.38 real       496.35 user        26.30 sys
+          9276080128  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            11918147  page reclaims
+                4678  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               18660  voluntary context switches
+              307612  involuntary context switches
+       5621753046475  instructions retired
+       1121994762967  cycles elapsed
+         17508463312  peak memory footprint
+WALL 523 s
+PEAK_RSS 9276080128 bytes (/usr/bin/time -l)
 saw exit 0

@@ -1,0 +1,27 @@
+>> SAW: HQC v5.1.0 hqc-1 code_decode_split == rsDecode (rmDecode51 em)
+EVIDENCE OK codedec51_1.saw: 48 of 48 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-1 code_decode_split == rsDecode (rmDecode51 em) (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-3 code_decode_split == rsDecode (rmDecode51 em)
+EVIDENCE OK codedec51_3.saw: 50 of 50 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-3 code_decode_split == rsDecode (rmDecode51 em) (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-5 code_decode_split == rsDecode (rmDecode51 em)
+EVIDENCE OK codedec51_5.saw: 76 of 76 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-5 code_decode_split == rsDecode (rmDecode51 em) (saw exit 0: every llvm_verify passed, every mutant rejected)
+     2096.64 real      1965.73 user       169.25 sys
+          6096289792  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            20836222  page reclaims
+               73629  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  30  signals received
+            11014408  voluntary context switches
+            33230308  involuntary context switches
+            65045779  instructions retired
+            25416564  cycles elapsed
+             1687864  peak memory footprint

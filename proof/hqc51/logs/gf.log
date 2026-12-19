@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/gf.saw
-BITCODE ../../build/hqc51/gf_1.bc sha256 5f3ff1e1376620625af4842e9090c95f980e73936a473c4f3bcad79ef9488f14
+SCRIPT proof/hqc51/gf.saw sha256 78084b34ea27f6d4067859ca1edf997589a14416ec4b33a712a0fd4d37287b8f
+BITCODE ../../build/hqc51/gf_1.bc sha256 77eab4400ce97562a2f85a21b3f25f95c3810205a6136e84f66aee7ced0a2b05
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-06T00:17:11Z
+DATE 2026-12-18T22:57:04Z
+COMPILER Apple clang version 17.0.0
+HOST Apple M4 Pro
 Loading file "gf.saw"
 ----------Counterexample----------
   a: 173
@@ -70,5 +72,24 @@ Stack trace:
    gf.saw:56:1-56:119 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 181 MB
+        1.36 real         1.13 user         0.21 sys
+           188350464  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               90520  page reclaims
+                 502  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                6785  voluntary context switches
+               22426  involuntary context switches
+          7172744583  instructions retired
+          2267130052  cycles elapsed
+            99992128  peak memory footprint
+WALL 1 s
+PEAK_RSS 188350464 bytes (/usr/bin/time -l)
 saw exit 0

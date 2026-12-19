@@ -1,0 +1,139 @@
+./scripts/check_target_identity.sh
+>> verifying vendored target bytes (PQClean 202a8f96315f9ed219387a50f7e40d04af037ea8, tracks pq-crystals cbcd8753a43402885c90343cd6335fb54712cda1; HQC f46e54222ffb76706678a9ec8a43cd2188a12ab1; HQC-FFT c94c84dbaaa5b2d92ce15ce1ac8966e1fa9e1d43)
+   ok    target/pqclean/reduce.c
+   ok    target/pqclean/ntt.c
+   ok    target/pqclean/reduce.h
+   ok    target/pqclean/ntt.h
+   ok    target/pqclean/params.h
+   ok    target/pqclean/poly.c
+   ok    target/pqclean/poly.h
+   ok    target/pqclean/rounding.h
+   ok    target/pqclean/symmetric.h
+   ok    target/pqclean/fips202.h
+   ok    target/pqclean/polyvec.c
+   ok    target/pqclean/polyvec.h
+   ok    target/pqclean/sign.c
+   ok    target/pqclean/sign.h
+   ok    target/pqclean/packing.h
+   ok    target/pqclean/randombytes.h
+   ok    target/hqc/LICENSE
+   ok    target/hqc/gf2x.c
+   ok    target/hqc/gf2x.h
+   ok    target/hqc/hqc-1/api.h
+   ok    target/hqc/hqc-1/parameters.h
+   ok    target/hqc/hqc-3/api.h
+   ok    target/hqc/hqc-3/parameters.h
+   ok    target/hqc/hqc-5/api.h
+   ok    target/hqc/hqc-5/parameters.h
+   ok    target/hqc/gf.c
+   ok    target/hqc/gf.h
+   ok    target/hqc/reed_solomon.c
+   ok    target/hqc/fft.h
+   ok    target/hqc/fft.c
+   ok    target/hqc/crypto_memset.h
+   ok    target/hqc/hqc-1/reed_solomon.h
+   ok    target/hqc/hqc-3/reed_solomon.h
+   ok    target/hqc/hqc-5/reed_solomon.h
+   ok    target/hqc/avx2/gf2x.h
+   ok    target/hqc/avx2/hqc-1/gf2x.c
+   ok    target/hqc/avx2/hqc-3/gf2x.c
+   ok    target/hqc/avx2/hqc-5/gf2x.c
+   ok    target/hqc/avx2/hqc-1/parameters.h
+   ok    target/hqc/avx2/hqc-3/parameters.h
+   ok    target/hqc/avx2/hqc-5/parameters.h
+   ok    target/hqc/reed_muller.c
+   ok    target/hqc/reed_muller.h
+   ok    target/hqc/data_structures.h
+   ok    target/hqc/code.c
+   ok    target/hqc/code.h
+   ok    target/hqc/crypto_memset.c
+   ok    target/hqc-fft/UNLICENSE
+   ok    target/hqc-fft/gf264_ref/bc_1.h
+   ok    target/hqc-fft/gf264_ref/bc_1_ref.c
+   ok    target/hqc-fft/gf264_ref/bc_256.h
+   ok    target/hqc-fft/gf264_ref/bc_256_ref.c
+   ok    target/hqc-fft/gf264_ref/btfy.c
+   ok    target/hqc-fft/gf264_ref/btfy.h
+   ok    target/hqc-fft/gf264_ref/btfy_consts_2stages.c
+   ok    target/hqc-fft/gf264_ref/cantor_to_gf264.c
+   ok    target/hqc-fft/gf264_ref/cantor_to_gf264.h
+   ok    target/hqc-fft/gf264_ref/cantor_to_gf264_2x.c
+   ok    target/hqc-fft/gf264_ref/dencoder.c
+   ok    target/hqc-fft/gf264_ref/dencoder.h
+   ok    target/hqc-fft/gf264_ref/gf264.c
+   ok    target/hqc-fft/gf264_ref/gf264.h
+   ok    target/hqc-fft/gf264_ref/polymul.c
+   ok    target/hqc-fft/gf264_ref/polymul.h
+   ok    target/hqc-fft/gf264_ref/polymul_hqclen.h
+   ok    target/hqc-fft/gf264_ref/polymul_hqclen_ref.c
+   ok    target/hqc-fft/hqc_wiring/gf2x.c
+   ok    target/hqc-fft/hqc_wiring/gf2x.h
+   ok    target/hqc-fft/hqc_wiring/hqc-1/api.h
+   ok    target/hqc-fft/hqc_wiring/hqc-1/parameters.h
+   ok    target/hqc-fft/hqc_wiring/hqc-3/api.h
+   ok    target/hqc-fft/hqc_wiring/hqc-3/parameters.h
+   ok    target/hqc-fft/hqc_wiring/hqc-5/api.h
+   ok    target/hqc-fft/hqc_wiring/hqc-5/parameters.h
+   ok    target/hqc/kem/fips202.h
+   ok    target/hqc/kem/hqc.h
+   ok    target/hqc/kem/kem.c
+   ok    target/hqc/kem/parsing.c
+   ok    target/hqc/kem/parsing.h
+   ok    target/hqc/kem/symmetric.h
+   ok    target/hqc/kem/vector.c
+   ok    target/hqc/kem/vector.h
+   ok    target/hqc-5.1/LICENSE
+   ok    target/hqc-5.1/hqc-1/hqc-kem.h
+   ok    target/hqc-5.1/hqc-1/parameters.h
+   ok    target/hqc-5.1/hqc-3/hqc-kem.h
+   ok    target/hqc-5.1/hqc-3/parameters.h
+   ok    target/hqc-5.1/hqc-5/hqc-kem.h
+   ok    target/hqc-5.1/hqc-5/parameters.h
+   ok    target/hqc-5.1/kem/crypto_memset.c
+   ok    target/hqc-5.1/kem/crypto_memset.h
+   ok    target/hqc-5.1/kem/data_structures.h
+   ok    target/hqc-5.1/kem/fips202.c
+   ok    target/hqc-5.1/kem/fips202.h
+   ok    target/hqc-5.1/kem/hqc-kem.c
+   ok    target/hqc-5.1/kem/hqc.h
+   ok    target/hqc-5.1/kem/parsing.c
+   ok    target/hqc-5.1/kem/parsing.h
+   ok    target/hqc-5.1/kem/randombytes.h
+   ok    target/hqc-5.1/kem/symmetric.c
+   ok    target/hqc-5.1/kem/symmetric.h
+   ok    target/hqc-5.1/kem/vector.c
+   ok    target/hqc-5.1/kem/vector.h
+   ok    target/hqc-5.1/code/code.c
+   ok    target/hqc-5.1/code/code.h
+   ok    target/hqc-5.1/kem/hqc.c
+   ok    target/hqc-5.1/code/gf2x.c
+   ok    target/hqc-5.1/code/gf2x.h
+   ok    target/hqc-5.1/code/gf.c
+   ok    target/hqc-5.1/code/gf.h
+   ok    target/hqc-5.1/code/reed_muller.c
+   ok    target/hqc-5.1/code/reed_muller.h
+   ok    target/hqc-5.1/code/reed_solomon.c
+   ok    target/hqc-5.1/hqc-1/reed_solomon.h
+   ok    target/hqc-5.1/hqc-3/reed_solomon.h
+   ok    target/hqc-5.1/hqc-5/reed_solomon.h
+>> target identity OK: vendored bytes match the pinned snapshot.
+>> to confirm against pq-crystals: diff target/pqclean against pq-crystals/dilithium@cbcd8753a43402885c90343cd6335fb54712cda1
+   (ref/reduce.c, ref/ntt.c, ...), modulo the PQCLEAN_MLDSA44_CLEAN_ prefix.
+        0.48 real         0.13 user         0.21 sys
+             3424256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               86985  page reclaims
+                 260  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 118  signals received
+                 529  voluntary context switches
+                 715  involuntary context switches
+            61972114  instructions retired
+            23575529  cycles elapsed
+             1491256  peak memory footprint

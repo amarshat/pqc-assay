@@ -1,0 +1,33 @@
+>> SAW: HQC v5.1.0 hqc-1 reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)
+EVIDENCE OK rsenc51_1.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-3 reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)
+EVIDENCE OK rsenc51_3.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-5 reed_solomon_encode writes a Reed-Solomon codeword (RS51.cry)
+EVIDENCE OK rsenc51_5.saw: 6 of 6 mutants rejected with a counterexample at their own `fails` line
+>> SAW: HQC v5.1.0 hqc-1 reed_muller_encode, reed_muller_decode and helpers == RM51.cry
+EVIDENCE OK rmdec51_1.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-1 reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-3 reed_muller_encode, reed_muller_decode and helpers == RM51.cry
+EVIDENCE OK rmdec51_3.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-3 reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)
+>> SAW: HQC v5.1.0 hqc-5 reed_muller_encode, reed_muller_decode and helpers == RM51.cry
+EVIDENCE OK rmdec51_5.saw: 5 of 5 mutants rejected with a counterexample at their own `fails` line
+VERIFIED: v5.1.0 hqc-5 reed_muller_encode == rmEncode51, reed_muller_decode == rmDecode51 (saw exit 0: every llvm_verify passed, every mutant rejected)
+     1413.21 real      1299.39 user       143.32 sys
+          7098564608  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            16453260  page reclaims
+               31307  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  73  signals received
+             9184449  voluntary context switches
+            27591214  involuntary context switches
+            67302357  instructions retired
+            27363756  cycles elapsed
+             1900856  peak memory footprint

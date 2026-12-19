@@ -1,0 +1,14 @@
+HOST Apple M4 Pro 24GB macOS 15.8, tree a063164 fresh clone, wall clock /usr/bin/time -l, nice 19, one job at a time, started 2026-12-18T22:57:00Z
+target-identity rc=0 0s
+lift-check rc=0 3s
+hqc51-spec rc=0 0s
+hqc51-rsdec rc=0 685s
+hqc51-rmdec rc=0 1413s
+hqc51-codedec rc=0 2097s
+hqc51-bmeq rc=0 615s
+hqc51-decrypt rc=0 5096s
+hqc51-samp rc=0 2345s
+isabelle-clean rc=0 494s
+hqc51-gate-negtest rc=0 1980s
+hqc51-mutants rc=0 866s
+DONE 2026-12-19T03:16:54Z

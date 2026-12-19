@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/ct_helpers.saw
-BITCODE ../../build/hqc51/ct_fallback.bc sha256 0ad9462dd206ee2bccd0717bddd5cb2faaa56e51926e1604ab48749b1e9b1aad
+SCRIPT proof/hqc51/ct_helpers.saw sha256 1d9656de9a134d7d4ef9897bc90d034f741abb15e40b6a7e88472c6e1e34d624
+BITCODE ../../build/hqc51/ct_fallback.bc sha256 f1e9ebdbbcc02b114a03e9fe79043b89707ac3f5908c644520f1d19b81e601a4
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-06T00:17:13Z
+DATE 2026-12-18T22:57:06Z
+COMPILER Apple clang version 17.0.0
+HOST Apple M4 Pro
 Loading file "ct_helpers.saw"
 ----------Counterexample----------
   x: 1
@@ -29,5 +31,24 @@ Stack trace:
    ct_helpers.saw:20:1-20:113 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 0 MB
+        0.38 real         0.29 user         0.07 sys
+           162185216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               41432  page reclaims
+                 188  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 765  voluntary context switches
+                3229  involuntary context switches
+          3035391736  instructions retired
+          1084538773  cycles elapsed
+            74252864  peak memory footprint
+WALL 0 s
+PEAK_RSS 162185216 bytes (/usr/bin/time -l)
 saw exit 0

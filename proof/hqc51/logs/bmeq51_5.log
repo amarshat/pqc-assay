@@ -1,7 +1,9 @@
-SCRIPT proof/hqc51/bmeq51_5.saw
-BITCODE ../../build/hqc51/bmeq51_5.bc sha256 753e54bd19ac3dd405393a95e3db239627af8ebb2e13d90890080f2b7121eb84
+SCRIPT proof/hqc51/bmeq51_5.saw sha256 3f36d56e5191a9fd602ec8449d56f437ee9f24d50c2e6eefcd3872c7e52263f5
+BITCODE ../../build/hqc51/bmeq51_5.bc sha256 ac2229c641ba8ce32b83ccb08ce508cba55202ec499d056eb1949b81f5aa23c7
 SAW 1.5.1 (1f227d9 (release tag v1.5.1))
-DATE 2026-12-06T06:37:40Z
+DATE 2026-12-19T00:09:11Z
+COMPILER Homebrew clang version 22.1.8
+HOST Apple M4 Pro
 Loading file "bmeq51_5.saw"
 Encountered the following warnings during parsing:
     Invalid record size: 23
@@ -719,5 +721,24 @@ Stack trace:
    bmeq51_5.saw:161:1-161:71 (at top level)
 Proof failed.
 
-saw-guard: exit 0, peak 1380 MB
+      482.23 real       480.32 user         2.98 sys
+          1174913024  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              362684  page reclaims
+                2886  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+              161785  voluntary context switches
+              515683  involuntary context switches
+       7931492829948  instructions retired
+       1650480319953  cycles elapsed
+          1063896336  peak memory footprint
+WALL 482 s
+PEAK_RSS 1174913024 bytes (/usr/bin/time -l)
 saw exit 0
