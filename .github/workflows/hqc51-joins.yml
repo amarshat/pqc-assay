@@ -1,0 +1,29 @@
+name: hqc51-joins
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# The hqc51 SAW and Isabelle runs take about four hours and are not in `make verify`; their logs are
+# committed. This job re-checks, on those logs and the sources, the script-checked composition steps
+# the CAV paper lists (Section 8): the instantiation join, the Berlekamp-Massey join, the assumed
+# is_zero / make_nonzero_mask specs, one bitcode hash and a successful run per log, the C constants,
+# and the vendored source pins. No SAW, solver or Isabelle runs here. The bitcode-level checks (BM
+# glue calls, rejection loop) need the build and run in `make hqc51-decrypt` / `make hqc51-samp`.
+jobs:
+  joins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vendored sources match the pinned snapshot
+        run: bash scripts/check_target_identity.sh
+      - name: Generated SAW scripts match the generator
+        run: python3 proof/hqc51/gen_hqc51.py --check
+      - name: Join (a) instantiation, and meaning-preserving edits
+        run: python3 scripts/hqc51_goal_check.py
+      - name: Join (b) Berlekamp-Massey chaining, ct helper specs
+        run: python3 scripts/hqc51_bm_join_check.py
+      - name: Join (e) one bitcode hash per set, every log a successful run
+        run: python3 scripts/hqc51_hash_check.py
+      - name: C constants against the specification
+        run: python3 scripts/hqc51_spec_conformance.py
