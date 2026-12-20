@@ -18,7 +18,7 @@ git archive HEAD LICENSE target/hqc target/hqc-5.1 target/README.md model/crypto
   spec/isabelle/hqc spec/isabelle/hqc-rm spec/isabelle/hqc-dec spec/isabelle/hqc-gf8 spec/isabelle/hqc-rs \
   spec/isabelle/hqc-rs51 spec/isabelle/hqc-final \
   scripts/setup.sh scripts/setup_isabelle_cryptol.sh scripts/run_saw_logged.sh scripts/saw_evidence.py \
-  scripts/isabelle_gate_negtest.py scripts/hqc51_hash_check.py scripts/hqc51_spec_conformance.py \
+  scripts/isabelle_gate_negtest.py scripts/isabelle_join_gate_negtest.py scripts/hqc51_hash_check.py scripts/hqc51_spec_conformance.py \
   scripts/hqc51_goal_check.py scripts/hqc51_bm_join_check.py scripts/hqc51_support1_check.py \
   scripts/lift_check_all.sh scripts/check_target_identity.sh \
   | tar -x -C "$OUT"
@@ -77,6 +77,7 @@ Targets (see the comments in the Makefile):
     make hqc51-samp             # after hqc51-decrypt: the samplers leave no bits at or above n
     make hqc51-final-isabelle   # the Isabelle sessions and their gates
     make hqc51-gate-negtest     # planted proof holes and a planted axiom must fail the gates
+    make hqc51-join-negtest     # three plants that keep the proofs valid must fail the join gate
     make hqc51-mutants          # seeded bugs in reed_solomon.c must be rejected
     make hqc51-witness          # evaluation, not proof: both hypotheses on 30,000 reference-C runs
     make lift-check             # every lifted theory is the translator's output

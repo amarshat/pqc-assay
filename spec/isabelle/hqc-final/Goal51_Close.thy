@@ -6,7 +6,8 @@ text \<open>The round trip stated on the one named goal of model/cryptol/hqc51/G
   roundtrip51_<p>.saw states its postcondition as m_out == rtGoal51_<p> msg x y h r1 r2 e over the sampler
   terms; the theorems below conclude rtGoal51_<p> msg x y h r1 r2 e = msg with all seven arguments
   universally quantified (fixes), so the C-level result is their instance at the SAW terms.
-  scripts/hqc51_goal_check.py checks the shape of both statements.\<close>
+  scripts/hqc51_goal_check.py checks the shape of both statements; the join gate in Final_Gate checks the
+  theorems' terms.\<close>
 
 context includes cryptol_syntax begin
 

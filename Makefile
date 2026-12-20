@@ -18,7 +18,7 @@ BITCODE     := build/mldsa_ntt.bc
 SAW_SCRIPT  := proof/saw/mldsa_ntt.saw
 ISA_SESSION := Assay
 
-.PHONY: hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-decrypt hqc51-final-isabelle hqc51-gate-negtest hqc51-witness hqc51-mutants hqc51-samp hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
+.PHONY: hqc51-join-negtest hqc-rmdec hqc-rsdec hqc51-gf hqc51-rsdec hqc51-rmdec hqc51-codedec hqc51-decrypt hqc51-final-isabelle hqc51-gate-negtest hqc51-witness hqc51-mutants hqc51-samp hqc51-dec-isabelle hqc-rm-isabelle hqc-decaps hqc-decaps51 hqc-decaps51-replay hqc-decaps51-firedctl hqc-decaps51-O2 hqc-decaps51-hardened hqc-decaps51-faults hqc-decaps51-cc hqc-decaps51-bench hqc-decaps51-spec hqc-fft-isabelle hqc-fft-bitcode hqc-fft hqc-fft-wire hqc-fft-3 hqc-fft-5 hqc-fft-asis hqc hqc-avx hqc-avx-asis hqc-isabelle hqc-solvers hqc-rme-scaling hqc-c-mutants ac2 poly-nsw convolution external-corpus claim-lint paper-figures qseal-tactic-collapse afp-dist afp-dist-verify cve-anchor-fidelity eid-anchor eid-spec-mutation qseal-evidence-scale all verify target-identity bitcode saw isabelle tier2 tier2-inv tier2-signed tier2-invsigned barrett barrett-solver lift-check mutation-test mlkem-reduce mlkem-ntt mlkem-isabelle qseal-tbs qseal-ref qseal-assert qseal-hybrid qseal-nonce qseal-validate qseal-evidence qseal-mutants qseal-reachability cve-anchor qseal-demo writeup clean hqc-all
 
 all: verify
 
@@ -221,6 +221,11 @@ hqc51-witness:
 ## naming the expected theorem; a control copy with nothing planted must build. The tree is not changed.
 hqc51-gate-negtest:
 	python3 scripts/isabelle_gate_negtest.py
+
+## The join gate (Final_Gate.thy): rt51_goal_hqc<p> is about the lifted Goal51.rtGoal51_<p> with the
+## premises of rt51_inst_hqc<p>. Three plants that keep every proof valid must each fail the build.
+hqc51-join-negtest:
+	python3 scripts/isabelle_join_gate_negtest.py
 
 ## Isabelle (HQC_DEC): v5.1.0 code_decode at the model level. If at most t Reed-Muller blocks are at
 ## distance 32 * mult or more from the v5.1.0 codeword of their byte, the Reed-Solomon decoder sees at most

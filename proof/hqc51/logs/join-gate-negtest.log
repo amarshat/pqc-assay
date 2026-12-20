@@ -1,0 +1,6 @@
+JOIN GATE NEGTEST 2026-12-20T11:55:03Z, Isabelle2025-2, on the build host
+control: rc=0 (no JOIN GATE message) 0:00:25 elapsed time, 0:00:43 cpu time, factor 1.68
+false_hyp: rc=1 JOIN GATE: rt51_goal_hqc1: premises differ from those of rt51_inst_hqc1
+shadow: rc=1 JOIN GATE: rt51_goal_hqc1: conclusion is about Goal51_Close.rtGoal51_1, not Goal51.rtGoal51_1
+nonvac_trivial: rc=1 JOIN GATE: rt51_inst_zero_hqc1: statement is not an instance of the conclusion of rt51_inst_hqc1
+JOIN GATE NEGTEST OK
